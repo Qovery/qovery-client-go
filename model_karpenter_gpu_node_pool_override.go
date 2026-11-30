@@ -30,8 +30,10 @@ type KarpenterGpuNodePoolOverride struct {
 	DiskThroughput *int32 `json:"disk_throughput,omitempty"`
 	SpotEnabled    *bool  `json:"spot_enabled,omitempty"`
 	// Time to wait before consolidating empty or underutilized nodes (e.g., 1m, 10m, 1h). Maximum: 24h
-	ConsolidateAfter     *string `json:"consolidate_after,omitempty"`
-	AdditionalProperties map[string]interface{}
+	ConsolidateAfter *string `json:"consolidate_after,omitempty"`
+	// EC2 On-Demand Capacity Reservation ids the GPU node pool launches its nodes into. AWS EKS clusters only, and `spot_enabled` must be false when the list is not empty. On update, leaving the field out or sending `null` keeps the saved ids; an empty list clears them. The setting applies at the next cluster update. Adding ids moves no running node: GPU nodes launched afterwards go into the reservation. Removing or changing ids replaces the GPU nodes running in a reservation that is no longer listed, each new node starting before the old one is drained. A reservation that matches no launch (other zone, other instance type, expired) is skipped silently and the nodes fall back to on-demand capacity. The server enforces these rules and rejects a request that breaks them.
+	CapacityReservationIds []string `json:"capacity_reservation_ids,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
 
 type _KarpenterGpuNodePoolOverride KarpenterGpuNodePoolOverride
@@ -317,6 +319,39 @@ func (o *KarpenterGpuNodePoolOverride) SetConsolidateAfter(v string) {
 	o.ConsolidateAfter = &v
 }
 
+// GetCapacityReservationIds returns the CapacityReservationIds field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *KarpenterGpuNodePoolOverride) GetCapacityReservationIds() []string {
+	if o == nil {
+		var ret []string
+		return ret
+	}
+	return o.CapacityReservationIds
+}
+
+// GetCapacityReservationIdsOk returns a tuple with the CapacityReservationIds field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *KarpenterGpuNodePoolOverride) GetCapacityReservationIdsOk() ([]string, bool) {
+	if o == nil || IsNil(o.CapacityReservationIds) {
+		return nil, false
+	}
+	return o.CapacityReservationIds, true
+}
+
+// HasCapacityReservationIds returns a boolean if a field has been set.
+func (o *KarpenterGpuNodePoolOverride) HasCapacityReservationIds() bool {
+	if o != nil && !IsNil(o.CapacityReservationIds) {
+		return true
+	}
+
+	return false
+}
+
+// SetCapacityReservationIds gets a reference to the given []string and assigns it to the CapacityReservationIds field.
+func (o *KarpenterGpuNodePoolOverride) SetCapacityReservationIds(v []string) {
+	o.CapacityReservationIds = v
+}
+
 func (o KarpenterGpuNodePoolOverride) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -351,6 +386,9 @@ func (o KarpenterGpuNodePoolOverride) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ConsolidateAfter) {
 		toSerialize["consolidate_after"] = o.ConsolidateAfter
 	}
+	if o.CapacityReservationIds != nil {
+		toSerialize["capacity_reservation_ids"] = o.CapacityReservationIds
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -381,6 +419,7 @@ func (o *KarpenterGpuNodePoolOverride) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "disk_throughput")
 		delete(additionalProperties, "spot_enabled")
 		delete(additionalProperties, "consolidate_after")
+		delete(additionalProperties, "capacity_reservation_ids")
 		o.AdditionalProperties = additionalProperties
 	}
 

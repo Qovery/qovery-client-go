@@ -12,6 +12,7 @@ Name | Type | Description | Notes
 **DiskThroughput** | Pointer to **int32** | Unit is in MB/s. The disk throughput to be used for the GPU node pool configuration | [optional] 
 **SpotEnabled** | Pointer to **bool** |  | [optional] [default to false]
 **ConsolidateAfter** | Pointer to **string** | Time to wait before consolidating empty or underutilized nodes (e.g., 1m, 10m, 1h). Maximum: 24h | [optional] 
+**CapacityReservationIds** | Pointer to **[]string** | EC2 On-Demand Capacity Reservation ids the GPU node pool launches its nodes into. AWS EKS clusters only, and &#x60;spot_enabled&#x60; must be false when the list is not empty. On update, leaving the field out or sending &#x60;null&#x60; keeps the saved ids; an empty list clears them. The setting applies at the next cluster update. Adding ids moves no running node: GPU nodes launched afterwards go into the reservation. Removing or changing ids replaces the GPU nodes running in a reservation that is no longer listed, each new node starting before the old one is drained. A reservation that matches no launch (other zone, other instance type, expired) is skipped silently and the nodes fall back to on-demand capacity. The server enforces these rules and rejects a request that breaks them. | [optional] 
 
 ## Methods
 
@@ -232,6 +233,41 @@ SetConsolidateAfter sets ConsolidateAfter field to given value.
 
 HasConsolidateAfter returns a boolean if a field has been set.
 
+### GetCapacityReservationIds
+
+`func (o *KarpenterGpuNodePoolOverride) GetCapacityReservationIds() []string`
+
+GetCapacityReservationIds returns the CapacityReservationIds field if non-nil, zero value otherwise.
+
+### GetCapacityReservationIdsOk
+
+`func (o *KarpenterGpuNodePoolOverride) GetCapacityReservationIdsOk() (*[]string, bool)`
+
+GetCapacityReservationIdsOk returns a tuple with the CapacityReservationIds field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetCapacityReservationIds
+
+`func (o *KarpenterGpuNodePoolOverride) SetCapacityReservationIds(v []string)`
+
+SetCapacityReservationIds sets CapacityReservationIds field to given value.
+
+### HasCapacityReservationIds
+
+`func (o *KarpenterGpuNodePoolOverride) HasCapacityReservationIds() bool`
+
+HasCapacityReservationIds returns a boolean if a field has been set.
+
+### SetCapacityReservationIdsNil
+
+`func (o *KarpenterGpuNodePoolOverride) SetCapacityReservationIdsNil(b bool)`
+
+ SetCapacityReservationIdsNil sets the value for CapacityReservationIds to be an explicit nil
+
+### UnsetCapacityReservationIds
+`func (o *KarpenterGpuNodePoolOverride) UnsetCapacityReservationIds()`
+
+UnsetCapacityReservationIds ensures that no value is present for CapacityReservationIds, not even an explicit nil
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 
