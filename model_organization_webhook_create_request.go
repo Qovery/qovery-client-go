@@ -24,7 +24,7 @@ type OrganizationWebhookCreateRequest struct {
 	Kind OrganizationWebhookKindEnum `json:"kind"`
 	// Set the public HTTP or HTTPS endpoint that will receive the specified events. The target URL must starts with `http://` or `https://`
 	TargetUrl string `json:"target_url"`
-	// Make sure you receive a payload to sign the Qovery request with your secret. Qovery will add a HTTP header `Qovery-Signature: <Your Secret>` to every webhook requests sent to your target URL.
+	// Make sure you receive a payload to sign the Qovery request with your secret. Qovery will add a HTTP header `Qovery-Signature: <Your Secret>` to every webhook requests sent to your target URL. When editing a webhook, send `SECRET_VALUE_UNCHANGED` to keep the existing secret. Only accepted when `target_url` and `kind` are unchanged. Not accepted when creating a webhook.
 	TargetSecret *string `json:"target_secret,omitempty"`
 	Description  *string `json:"description,omitempty"`
 	// Turn on or off your endpoint.

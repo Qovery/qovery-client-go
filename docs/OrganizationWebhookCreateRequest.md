@@ -6,7 +6,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Kind** | [**OrganizationWebhookKindEnum**](OrganizationWebhookKindEnum.md) |  | 
 **TargetUrl** | **string** | Set the public HTTP or HTTPS endpoint that will receive the specified events. The target URL must starts with &#x60;http://&#x60; or &#x60;https://&#x60;  | 
-**TargetSecret** | Pointer to **string** | Make sure you receive a payload to sign the Qovery request with your secret. Qovery will add a HTTP header &#x60;Qovery-Signature: &lt;Your Secret&gt;&#x60; to every webhook requests sent to your target URL.  | [optional] 
+**TargetSecret** | Pointer to **string** | Make sure you receive a payload to sign the Qovery request with your secret. Qovery will add a HTTP header &#x60;Qovery-Signature: &lt;Your Secret&gt;&#x60; to every webhook requests sent to your target URL. When editing a webhook, send &#x60;SECRET_VALUE_UNCHANGED&#x60; to keep the existing secret. Only accepted when &#x60;target_url&#x60; and &#x60;kind&#x60; are unchanged. Not accepted when creating a webhook.  | [optional] 
 **Description** | Pointer to **string** |  | [optional] 
 **Enabled** | Pointer to **bool** | Turn on or off your endpoint. | [optional] 
 **Events** | [**[]OrganizationWebhookEventEnum**](OrganizationWebhookEventEnum.md) |  | 
