@@ -22,8 +22,12 @@ var _ MappedNullable = &MemberRoleUpdateRequest{}
 // MemberRoleUpdateRequest struct for MemberRoleUpdateRequest
 type MemberRoleUpdateRequest struct {
 	// specify the git provider user id
-	UserId               string `json:"user_id"`
-	RoleId               string `json:"role_id"`
+	UserId string `json:"user_id"`
+	// Deprecated, use `role_ids`. Gives the member this single role, as `role_ids` does with one item. Send exactly one of `role_id` and `role_ids`.
+	// Deprecated
+	RoleId *string `json:"role_id,omitempty"`
+	// The roles the member holds in the organization from now on. They replace every role the member had. Send exactly one of `role_id` and `role_ids`: sending both or none is a 400. Between 1 and 10 roles, each at most once, an unknown role is a 404. The organization owner cannot be given roles: that is a 400.
+	RoleIds              []string `json:"role_ids,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -33,10 +37,9 @@ type _MemberRoleUpdateRequest MemberRoleUpdateRequest
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewMemberRoleUpdateRequest(userId string, roleId string) *MemberRoleUpdateRequest {
+func NewMemberRoleUpdateRequest(userId string) *MemberRoleUpdateRequest {
 	this := MemberRoleUpdateRequest{}
 	this.UserId = userId
-	this.RoleId = roleId
 	return &this
 }
 
@@ -72,28 +75,71 @@ func (o *MemberRoleUpdateRequest) SetUserId(v string) {
 	o.UserId = v
 }
 
-// GetRoleId returns the RoleId field value
+// GetRoleId returns the RoleId field value if set, zero value otherwise.
+// Deprecated
 func (o *MemberRoleUpdateRequest) GetRoleId() string {
-	if o == nil {
+	if o == nil || IsNil(o.RoleId) {
 		var ret string
 		return ret
 	}
-
-	return o.RoleId
+	return *o.RoleId
 }
 
-// GetRoleIdOk returns a tuple with the RoleId field value
+// GetRoleIdOk returns a tuple with the RoleId field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *MemberRoleUpdateRequest) GetRoleIdOk() (*string, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.RoleId) {
 		return nil, false
 	}
-	return &o.RoleId, true
+	return o.RoleId, true
 }
 
-// SetRoleId sets field value
+// HasRoleId returns a boolean if a field has been set.
+func (o *MemberRoleUpdateRequest) HasRoleId() bool {
+	if o != nil && !IsNil(o.RoleId) {
+		return true
+	}
+
+	return false
+}
+
+// SetRoleId gets a reference to the given string and assigns it to the RoleId field.
+// Deprecated
 func (o *MemberRoleUpdateRequest) SetRoleId(v string) {
-	o.RoleId = v
+	o.RoleId = &v
+}
+
+// GetRoleIds returns the RoleIds field value if set, zero value otherwise.
+func (o *MemberRoleUpdateRequest) GetRoleIds() []string {
+	if o == nil || IsNil(o.RoleIds) {
+		var ret []string
+		return ret
+	}
+	return o.RoleIds
+}
+
+// GetRoleIdsOk returns a tuple with the RoleIds field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *MemberRoleUpdateRequest) GetRoleIdsOk() ([]string, bool) {
+	if o == nil || IsNil(o.RoleIds) {
+		return nil, false
+	}
+	return o.RoleIds, true
+}
+
+// HasRoleIds returns a boolean if a field has been set.
+func (o *MemberRoleUpdateRequest) HasRoleIds() bool {
+	if o != nil && !IsNil(o.RoleIds) {
+		return true
+	}
+
+	return false
+}
+
+// SetRoleIds gets a reference to the given []string and assigns it to the RoleIds field.
+func (o *MemberRoleUpdateRequest) SetRoleIds(v []string) {
+	o.RoleIds = v
 }
 
 func (o MemberRoleUpdateRequest) MarshalJSON() ([]byte, error) {
@@ -107,7 +153,12 @@ func (o MemberRoleUpdateRequest) MarshalJSON() ([]byte, error) {
 func (o MemberRoleUpdateRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["user_id"] = o.UserId
-	toSerialize["role_id"] = o.RoleId
+	if !IsNil(o.RoleId) {
+		toSerialize["role_id"] = o.RoleId
+	}
+	if !IsNil(o.RoleIds) {
+		toSerialize["role_ids"] = o.RoleIds
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -122,7 +173,6 @@ func (o *MemberRoleUpdateRequest) UnmarshalJSON(data []byte) (err error) {
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
 		"user_id",
-		"role_id",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -154,6 +204,7 @@ func (o *MemberRoleUpdateRequest) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "user_id")
 		delete(additionalProperties, "role_id")
+		delete(additionalProperties, "role_ids")
 		o.AdditionalProperties = additionalProperties
 	}
 

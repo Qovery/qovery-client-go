@@ -950,7 +950,11 @@ paths:
       tags:
       - Members
     put:
-      description: Edit an organization member role
+      description: "Set the roles of a member of the organization with `role_ids`.\
+        \ The list replaces every role the member had in the organization. The organization\
+        \ owner cannot be given roles: ownership only changes through the transfer\
+        \ of ownership endpoint. The rules of the body (exactly one of `role_id` and\
+        \ `role_ids`, number of roles, unknown roles) are described on `MemberRoleUpdateRequest`."
       operationId: editOrganizationMemberRole
       parameters:
       - description: Organization ID
@@ -48000,11 +48004,20 @@ components:
           role:
             $ref: '#/components/schemas/InviteMemberRoleEnum'
           role_name:
-            description: the role linked to the user
+            description: "the role linked to the user. It is the name of the first\
+              \ of `roles`, kept for clients that know a single role per member"
             type: string
           role_id:
+            description: "the id of the role linked to the user. It is the id of the\
+              \ first of `roles`, kept for clients that know a single role per member"
             format: uuid
             type: string
+          roles:
+            description: "Every role of the member in the organization, the first\
+              \ one first. The organization owner is listed with the owner role alone."
+            items:
+              $ref: '#/components/schemas/MemberRole'
+            type: array
         required:
         - email
         type: object
@@ -48015,6 +48028,11 @@ components:
         role_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         profile_picture_url: https://openapi-generator.tech
         last_activity_at: 2000-01-23T04:56:07.000+00:00
+        roles:
+        - name: name
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - name: name
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         name: name
         nickname: nickname
         created_at: 2000-01-23T04:56:07.000+00:00
@@ -48029,6 +48047,11 @@ components:
           role_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           profile_picture_url: https://openapi-generator.tech
           last_activity_at: 2000-01-23T04:56:07.000+00:00
+          roles:
+          - name: name
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          - name: name
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           name: name
           nickname: nickname
           created_at: 2000-01-23T04:56:07.000+00:00
@@ -48040,6 +48063,11 @@ components:
           role_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           profile_picture_url: https://openapi-generator.tech
           last_activity_at: 2000-01-23T04:56:07.000+00:00
+          roles:
+          - name: name
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          - name: name
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           name: name
           nickname: nickname
           created_at: 2000-01-23T04:56:07.000+00:00
@@ -48051,19 +48079,57 @@ components:
             $ref: '#/components/schemas/Member'
           type: array
       type: object
+    MemberRole:
+      example:
+        name: name
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+      properties:
+        id:
+          format: uuid
+          type: string
+        name:
+          description: "the name of the role, a default role such as `Admin` or the\
+            \ name of a custom role"
+          type: string
+      required:
+      - id
+      - name
+      type: object
     MemberRoleUpdateRequest:
       example:
         user_id: user_id
         role_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        role_ids:
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
       properties:
         user_id:
           description: specify the git provider user id
           type: string
         role_id:
+          deprecated: true
+          description: "Deprecated, use `role_ids`. Gives the member this single role,\
+            \ as `role_ids` does with one item. Send exactly one of `role_id` and\
+            \ `role_ids`."
           format: uuid
           type: string
+        role_ids:
+          description: "The roles the member holds in the organization from now on.\
+            \ They replace every role the member had. Send exactly one of `role_id`\
+            \ and `role_ids`: sending both or none is a 400. Between 1 and 10 roles,\
+            \ each at most once, an unknown role is a 404. The organization owner\
+            \ cannot be given roles: that is a 400."
+          items:
+            format: uuid
+            type: string
+          maxItems: 10
+          minItems: 1
+          type: array
+          uniqueItems: true
       required:
-      - role_id
       - user_id
       type: object
     Organization:

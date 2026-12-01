@@ -1392,6 +1392,7 @@ Class | Method | HTTP request | Description
  - [Member](docs/Member.md)
  - [MemberAccessRoleUpdated](docs/MemberAccessRoleUpdated.md)
  - [MemberResponseList](docs/MemberResponseList.md)
+ - [MemberRole](docs/MemberRole.md)
  - [MemberRoleUpdateRequest](docs/MemberRoleUpdateRequest.md)
  - [MetricsConfigurationManagedByQovery](docs/MetricsConfigurationManagedByQovery.md)
  - [MetricsParameters](docs/MetricsParameters.md)

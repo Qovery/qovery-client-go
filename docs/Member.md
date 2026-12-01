@@ -13,8 +13,9 @@ Name | Type | Description | Notes
 **ProfilePictureUrl** | Pointer to **string** |  | [optional] 
 **LastActivityAt** | Pointer to **time.Time** | last time the user was connected | [optional] 
 **Role** | Pointer to [**InviteMemberRoleEnum**](InviteMemberRoleEnum.md) |  | [optional] 
-**RoleName** | Pointer to **string** | the role linked to the user | [optional] 
-**RoleId** | Pointer to **string** |  | [optional] 
+**RoleName** | Pointer to **string** | the role linked to the user. It is the name of the first of &#x60;roles&#x60;, kept for clients that know a single role per member | [optional] 
+**RoleId** | Pointer to **string** | the id of the role linked to the user. It is the id of the first of &#x60;roles&#x60;, kept for clients that know a single role per member | [optional] 
+**Roles** | Pointer to [**[]MemberRole**](MemberRole.md) | Every role of the member in the organization, the first one first. The organization owner is listed with the owner role alone. | [optional] 
 
 ## Methods
 
@@ -294,6 +295,31 @@ SetRoleId sets RoleId field to given value.
 `func (o *Member) HasRoleId() bool`
 
 HasRoleId returns a boolean if a field has been set.
+
+### GetRoles
+
+`func (o *Member) GetRoles() []MemberRole`
+
+GetRoles returns the Roles field if non-nil, zero value otherwise.
+
+### GetRolesOk
+
+`func (o *Member) GetRolesOk() (*[]MemberRole, bool)`
+
+GetRolesOk returns a tuple with the Roles field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetRoles
+
+`func (o *Member) SetRoles(v []MemberRole)`
+
+SetRoles sets Roles field to given value.
+
+### HasRoles
+
+`func (o *Member) HasRoles() bool`
+
+HasRoles returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

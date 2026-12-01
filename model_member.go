@@ -32,9 +32,12 @@ type Member struct {
 	// last time the user was connected
 	LastActivityAt *time.Time            `json:"last_activity_at,omitempty"`
 	Role           *InviteMemberRoleEnum `json:"role,omitempty"`
-	// the role linked to the user
-	RoleName             *string `json:"role_name,omitempty"`
-	RoleId               *string `json:"role_id,omitempty"`
+	// the role linked to the user. It is the name of the first of `roles`, kept for clients that know a single role per member
+	RoleName *string `json:"role_name,omitempty"`
+	// the id of the role linked to the user. It is the id of the first of `roles`, kept for clients that know a single role per member
+	RoleId *string `json:"role_id,omitempty"`
+	// Every role of the member in the organization, the first one first. The organization owner is listed with the owner role alone.
+	Roles                []MemberRole `json:"roles,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -388,6 +391,38 @@ func (o *Member) SetRoleId(v string) {
 	o.RoleId = &v
 }
 
+// GetRoles returns the Roles field value if set, zero value otherwise.
+func (o *Member) GetRoles() []MemberRole {
+	if o == nil || IsNil(o.Roles) {
+		var ret []MemberRole
+		return ret
+	}
+	return o.Roles
+}
+
+// GetRolesOk returns a tuple with the Roles field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *Member) GetRolesOk() ([]MemberRole, bool) {
+	if o == nil || IsNil(o.Roles) {
+		return nil, false
+	}
+	return o.Roles, true
+}
+
+// HasRoles returns a boolean if a field has been set.
+func (o *Member) HasRoles() bool {
+	if o != nil && !IsNil(o.Roles) {
+		return true
+	}
+
+	return false
+}
+
+// SetRoles gets a reference to the given []MemberRole and assigns it to the Roles field.
+func (o *Member) SetRoles(v []MemberRole) {
+	o.Roles = v
+}
+
 func (o Member) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -424,6 +459,9 @@ func (o Member) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.RoleId) {
 		toSerialize["role_id"] = o.RoleId
+	}
+	if !IsNil(o.Roles) {
+		toSerialize["roles"] = o.Roles
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -481,6 +519,7 @@ func (o *Member) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "role")
 		delete(additionalProperties, "role_name")
 		delete(additionalProperties, "role_id")
+		delete(additionalProperties, "roles")
 		o.AdditionalProperties = additionalProperties
 	}
 

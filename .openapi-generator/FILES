@@ -899,6 +899,7 @@ docs/McpServerScope.md
 docs/Member.md
 docs/MemberAccessRoleUpdated.md
 docs/MemberResponseList.md
+docs/MemberRole.md
 docs/MemberRoleUpdateRequest.md
 docs/MembersAPI.md
 docs/MetricsConfigurationManagedByQovery.md
@@ -1984,6 +1985,7 @@ model_mcp_server_scope.go
 model_member.go
 model_member_access_role_updated.go
 model_member_response_list.go
+model_member_role.go
 model_member_role_update_request.go
 model_metrics_configuration_managed_by_qovery.go
 model_metrics_parameters.go
