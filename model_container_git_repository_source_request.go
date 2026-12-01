@@ -19,7 +19,7 @@ import (
 // checks if the ContainerGitRepositorySourceRequest type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ContainerGitRepositorySourceRequest{}
 
-// ContainerGitRepositorySourceRequest The Git repository and the Dockerfile that Qovery builds into the container image. `owner` and `name` are not needed: the repository is read from `url`. They are still accepted, and ignored.
+// ContainerGitRepositorySourceRequest The Git repository and the Dockerfile that Qovery builds into the service image. `owner` and `name` are not needed: the repository is read from `url`. They are still accepted, and ignored.
 type ContainerGitRepositorySourceRequest struct {
 	// Git repository URL
 	Url string `json:"url"`

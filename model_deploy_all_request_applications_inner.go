@@ -23,8 +23,10 @@ var _ MappedNullable = &DeployAllRequestApplicationsInner{}
 type DeployAllRequestApplicationsInner struct {
 	// id of the application to be deployed.
 	ApplicationId string `json:"application_id"`
-	// Commit ID to deploy. Can be empty only if the service has been already deployed (in this case the service version won't be changed)
-	GitCommitId          *string `json:"git_commit_id,omitempty"`
+	// Commit ID to deploy. Can be empty only if the service has been already deployed (in this case the service version won't be changed). Ignored for an application with an image source. An empty value counts as not sent.
+	GitCommitId *string `json:"git_commit_id,omitempty"`
+	// Image tag to deploy, for an application with an image source. When not sent, the stored tag is deployed. Sending it for an application with a Git repository source returns 400. An empty value counts as not sent.
+	ImageTag             *string `json:"image_tag,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -104,6 +106,38 @@ func (o *DeployAllRequestApplicationsInner) SetGitCommitId(v string) {
 	o.GitCommitId = &v
 }
 
+// GetImageTag returns the ImageTag field value if set, zero value otherwise.
+func (o *DeployAllRequestApplicationsInner) GetImageTag() string {
+	if o == nil || IsNil(o.ImageTag) {
+		var ret string
+		return ret
+	}
+	return *o.ImageTag
+}
+
+// GetImageTagOk returns a tuple with the ImageTag field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *DeployAllRequestApplicationsInner) GetImageTagOk() (*string, bool) {
+	if o == nil || IsNil(o.ImageTag) {
+		return nil, false
+	}
+	return o.ImageTag, true
+}
+
+// HasImageTag returns a boolean if a field has been set.
+func (o *DeployAllRequestApplicationsInner) HasImageTag() bool {
+	if o != nil && !IsNil(o.ImageTag) {
+		return true
+	}
+
+	return false
+}
+
+// SetImageTag gets a reference to the given string and assigns it to the ImageTag field.
+func (o *DeployAllRequestApplicationsInner) SetImageTag(v string) {
+	o.ImageTag = &v
+}
+
 func (o DeployAllRequestApplicationsInner) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -117,6 +151,9 @@ func (o DeployAllRequestApplicationsInner) ToMap() (map[string]interface{}, erro
 	toSerialize["application_id"] = o.ApplicationId
 	if !IsNil(o.GitCommitId) {
 		toSerialize["git_commit_id"] = o.GitCommitId
+	}
+	if !IsNil(o.ImageTag) {
+		toSerialize["image_tag"] = o.ImageTag
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -163,6 +200,7 @@ func (o *DeployAllRequestApplicationsInner) UnmarshalJSON(data []byte) (err erro
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "application_id")
 		delete(additionalProperties, "git_commit_id")
+		delete(additionalProperties, "image_tag")
 		o.AdditionalProperties = additionalProperties
 	}
 

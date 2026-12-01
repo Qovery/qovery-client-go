@@ -13,7 +13,6 @@ package qovery
 
 import (
 	"encoding/json"
-	"fmt"
 )
 
 // checks if the DeployRequest type satisfies the MappedNullable interface at compile time
@@ -21,8 +20,10 @@ var _ MappedNullable = &DeployRequest{}
 
 // DeployRequest struct for DeployRequest
 type DeployRequest struct {
-	// Commit ID to deploy
-	GitCommitId          string `json:"git_commit_id"`
+	// Commit ID to deploy, for an application with a Git repository source. When not sent, the stored commit is deployed. Sending it for an application with an image source returns 400. An empty value counts as not sent.
+	GitCommitId *string `json:"git_commit_id,omitempty"`
+	// Image tag to deploy, for an application with an image source. When not sent, the stored tag is deployed. Sending it for an application with a Git repository source returns 400. An empty value counts as not sent.
+	ImageTag             *string `json:"image_tag,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -32,9 +33,8 @@ type _DeployRequest DeployRequest
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewDeployRequest(gitCommitId string) *DeployRequest {
+func NewDeployRequest() *DeployRequest {
 	this := DeployRequest{}
-	this.GitCommitId = gitCommitId
 	return &this
 }
 
@@ -46,28 +46,68 @@ func NewDeployRequestWithDefaults() *DeployRequest {
 	return &this
 }
 
-// GetGitCommitId returns the GitCommitId field value
+// GetGitCommitId returns the GitCommitId field value if set, zero value otherwise.
 func (o *DeployRequest) GetGitCommitId() string {
-	if o == nil {
+	if o == nil || IsNil(o.GitCommitId) {
 		var ret string
 		return ret
 	}
-
-	return o.GitCommitId
+	return *o.GitCommitId
 }
 
-// GetGitCommitIdOk returns a tuple with the GitCommitId field value
+// GetGitCommitIdOk returns a tuple with the GitCommitId field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *DeployRequest) GetGitCommitIdOk() (*string, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.GitCommitId) {
 		return nil, false
 	}
-	return &o.GitCommitId, true
+	return o.GitCommitId, true
 }
 
-// SetGitCommitId sets field value
+// HasGitCommitId returns a boolean if a field has been set.
+func (o *DeployRequest) HasGitCommitId() bool {
+	if o != nil && !IsNil(o.GitCommitId) {
+		return true
+	}
+
+	return false
+}
+
+// SetGitCommitId gets a reference to the given string and assigns it to the GitCommitId field.
 func (o *DeployRequest) SetGitCommitId(v string) {
-	o.GitCommitId = v
+	o.GitCommitId = &v
+}
+
+// GetImageTag returns the ImageTag field value if set, zero value otherwise.
+func (o *DeployRequest) GetImageTag() string {
+	if o == nil || IsNil(o.ImageTag) {
+		var ret string
+		return ret
+	}
+	return *o.ImageTag
+}
+
+// GetImageTagOk returns a tuple with the ImageTag field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *DeployRequest) GetImageTagOk() (*string, bool) {
+	if o == nil || IsNil(o.ImageTag) {
+		return nil, false
+	}
+	return o.ImageTag, true
+}
+
+// HasImageTag returns a boolean if a field has been set.
+func (o *DeployRequest) HasImageTag() bool {
+	if o != nil && !IsNil(o.ImageTag) {
+		return true
+	}
+
+	return false
+}
+
+// SetImageTag gets a reference to the given string and assigns it to the ImageTag field.
+func (o *DeployRequest) SetImageTag(v string) {
+	o.ImageTag = &v
 }
 
 func (o DeployRequest) MarshalJSON() ([]byte, error) {
@@ -80,7 +120,12 @@ func (o DeployRequest) MarshalJSON() ([]byte, error) {
 
 func (o DeployRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["git_commit_id"] = o.GitCommitId
+	if !IsNil(o.GitCommitId) {
+		toSerialize["git_commit_id"] = o.GitCommitId
+	}
+	if !IsNil(o.ImageTag) {
+		toSerialize["image_tag"] = o.ImageTag
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -90,27 +135,6 @@ func (o DeployRequest) ToMap() (map[string]interface{}, error) {
 }
 
 func (o *DeployRequest) UnmarshalJSON(data []byte) (err error) {
-	// This validates that all required properties are included in the JSON object
-	// by unmarshalling the object into a generic map with string keys and checking
-	// that every required field exists as a key in the generic map.
-	requiredProperties := []string{
-		"git_commit_id",
-	}
-
-	allProperties := make(map[string]interface{})
-
-	err = json.Unmarshal(data, &allProperties)
-
-	if err != nil {
-		return err
-	}
-
-	for _, requiredProperty := range requiredProperties {
-		if _, exists := allProperties[requiredProperty]; !exists {
-			return fmt.Errorf("no value given for required property %v", requiredProperty)
-		}
-	}
-
 	varDeployRequest := _DeployRequest{}
 
 	err = json.Unmarshal(data, &varDeployRequest)
@@ -125,6 +149,7 @@ func (o *DeployRequest) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "git_commit_id")
+		delete(additionalProperties, "image_tag")
 		o.AdditionalProperties = additionalProperties
 	}
 

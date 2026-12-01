@@ -20,7 +20,7 @@ import (
 // checks if the Application type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &Application{}
 
-// Application struct for Application
+// Application `source` says where the application image comes from. `git_repository`, `build_mode`, `dockerfile_path`, `docker_target_build_stage` and `build_settings` are returned only for an application with a Git repository source.
 type Application struct {
 	Id        string                       `json:"id"`
 	CreatedAt time.Time                    `json:"created_at"`
@@ -30,6 +30,7 @@ type Application struct {
 	Warnings      []ServiceEditWarning      `json:"warnings,omitempty"`
 	Environment   ReferenceObject           `json:"environment"`
 	GitRepository *ApplicationGitRepository `json:"git_repository,omitempty"`
+	Source        *ContainerSourceResponse  `json:"source,omitempty"`
 	BuildSettings *BuildSettings            `json:"build_settings,omitempty"`
 	// Maximum cpu that can be allocated to the application based on organization cluster configuration. unit is millicores (m). 1000m = 1 cpu
 	MaximumCpu *int32 `json:"maximum_cpu,omitempty"`
@@ -324,6 +325,38 @@ func (o *Application) HasGitRepository() bool {
 // SetGitRepository gets a reference to the given ApplicationGitRepository and assigns it to the GitRepository field.
 func (o *Application) SetGitRepository(v ApplicationGitRepository) {
 	o.GitRepository = &v
+}
+
+// GetSource returns the Source field value if set, zero value otherwise.
+func (o *Application) GetSource() ContainerSourceResponse {
+	if o == nil || IsNil(o.Source) {
+		var ret ContainerSourceResponse
+		return ret
+	}
+	return *o.Source
+}
+
+// GetSourceOk returns a tuple with the Source field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *Application) GetSourceOk() (*ContainerSourceResponse, bool) {
+	if o == nil || IsNil(o.Source) {
+		return nil, false
+	}
+	return o.Source, true
+}
+
+// HasSource returns a boolean if a field has been set.
+func (o *Application) HasSource() bool {
+	if o != nil && !IsNil(o.Source) {
+		return true
+	}
+
+	return false
+}
+
+// SetSource gets a reference to the given ContainerSourceResponse and assigns it to the Source field.
+func (o *Application) SetSource(v ContainerSourceResponse) {
+	o.Source = &v
 }
 
 // GetBuildSettings returns the BuildSettings field value if set, zero value otherwise.
@@ -1216,6 +1249,9 @@ func (o Application) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.GitRepository) {
 		toSerialize["git_repository"] = o.GitRepository
 	}
+	if !IsNil(o.Source) {
+		toSerialize["source"] = o.Source
+	}
 	if !IsNil(o.BuildSettings) {
 		toSerialize["build_settings"] = o.BuildSettings
 	}
@@ -1345,6 +1381,7 @@ func (o *Application) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "warnings")
 		delete(additionalProperties, "environment")
 		delete(additionalProperties, "git_repository")
+		delete(additionalProperties, "source")
 		delete(additionalProperties, "build_settings")
 		delete(additionalProperties, "maximum_cpu")
 		delete(additionalProperties, "maximum_memory")

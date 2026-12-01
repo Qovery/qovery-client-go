@@ -42,7 +42,8 @@ func (r ApiDeployApplicationRequest) Execute() (*Status, *http.Response, error) 
 /*
 DeployApplication Deploy application
 
-You must provide a git commit id
+- For an application with a Git repository source, send `git_commit_id` to deploy another commit; when not sent, the stored commit is deployed.
+- For an application with an image source, send `image_tag` to deploy another tag; when not sent, the stored tag is deployed.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param applicationId Application ID

@@ -8,7 +8,8 @@ Name | Type | Description | Notes
 **Ports** | Pointer to [**[]ServicePortRequestPortsInner**](ServicePortRequestPortsInner.md) |  | [optional] 
 **Name** | **string** | name is case insensitive | 
 **Description** | Pointer to **string** | give a description to this application | [optional] [default to ""]
-**GitRepository** | [**ApplicationGitRepositoryRequest**](ApplicationGitRepositoryRequest.md) |  | 
+**GitRepository** | Pointer to [**ApplicationGitRepositoryRequest**](ApplicationGitRepositoryRequest.md) |  | [optional] 
+**Source** | Pointer to [**ContainerSourceRequest**](ContainerSourceRequest.md) |  | [optional] 
 **BuildMode** | Pointer to [**BuildModeEnum**](BuildModeEnum.md) |  | [optional] [default to BUILDMODEENUM_DOCKER]
 **DockerfilePath** | Pointer to **NullableString** | The path of the associated Dockerfile. Only if you are using build_mode &#x3D; DOCKER | [optional] 
 **Cpu** | Pointer to **int32** | unit is millicores (m). 1000m &#x3D; 1 cpu | [optional] [default to 500]
@@ -21,7 +22,7 @@ Name | Type | Description | Notes
 **AutoPreview** | Pointer to **NullableBool** | Specify if the environment preview option is activated or not for this application.   If activated, a preview environment will be automatically cloned at each pull request.   If not specified, it takes the value of the &#x60;auto_preview&#x60; property from the associated environment.  | [optional] 
 **Arguments** | Pointer to **[]string** |  | [optional] 
 **Entrypoint** | Pointer to **string** | optional entrypoint when launching container | [optional] 
-**AutoDeploy** | Pointer to **NullableBool** | Specify if the application will be automatically updated after receiving a new commit. | [optional] 
+**AutoDeploy** | Pointer to **NullableBool** | Specify if the application will be automatically updated after receiving a new commit. With an image source, &#x60;true&#x60; returns 400, unless it equals the stored value: see &#x60;source&#x60;.  | [optional] 
 **AnnotationsGroups** | Pointer to [**[]ServiceAnnotationRequest**](ServiceAnnotationRequest.md) |  | [optional] 
 **LabelsGroups** | Pointer to [**[]ServiceLabelRequest**](ServiceLabelRequest.md) |  | [optional] 
 **IconUri** | Pointer to **string** | Icon URI representing the application. | [optional] 
@@ -35,7 +36,7 @@ Name | Type | Description | Notes
 
 ### NewApplicationRequest
 
-`func NewApplicationRequest(name string, gitRepository ApplicationGitRepositoryRequest, healthchecks Healthcheck, ) *ApplicationRequest`
+`func NewApplicationRequest(name string, healthchecks Healthcheck, ) *ApplicationRequest`
 
 NewApplicationRequest instantiates a new ApplicationRequest object
 This constructor will assign default values to properties that have it defined,
@@ -164,6 +165,36 @@ and a boolean to check if the value has been set.
 
 SetGitRepository sets GitRepository field to given value.
 
+### HasGitRepository
+
+`func (o *ApplicationRequest) HasGitRepository() bool`
+
+HasGitRepository returns a boolean if a field has been set.
+
+### GetSource
+
+`func (o *ApplicationRequest) GetSource() ContainerSourceRequest`
+
+GetSource returns the Source field if non-nil, zero value otherwise.
+
+### GetSourceOk
+
+`func (o *ApplicationRequest) GetSourceOk() (*ContainerSourceRequest, bool)`
+
+GetSourceOk returns a tuple with the Source field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetSource
+
+`func (o *ApplicationRequest) SetSource(v ContainerSourceRequest)`
+
+SetSource sets Source field to given value.
+
+### HasSource
+
+`func (o *ApplicationRequest) HasSource() bool`
+
+HasSource returns a boolean if a field has been set.
 
 ### GetBuildMode
 

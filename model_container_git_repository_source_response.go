@@ -20,7 +20,7 @@ import (
 // checks if the ContainerGitRepositorySourceResponse type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ContainerGitRepositorySourceResponse{}
 
-// ContainerGitRepositorySourceResponse The Git repository and the Dockerfile that Qovery builds into the container image.
+// ContainerGitRepositorySourceResponse The Git repository and the Dockerfile that Qovery builds into the service image.
 type ContainerGitRepositorySourceResponse struct {
 	HasAccess *bool           `json:"has_access,omitempty"`
 	Provider  GitProviderEnum `json:"provider"`

@@ -11,6 +11,7 @@ Name | Type | Description | Notes
 **Warnings** | Pointer to [**[]ServiceEditWarning**](ServiceEditWarning.md) | Non-blocking problems found while applying a service edit. Only present on the response of an edit, and only when there is at least one warning. The edit itself is saved.  | [optional] 
 **Environment** | [**ReferenceObject**](ReferenceObject.md) |  | 
 **GitRepository** | Pointer to [**ApplicationGitRepository**](ApplicationGitRepository.md) |  | [optional] 
+**Source** | Pointer to [**ContainerSourceResponse**](ContainerSourceResponse.md) |  | [optional] 
 **BuildSettings** | Pointer to [**BuildSettings**](BuildSettings.md) |  | [optional] 
 **MaximumCpu** | Pointer to **int32** | Maximum cpu that can be allocated to the application based on organization cluster configuration. unit is millicores (m). 1000m &#x3D; 1 cpu | [optional] 
 **MaximumMemory** | Pointer to **int32** | Maximum memory that can be allocated to the application based on organization cluster configuration. unit is MB. 1024 MB &#x3D; 1GB | [optional] 
@@ -217,6 +218,31 @@ SetGitRepository sets GitRepository field to given value.
 `func (o *Application) HasGitRepository() bool`
 
 HasGitRepository returns a boolean if a field has been set.
+
+### GetSource
+
+`func (o *Application) GetSource() ContainerSourceResponse`
+
+GetSource returns the Source field if non-nil, zero value otherwise.
+
+### GetSourceOk
+
+`func (o *Application) GetSourceOk() (*ContainerSourceResponse, bool)`
+
+GetSourceOk returns a tuple with the Source field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetSource
+
+`func (o *Application) SetSource(v ContainerSourceResponse)`
+
+SetSource sets Source field to given value.
+
+### HasSource
+
+`func (o *Application) HasSource() bool`
+
+HasSource returns a boolean if a field has been set.
 
 ### GetBuildSettings
 

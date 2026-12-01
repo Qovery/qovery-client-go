@@ -34,7 +34,7 @@ import (
 
 func main() {
 	applicationId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Application ID
-	deployRequest := *openapiclient.NewDeployRequest("GitCommitId_example") // DeployRequest |  (optional)
+	deployRequest := *openapiclient.NewDeployRequest() // DeployRequest |  (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)

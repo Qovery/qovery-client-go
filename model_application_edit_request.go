@@ -19,7 +19,7 @@ import (
 // checks if the ApplicationEditRequest type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ApplicationEditRequest{}
 
-// ApplicationEditRequest struct for ApplicationEditRequest
+// ApplicationEditRequest `source` switches the application between an image and a Git repository; the flat fields never do. See `source` for the rules.
 type ApplicationEditRequest struct {
 	Storage []ServiceStorageRequestStorageInner `json:"storage,omitempty"`
 	// name is case insensitive
@@ -27,6 +27,7 @@ type ApplicationEditRequest struct {
 	// give a description to this application
 	Description   *string                          `json:"description,omitempty"`
 	GitRepository *ApplicationGitRepositoryRequest `json:"git_repository,omitempty"`
+	Source        *ContainerSourceRequest          `json:"source,omitempty"`
 	BuildMode     *BuildModeEnum                   `json:"build_mode,omitempty"`
 	// The path of the associated Dockerfile
 	DockerfilePath NullableString `json:"dockerfile_path,omitempty"`
@@ -48,7 +49,7 @@ type ApplicationEditRequest struct {
 	Arguments   []string      `json:"arguments,omitempty"`
 	// optional entrypoint when launching container
 	Entrypoint *string `json:"entrypoint,omitempty"`
-	// Specify if the application will be automatically updated after receiving a new commit.
+	// Specify if the application will be automatically updated after receiving a new commit. With an image source, `true` returns 400, unless it equals the stored value: see `source`.
 	AutoDeploy        NullableBool               `json:"auto_deploy,omitempty"`
 	AnnotationsGroups []ServiceAnnotationRequest `json:"annotations_groups,omitempty"`
 	LabelsGroups      []ServiceLabelRequest      `json:"labels_groups,omitempty"`
@@ -242,6 +243,38 @@ func (o *ApplicationEditRequest) HasGitRepository() bool {
 // SetGitRepository gets a reference to the given ApplicationGitRepositoryRequest and assigns it to the GitRepository field.
 func (o *ApplicationEditRequest) SetGitRepository(v ApplicationGitRepositoryRequest) {
 	o.GitRepository = &v
+}
+
+// GetSource returns the Source field value if set, zero value otherwise.
+func (o *ApplicationEditRequest) GetSource() ContainerSourceRequest {
+	if o == nil || IsNil(o.Source) {
+		var ret ContainerSourceRequest
+		return ret
+	}
+	return *o.Source
+}
+
+// GetSourceOk returns a tuple with the Source field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApplicationEditRequest) GetSourceOk() (*ContainerSourceRequest, bool) {
+	if o == nil || IsNil(o.Source) {
+		return nil, false
+	}
+	return o.Source, true
+}
+
+// HasSource returns a boolean if a field has been set.
+func (o *ApplicationEditRequest) HasSource() bool {
+	if o != nil && !IsNil(o.Source) {
+		return true
+	}
+
+	return false
+}
+
+// SetSource gets a reference to the given ContainerSourceRequest and assigns it to the Source field.
+func (o *ApplicationEditRequest) SetSource(v ContainerSourceRequest) {
+	o.Source = &v
 }
 
 // GetBuildMode returns the BuildMode field value if set, zero value otherwise.
@@ -1006,6 +1039,9 @@ func (o ApplicationEditRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.GitRepository) {
 		toSerialize["git_repository"] = o.GitRepository
 	}
+	if !IsNil(o.Source) {
+		toSerialize["source"] = o.Source
+	}
 	if !IsNil(o.BuildMode) {
 		toSerialize["build_mode"] = o.BuildMode
 	}
@@ -1117,6 +1153,7 @@ func (o *ApplicationEditRequest) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "name")
 		delete(additionalProperties, "description")
 		delete(additionalProperties, "git_repository")
+		delete(additionalProperties, "source")
 		delete(additionalProperties, "build_mode")
 		delete(additionalProperties, "dockerfile_path")
 		delete(additionalProperties, "cpu")

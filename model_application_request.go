@@ -19,16 +19,17 @@ import (
 // checks if the ApplicationRequest type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ApplicationRequest{}
 
-// ApplicationRequest struct for ApplicationRequest
+// ApplicationRequest Send either `git_repository` or `source`: neither, or both, returns 400. See `source` for the rules.
 type ApplicationRequest struct {
 	Storage []ServiceStorageRequestStorageInner `json:"storage,omitempty"`
 	Ports   []ServicePortRequestPortsInner      `json:"ports,omitempty"`
 	// name is case insensitive
 	Name string `json:"name"`
 	// give a description to this application
-	Description   *string                         `json:"description,omitempty"`
-	GitRepository ApplicationGitRepositoryRequest `json:"git_repository"`
-	BuildMode     *BuildModeEnum                  `json:"build_mode,omitempty"`
+	Description   *string                          `json:"description,omitempty"`
+	GitRepository *ApplicationGitRepositoryRequest `json:"git_repository,omitempty"`
+	Source        *ContainerSourceRequest          `json:"source,omitempty"`
+	BuildMode     *BuildModeEnum                   `json:"build_mode,omitempty"`
 	// The path of the associated Dockerfile. Only if you are using build_mode = DOCKER
 	DockerfilePath NullableString `json:"dockerfile_path,omitempty"`
 	// unit is millicores (m). 1000m = 1 cpu
@@ -48,7 +49,7 @@ type ApplicationRequest struct {
 	Arguments   []string     `json:"arguments,omitempty"`
 	// optional entrypoint when launching container
 	Entrypoint *string `json:"entrypoint,omitempty"`
-	// Specify if the application will be automatically updated after receiving a new commit.
+	// Specify if the application will be automatically updated after receiving a new commit. With an image source, `true` returns 400, unless it equals the stored value: see `source`.
 	AutoDeploy        NullableBool               `json:"auto_deploy,omitempty"`
 	AnnotationsGroups []ServiceAnnotationRequest `json:"annotations_groups,omitempty"`
 	LabelsGroups      []ServiceLabelRequest      `json:"labels_groups,omitempty"`
@@ -70,12 +71,11 @@ type _ApplicationRequest ApplicationRequest
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApplicationRequest(name string, gitRepository ApplicationGitRepositoryRequest, healthchecks Healthcheck) *ApplicationRequest {
+func NewApplicationRequest(name string, healthchecks Healthcheck) *ApplicationRequest {
 	this := ApplicationRequest{}
 	this.Name = name
 	var description string = ""
 	this.Description = &description
-	this.GitRepository = gitRepository
 	var buildMode BuildModeEnum = BUILDMODEENUM_DOCKER
 	this.BuildMode = &buildMode
 	var cpu int32 = 500
@@ -238,28 +238,68 @@ func (o *ApplicationRequest) SetDescription(v string) {
 	o.Description = &v
 }
 
-// GetGitRepository returns the GitRepository field value
+// GetGitRepository returns the GitRepository field value if set, zero value otherwise.
 func (o *ApplicationRequest) GetGitRepository() ApplicationGitRepositoryRequest {
-	if o == nil {
+	if o == nil || IsNil(o.GitRepository) {
 		var ret ApplicationGitRepositoryRequest
 		return ret
 	}
-
-	return o.GitRepository
+	return *o.GitRepository
 }
 
-// GetGitRepositoryOk returns a tuple with the GitRepository field value
+// GetGitRepositoryOk returns a tuple with the GitRepository field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *ApplicationRequest) GetGitRepositoryOk() (*ApplicationGitRepositoryRequest, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.GitRepository) {
 		return nil, false
 	}
-	return &o.GitRepository, true
+	return o.GitRepository, true
 }
 
-// SetGitRepository sets field value
+// HasGitRepository returns a boolean if a field has been set.
+func (o *ApplicationRequest) HasGitRepository() bool {
+	if o != nil && !IsNil(o.GitRepository) {
+		return true
+	}
+
+	return false
+}
+
+// SetGitRepository gets a reference to the given ApplicationGitRepositoryRequest and assigns it to the GitRepository field.
 func (o *ApplicationRequest) SetGitRepository(v ApplicationGitRepositoryRequest) {
-	o.GitRepository = v
+	o.GitRepository = &v
+}
+
+// GetSource returns the Source field value if set, zero value otherwise.
+func (o *ApplicationRequest) GetSource() ContainerSourceRequest {
+	if o == nil || IsNil(o.Source) {
+		var ret ContainerSourceRequest
+		return ret
+	}
+	return *o.Source
+}
+
+// GetSourceOk returns a tuple with the Source field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApplicationRequest) GetSourceOk() (*ContainerSourceRequest, bool) {
+	if o == nil || IsNil(o.Source) {
+		return nil, false
+	}
+	return o.Source, true
+}
+
+// HasSource returns a boolean if a field has been set.
+func (o *ApplicationRequest) HasSource() bool {
+	if o != nil && !IsNil(o.Source) {
+		return true
+	}
+
+	return false
+}
+
+// SetSource gets a reference to the given ContainerSourceRequest and assigns it to the Source field.
+func (o *ApplicationRequest) SetSource(v ContainerSourceRequest) {
+	o.Source = &v
 }
 
 // GetBuildMode returns the BuildMode field value if set, zero value otherwise.
@@ -1001,7 +1041,12 @@ func (o ApplicationRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Description) {
 		toSerialize["description"] = o.Description
 	}
-	toSerialize["git_repository"] = o.GitRepository
+	if !IsNil(o.GitRepository) {
+		toSerialize["git_repository"] = o.GitRepository
+	}
+	if !IsNil(o.Source) {
+		toSerialize["source"] = o.Source
+	}
 	if !IsNil(o.BuildMode) {
 		toSerialize["build_mode"] = o.BuildMode
 	}
@@ -1077,7 +1122,6 @@ func (o *ApplicationRequest) UnmarshalJSON(data []byte) (err error) {
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
 		"name",
-		"git_repository",
 		"healthchecks",
 	}
 
@@ -1113,6 +1157,7 @@ func (o *ApplicationRequest) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "name")
 		delete(additionalProperties, "description")
 		delete(additionalProperties, "git_repository")
+		delete(additionalProperties, "source")
 		delete(additionalProperties, "build_mode")
 		delete(additionalProperties, "dockerfile_path")
 		delete(additionalProperties, "cpu")
