@@ -35,6 +35,7 @@ Name | Type | Description | Notes
 **AwsEksEfsPerformanceMode** | Pointer to **string** | EFS performance mode. \&quot;generalPurpose\&quot; offers lowest latency (recommended). \&quot;maxIO\&quot; provides higher aggregate throughput for highly parallelized workloads. Cannot be changed after creation. | [optional] [default to "generalPurpose"]
 **AwsEksEfsTransitionToIa** | Pointer to **string** | Lifecycle policy to transition files to Infrequent Access (IA) storage after the specified period. IA storage costs less but has a per-read charge. Empty string disables the policy. | [optional] [default to "AFTER_30_DAYS"]
 **LoadBalancerSize** | Pointer to **string** | Select the size of the main load_balancer (only effective for Scaleway) | [optional] 
+**ClusterZonesCount** | Pointer to **int32** | Number of availability zones the cluster nodes run in. A value below 3 is only accepted on non-production AWS EKS clusters with Karpenter, Azure AKS clusters and Scaleway Kapsule clusters. AWS: nodes and NAT gateways run in the first zones of the region. The VPC keeps all its subnets in every zone, so managed databases are not affected; the private subnets of the other zones route through the first zone&#39;s NAT gateway. Azure: subnets, NAT gateways and node pools are created in the first zones of the region. Scaleway: node pools are created in the cluster zone first, where the public gateway runs. It can only be set before the first deployment of the cluster. When absent, it defaults to 3, which keeps the current zone layout.  | [optional] [default to 3]
 **DatabasePostgresqlDenyAnyAccess** | Pointer to **bool** | Deny public access to any PostgreSQL database | [optional] 
 **DatabasePostgresqlAllowedCidrs** | Pointer to **[]string** | List of CIDRs allowed to access the PostgreSQL database | [optional] 
 **DatabaseMysqlDenyAnyAccess** | Pointer to **bool** | Deny public access to any MySql database | [optional] 
@@ -859,6 +860,31 @@ SetLoadBalancerSize sets LoadBalancerSize field to given value.
 `func (o *ClusterAdvancedSettings) HasLoadBalancerSize() bool`
 
 HasLoadBalancerSize returns a boolean if a field has been set.
+
+### GetClusterZonesCount
+
+`func (o *ClusterAdvancedSettings) GetClusterZonesCount() int32`
+
+GetClusterZonesCount returns the ClusterZonesCount field if non-nil, zero value otherwise.
+
+### GetClusterZonesCountOk
+
+`func (o *ClusterAdvancedSettings) GetClusterZonesCountOk() (*int32, bool)`
+
+GetClusterZonesCountOk returns a tuple with the ClusterZonesCount field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetClusterZonesCount
+
+`func (o *ClusterAdvancedSettings) SetClusterZonesCount(v int32)`
+
+SetClusterZonesCount sets ClusterZonesCount field to given value.
+
+### HasClusterZonesCount
+
+`func (o *ClusterAdvancedSettings) HasClusterZonesCount() bool`
+
+HasClusterZonesCount returns a boolean if a field has been set.
 
 ### GetDatabasePostgresqlDenyAnyAccess
 

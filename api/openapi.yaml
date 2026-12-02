@@ -33531,10 +33531,10 @@ components:
       example:
         aws.eks.efs.performance_mode: generalPurpose
         aws.eks.enable_efs_addon: false
-        nginx.memory.limit_in_mib: 9
+        nginx.memory.limit_in_mib: 6
         envoy.gateway_api.retry.per_try_timeout_seconds: 1
-        nginx.hpa.max_number_instances: 6
-        nginx.vcpu.limit_in_milli_cpu: 6
+        nginx.hpa.max_number_instances: 5
+        nginx.vcpu.limit_in_milli_cpu: 8
         envoy.gateway_api.http_request_timeout_seconds: 0
         loki.write.cpu_request_m: 9
         aws.eks.ec2.metadata_imds: optional
@@ -33554,6 +33554,7 @@ components:
         loki.backend.memory_request_mib: 1
         registry.mirroring_mode: Service
         aws.eks.enable_alb_controller: true
+        cluster.zones_count: 2
         database.postgresql.allowed_cidrs:
         - database.postgresql.allowed_cidrs
         - database.postgresql.allowed_cidrs
@@ -33565,7 +33566,7 @@ components:
         loki.log_retention_in_week: 1
         loki.read.memory_limit_mib: 1
         loki.backend.cpu_limit_m: 7
-        nginx.hpa.cpu_utilization_percentage_threshold: 2
+        nginx.hpa.cpu_utilization_percentage_threshold: 6
         loki.backend.memory_limit_mib: 4
         pleco.resources_ttl: 9
         database.mysql.deny_any_access: true
@@ -33578,7 +33579,7 @@ components:
         loki.read.cpu_request_m: 7
         registry.image_retention_time: 5
         loki.write.memory_limit_mib: 4
-        nginx.memory.request_in_mib: 8
+        nginx.memory.request_in_mib: 9
         aws.vpc.enable_nat_gateway_secondary_eip: true
         database.mongodb.deny_any_access: true
         loki.write.cpu_limit_m: 3
@@ -33587,7 +33588,7 @@ components:
         aws.cloudwatch.eks_logs_types:
         - api
         - api
-        nginx.vcpu.request_in_milli_cpu: 9
+        nginx.vcpu.request_in_milli_cpu: 6
         k8s.api.allowed_public_access_cidrs:
         - k8s.api.allowed_public_access_cidrs
         - k8s.api.allowed_public_access_cidrs
@@ -33772,6 +33773,18 @@ components:
           description: Select the size of the main load_balancer (only effective for
             Scaleway)
           type: string
+        cluster.zones_count:
+          default: 3
+          description: |
+            Number of availability zones the cluster nodes run in. A value below 3 is only accepted on non-production
+            AWS EKS clusters with Karpenter, Azure AKS clusters and Scaleway Kapsule clusters.
+            AWS: nodes and NAT gateways run in the first zones of the region. The VPC keeps all its subnets in every zone, so managed databases are not affected; the private subnets of the other zones route through the first zone's NAT gateway.
+            Azure: subnets, NAT gateways and node pools are created in the first zones of the region.
+            Scaleway: node pools are created in the cluster zone first, where the public gateway runs.
+            It can only be set before the first deployment of the cluster. When absent, it defaults to 3, which keeps the current zone layout.
+          maximum: 3
+          minimum: 1
+          type: integer
         database.postgresql.deny_any_access:
           description: Deny public access to any PostgreSQL database
           type: boolean

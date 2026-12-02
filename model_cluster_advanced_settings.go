@@ -82,6 +82,8 @@ type ClusterAdvancedSettings struct {
 	AwsEksEfsTransitionToIa *string `json:"aws.eks.efs.transition_to_ia,omitempty"`
 	// Select the size of the main load_balancer (only effective for Scaleway)
 	LoadBalancerSize *string `json:"load_balancer.size,omitempty"`
+	// Number of availability zones the cluster nodes run in. A value below 3 is only accepted on non-production AWS EKS clusters with Karpenter, Azure AKS clusters and Scaleway Kapsule clusters. AWS: nodes and NAT gateways run in the first zones of the region. The VPC keeps all its subnets in every zone, so managed databases are not affected; the private subnets of the other zones route through the first zone's NAT gateway. Azure: subnets, NAT gateways and node pools are created in the first zones of the region. Scaleway: node pools are created in the cluster zone first, where the public gateway runs. It can only be set before the first deployment of the cluster. When absent, it defaults to 3, which keeps the current zone layout.
+	ClusterZonesCount *int32 `json:"cluster.zones_count,omitempty"`
 	// Deny public access to any PostgreSQL database
 	DatabasePostgresqlDenyAnyAccess *bool `json:"database.postgresql.deny_any_access,omitempty"`
 	// List of CIDRs allowed to access the PostgreSQL database
@@ -162,6 +164,8 @@ func NewClusterAdvancedSettings() *ClusterAdvancedSettings {
 	this.AwsEksEfsPerformanceMode = &awsEksEfsPerformanceMode
 	var awsEksEfsTransitionToIa string = "AFTER_30_DAYS"
 	this.AwsEksEfsTransitionToIa = &awsEksEfsTransitionToIa
+	var clusterZonesCount int32 = 3
+	this.ClusterZonesCount = &clusterZonesCount
 	var awsEksEc2Ami string = "AmazonLinux2023"
 	this.AwsEksEc2Ami = &awsEksEc2Ami
 	var awsEksKarpenterPrivatePoolCpuManagerPolicyStatic bool = false
@@ -186,6 +190,8 @@ func NewClusterAdvancedSettingsWithDefaults() *ClusterAdvancedSettings {
 	this.AwsEksEfsPerformanceMode = &awsEksEfsPerformanceMode
 	var awsEksEfsTransitionToIa string = "AFTER_30_DAYS"
 	this.AwsEksEfsTransitionToIa = &awsEksEfsTransitionToIa
+	var clusterZonesCount int32 = 3
+	this.ClusterZonesCount = &clusterZonesCount
 	var awsEksEc2Ami string = "AmazonLinux2023"
 	this.AwsEksEc2Ami = &awsEksEc2Ami
 	var awsEksKarpenterPrivatePoolCpuManagerPolicyStatic bool = false
@@ -1185,6 +1191,38 @@ func (o *ClusterAdvancedSettings) HasLoadBalancerSize() bool {
 // SetLoadBalancerSize gets a reference to the given string and assigns it to the LoadBalancerSize field.
 func (o *ClusterAdvancedSettings) SetLoadBalancerSize(v string) {
 	o.LoadBalancerSize = &v
+}
+
+// GetClusterZonesCount returns the ClusterZonesCount field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetClusterZonesCount() int32 {
+	if o == nil || IsNil(o.ClusterZonesCount) {
+		var ret int32
+		return ret
+	}
+	return *o.ClusterZonesCount
+}
+
+// GetClusterZonesCountOk returns a tuple with the ClusterZonesCount field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetClusterZonesCountOk() (*int32, bool) {
+	if o == nil || IsNil(o.ClusterZonesCount) {
+		return nil, false
+	}
+	return o.ClusterZonesCount, true
+}
+
+// HasClusterZonesCount returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasClusterZonesCount() bool {
+	if o != nil && !IsNil(o.ClusterZonesCount) {
+		return true
+	}
+
+	return false
+}
+
+// SetClusterZonesCount gets a reference to the given int32 and assigns it to the ClusterZonesCount field.
+func (o *ClusterAdvancedSettings) SetClusterZonesCount(v int32) {
+	o.ClusterZonesCount = &v
 }
 
 // GetDatabasePostgresqlDenyAnyAccess returns the DatabasePostgresqlDenyAnyAccess field value if set, zero value otherwise.
@@ -2319,6 +2357,9 @@ func (o ClusterAdvancedSettings) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.LoadBalancerSize) {
 		toSerialize["load_balancer.size"] = o.LoadBalancerSize
 	}
+	if !IsNil(o.ClusterZonesCount) {
+		toSerialize["cluster.zones_count"] = o.ClusterZonesCount
+	}
 	if !IsNil(o.DatabasePostgresqlDenyAnyAccess) {
 		toSerialize["database.postgresql.deny_any_access"] = o.DatabasePostgresqlDenyAnyAccess
 	}
@@ -2462,6 +2503,7 @@ func (o *ClusterAdvancedSettings) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "aws.eks.efs.performance_mode")
 		delete(additionalProperties, "aws.eks.efs.transition_to_ia")
 		delete(additionalProperties, "load_balancer.size")
+		delete(additionalProperties, "cluster.zones_count")
 		delete(additionalProperties, "database.postgresql.deny_any_access")
 		delete(additionalProperties, "database.postgresql.allowed_cidrs")
 		delete(additionalProperties, "database.mysql.deny_any_access")
