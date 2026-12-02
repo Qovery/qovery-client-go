@@ -10946,6 +10946,73 @@ paths:
       summary: Clone environment
       tags:
       - Environment Actions
+  /environment/{environmentId}/routingMode/migrate:
+    post:
+      description: |
+        Move the environment from `PER_ROUTER_LISTENER_SET` (one router per service) to `PER_HOSTNAME_LISTENER_SET` (one router for the environment), so several services can share a custom domain by path.
+
+        Beta: only organizations enabled by Qovery support can migrate. For the others, the response lists the `BETA_FEATURE_NOT_ENABLED` blocker.
+        Needs the same permission as deploying the environment.
+
+        With `dryRun=true`, nothing changes: the response lists the blockers and what the migration would change. Call it first.
+
+        Without `dryRun`, the migration is refused with a 409 while any blocker applies. Otherwise it switches the routing mode, updates the services' `HOST_EXTERNAL` and `HOSTS_EXTERNAL` variables to the new hostnames, and queues a deploy of the whole environment.
+        The deploy installs the environment router next to the service routers, then uninstalls the service routers once the new hostnames serve. Until then the old routing keeps serving.
+        Legacy Qovery hostnames listed in `legacy_hostnames` stay served until the service is deleted. There is no reverse migration.
+      operationId: migrateEnvironmentRoutingMode
+      parameters:
+      - description: Environment ID
+        explode: false
+        in: path
+        name: environmentId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: "When `true`, change nothing and return what the migration would\
+          \ do, with its blockers."
+        explode: true
+        in: query
+        name: dryRun
+        required: false
+        schema:
+          default: false
+          type: boolean
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoutingModeMigrationResponse'
+          description: "The migration plan. Without `dryRun`, the migration is committed\
+            \ and its deploy is queued."
+        "401":
+          description: Access token is missing or invalid
+        "403":
+          description: Access forbidden
+        "404":
+          description: The environment or its cluster is not found.
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/RoutingModeMigrationProblemResponse'
+          description: |
+            Without `dryRun` only. The environment cannot be migrated now: at least one blocker applies (the message lists them, read them with a dry run), or the environment cannot be deployed now.
+            Nothing was changed.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/RoutingModeMigrationProblemResponse'
+          description: |
+            The deployment status could not be read or the host variables could not be updated: nothing was changed.
+            Or the migration is committed but its deploy could not be queued, and `detail` says so: the old routing keeps serving. Deploy the environment to finish the migration; calling this endpoint again returns `ALREADY_MIGRATED`.
+      summary: Migrate the environment routing mode
+      tags:
+      - Environment Actions
   /environment/{environmentId}/customDomain:
     get:
       description: |
@@ -41419,6 +41486,260 @@ components:
           type: boolean
       required:
       - can_share
+      type: object
+    RoutingModeMigrationBlocker:
+      description: |
+        Why the environment cannot move to `PER_HOSTNAME_LISTENER_SET` now.
+        * `BETA_FEATURE_NOT_ENABLED`: the organization is not enabled for the beta. Ask Qovery support.
+        * `ALREADY_MIGRATED`: the environment already uses `PER_HOSTNAME_LISTENER_SET`.
+        * `CLUSTER_WITHOUT_GATEWAY_API`: the cluster does not deploy and use the Gateway API.
+        * `CLUSTER_NOT_READY`: the cluster is not ready for a deployment.
+        * `ENVIRONMENT_STOPPED`: the environment is stopped, uninstalled or deleted. Start it first.
+        * `DEPLOYMENT_IN_PROGRESS`: a deployment is queued or running.
+        * `PUBLIC_REGEX_HTTP_PATH`: a public HTTP port uses a regex path. The environment router matches path prefixes only.
+        * `SEVERAL_PUBLIC_PORTS_NOT_SUPPORTED_YET`: a service has more than one public port.
+        * `EXPOSED_HELM_NOT_SUPPORTED_YET`: a Helm service has a public port.
+        * `PUBLIC_PORT_NOT_DEFAULT_NOT_SUPPORTED_YET`: a service with a public HTTP or gRPC port has a private port marked as default. Make the public port the default one. A service with no default port is not blocked: the deploy marks its public port as default.
+
+        The `NOT_SUPPORTED_YET` values are no longer returned once support widens. More values may be added: treat an unknown value as a blocker.
+      enum:
+      - BETA_FEATURE_NOT_ENABLED
+      - ALREADY_MIGRATED
+      - CLUSTER_WITHOUT_GATEWAY_API
+      - CLUSTER_NOT_READY
+      - ENVIRONMENT_STOPPED
+      - DEPLOYMENT_IN_PROGRESS
+      - PUBLIC_REGEX_HTTP_PATH
+      - SEVERAL_PUBLIC_PORTS_NOT_SUPPORTED_YET
+      - EXPOSED_HELM_NOT_SUPPORTED_YET
+      - PUBLIC_PORT_NOT_DEFAULT_NOT_SUPPORTED_YET
+      example: BETA_FEATURE_NOT_ENABLED
+      type: string
+    RoutingModeMigrationProblemResponse:
+      description: A problem detail (RFC 9457).
+      properties:
+        type:
+          example: about:blank
+          type: string
+        title:
+          example: Conflict
+          type: string
+        status:
+          example: 409
+          type: integer
+        detail:
+          description: "Why the request failed. On a 409 for blockers, lists them."
+          example: "The environment cannot be migrated: ENVIRONMENT_STOPPED"
+          type: string
+        instance:
+          description: The request path.
+          type: string
+      required:
+      - detail
+      - status
+      - title
+      type: object
+    RoutingModeMigrationServiceType:
+      description: Type of a service that has its own router.
+      enum:
+      - APPLICATION
+      - CONTAINER
+      - HELM
+      example: APPLICATION
+      type: string
+    RoutingModeMigrationResponse:
+      description: "What the routing mode migration changes, or would change on a\
+        \ dry run."
+      example:
+        dry_run: true
+        blockers:
+        - BETA_FEATURE_NOT_ENABLED
+        - BETA_FEATURE_NOT_ENABLED
+        services:
+        - service_type: APPLICATION
+          variables:
+          - name: name
+            old_value: old_value
+            new_value: new_value
+          - name: name
+            old_value: old_value
+            new_value: new_value
+          service_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          legacy_hostnames:
+          - legacy_hostnames
+          - legacy_hostnames
+          new_hostname: new_hostname
+          legacy_hostname: legacy_hostname
+        - service_type: APPLICATION
+          variables:
+          - name: name
+            old_value: old_value
+            new_value: new_value
+          - name: name
+            old_value: old_value
+            new_value: new_value
+          service_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          legacy_hostnames:
+          - legacy_hostnames
+          - legacy_hostnames
+          new_hostname: new_hostname
+          legacy_hostname: legacy_hostname
+        unrouted_services:
+        - service_type: APPLICATION
+          service_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          removed_variables:
+          - removed_variables
+          - removed_variables
+        - service_type: APPLICATION
+          service_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          removed_variables:
+          - removed_variables
+          - removed_variables
+        services_with_pending_changes:
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+      properties:
+        dry_run:
+          description: '`true` when nothing was changed. `false` when the migration
+            is committed and its deploy is queued.'
+          type: boolean
+        blockers:
+          description: Why the migration cannot run now. The migration runs only when
+            this is empty. Always empty when `dry_run` is `false`.
+          items:
+            $ref: '#/components/schemas/RoutingModeMigrationBlocker'
+          type: array
+        services:
+          description: "The services with a public HTTP or gRPC port, which move to\
+            \ the environment router. Sorted by `service_id`."
+          items:
+            $ref: '#/components/schemas/RoutingModeMigrationServiceChange'
+          type: array
+        unrouted_services:
+          description: The services with a router but no public HTTP or gRPC port.
+            They do not join the environment router and lose their host variables.
+            Sorted by `service_id`.
+          items:
+            $ref: '#/components/schemas/RoutingModeMigrationUnroutedService'
+          type: array
+        services_with_pending_changes:
+          description: "IDs of the services not up to date (out of date or never deployed).\
+            \ The migration redeploys the whole environment, so their pending changes\
+            \ are deployed with it. Services skipped from deployment are left out.\
+            \ Sorted."
+          items:
+            format: uuid
+            type: string
+          type: array
+      required:
+      - blockers
+      - dry_run
+      - services
+      - services_with_pending_changes
+      - unrouted_services
+      type: object
+    RoutingModeMigrationServiceChange:
+      description: "The Qovery hostname a service gets, and the ones it keeps serving."
+      example:
+        service_type: APPLICATION
+        variables:
+        - name: name
+          old_value: old_value
+          new_value: new_value
+        - name: name
+          old_value: old_value
+          new_value: new_value
+        service_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        legacy_hostnames:
+        - legacy_hostnames
+        - legacy_hostnames
+        new_hostname: new_hostname
+        legacy_hostname: legacy_hostname
+      properties:
+        service_id:
+          format: uuid
+          type: string
+        service_type:
+          $ref: '#/components/schemas/RoutingModeMigrationServiceType'
+        legacy_hostname:
+          description: Current Qovery hostname of the service's default port. Kept
+            served until the service is deleted.
+          type: string
+        legacy_hostnames:
+          description: |
+            Every current Qovery hostname of the service, kept served until the service is deleted. `legacy_hostname` first, then one `<portName>-<legacy_hostname>` per public HTTP or gRPC port.
+            Computed from the saved port configuration: a port renamed since the last deploy is listed under its new name, and the alias of its old name is not kept.
+          items:
+            type: string
+          type: array
+        new_hostname:
+          description: The Qovery hostname the environment router serves for the service.
+          type: string
+        variables:
+          description: "The service's `HOST_EXTERNAL` and `HOSTS_EXTERNAL` variables,\
+            \ moved to the new hostname."
+          items:
+            $ref: '#/components/schemas/RoutingModeMigrationVariableChange'
+          type: array
+      required:
+      - legacy_hostname
+      - legacy_hostnames
+      - new_hostname
+      - service_id
+      - service_type
+      - variables
+      type: object
+    RoutingModeMigrationUnroutedService:
+      description: A service with a router but no public HTTP or gRPC port. Its host
+        variables pointed to a hostname no router served.
+      example:
+        service_type: APPLICATION
+        service_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        removed_variables:
+        - removed_variables
+        - removed_variables
+      properties:
+        service_id:
+          format: uuid
+          type: string
+        service_type:
+          $ref: '#/components/schemas/RoutingModeMigrationServiceType'
+        removed_variables:
+          description: "Names of the host variables the migration removes. Each is\
+            \ removed only if it exists, so a name listed here may not exist on the\
+            \ service. The environment router creates them again if the service gets\
+            \ a public port later."
+          items:
+            type: string
+          type: array
+      required:
+      - removed_variables
+      - service_id
+      - service_type
+      type: object
+    RoutingModeMigrationVariableChange:
+      description: "A built-in host variable, with its value resolved on the legacy\
+        \ and on the new hostname. The migration updates the variable, or creates\
+        \ it when it does not exist."
+      example:
+        name: name
+        old_value: old_value
+        new_value: new_value
+      properties:
+        name:
+          description: Name of the variable.
+          type: string
+        old_value:
+          description: "Value built from the legacy hostname. Computed, so it does\
+            \ not prove the variable exists."
+          type: string
+        new_value:
+          description: Value pointing to the new hostname.
+          type: string
+      required:
+      - name
+      - new_value
+      - old_value
       type: object
     CreateEnvironmentModeEnum:
       enum:

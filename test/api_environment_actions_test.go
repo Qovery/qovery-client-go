@@ -105,6 +105,20 @@ func Test_qovery_EnvironmentActionsAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test EnvironmentActionsAPIService MigrateEnvironmentRoutingMode", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		var environmentId string
+
+		resp, httpRes, err := apiClient.EnvironmentActionsAPI.MigrateEnvironmentRoutingMode(context.Background(), environmentId).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test EnvironmentActionsAPIService MoveEnvironmentToProject", func(t *testing.T) {
 
 		t.Skip("skip test") // remove to run test

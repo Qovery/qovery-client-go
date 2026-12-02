@@ -10,6 +10,7 @@ Method | HTTP request | Description
 [**DeleteSelectedServices**](EnvironmentActionsAPI.md#DeleteSelectedServices) | **Post** /environment/{environmentId}/service/delete | Delete services
 [**DeployAllServices**](EnvironmentActionsAPI.md#DeployAllServices) | **Post** /environment/{environmentId}/service/deploy | Deploy services
 [**DeployEnvironment**](EnvironmentActionsAPI.md#DeployEnvironment) | **Post** /environment/{environmentId}/deploy | Deploy environment
+[**MigrateEnvironmentRoutingMode**](EnvironmentActionsAPI.md#MigrateEnvironmentRoutingMode) | **Post** /environment/{environmentId}/routingMode/migrate | Migrate the environment routing mode
 [**MoveEnvironmentToProject**](EnvironmentActionsAPI.md#MoveEnvironmentToProject) | **Post** /environment/{environmentId}/moveToProject/{projectId} | Move environment to another project and start it
 [**RebootServices**](EnvironmentActionsAPI.md#RebootServices) | **Post** /environment/{environmentId}/service/restart-service | Reboot services
 [**RedeployEnvironment**](EnvironmentActionsAPI.md#RedeployEnvironment) | **Post** /environment/{environmentId}/redeploy | Redeploy environment
@@ -443,6 +444,78 @@ Name | Type | Description  | Notes
 
 - **Content-Type**: Not defined
 - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## MigrateEnvironmentRoutingMode
+
+> RoutingModeMigrationResponse MigrateEnvironmentRoutingMode(ctx, environmentId).DryRun(dryRun).Execute()
+
+Migrate the environment routing mode
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/qovery/qovery-client-go"
+)
+
+func main() {
+	environmentId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Environment ID
+	dryRun := true // bool | When `true`, change nothing and return what the migration would do, with its blockers. (optional) (default to false)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.EnvironmentActionsAPI.MigrateEnvironmentRoutingMode(context.Background(), environmentId).DryRun(dryRun).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `EnvironmentActionsAPI.MigrateEnvironmentRoutingMode``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `MigrateEnvironmentRoutingMode`: RoutingModeMigrationResponse
+	fmt.Fprintf(os.Stdout, "Response from `EnvironmentActionsAPI.MigrateEnvironmentRoutingMode`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**environmentId** | **string** | Environment ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiMigrateEnvironmentRoutingModeRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **dryRun** | **bool** | When &#x60;true&#x60;, change nothing and return what the migration would do, with its blockers. | [default to false]
+
+### Return type
+
+[**RoutingModeMigrationResponse**](RoutingModeMigrationResponse.md)
+
+### Authorization
+
+[ApiKeyAuth](../README.md#ApiKeyAuth), [bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json, application/problem+json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
 [[Back to Model list]](../README.md#documentation-for-models)
