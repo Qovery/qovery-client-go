@@ -30,7 +30,7 @@ Name | Type | Description | Notes
 **IconUri** | **string** | Icon URI representing the job. | 
 **ServiceType** | [**ServiceTypeEnum**](ServiceTypeEnum.md) |  | 
 **JobType** | [**JobTypeEnum**](JobTypeEnum.md) |  | 
-**Schedule** | [**CronJobResponseAllOfSchedule**](CronJobResponseAllOfSchedule.md) |  | 
+**Schedule** | [**KedaJobResponseAllOfSchedule**](KedaJobResponseAllOfSchedule.md) |  | 
 **AnnotationsGroups** | Pointer to [**[]OrganizationAnnotationsGroupResponse**](OrganizationAnnotationsGroupResponse.md) |  | [optional] 
 **LabelsGroups** | Pointer to [**[]OrganizationLabelsGroupResponse**](OrganizationLabelsGroupResponse.md) |  | [optional] 
 
@@ -38,7 +38,7 @@ Name | Type | Description | Notes
 
 ### NewJobResponse
 
-`func NewJobResponse(id string, createdAt time.Time, environment ReferenceObject, maximumCpu int32, maximumMemory int32, maximumGpu int32, name string, cpu int32, memory int32, gpu int32, autoPreview bool, source BaseJobResponseAllOfSource, healthchecks Healthcheck, iconUri string, serviceType ServiceTypeEnum, jobType JobTypeEnum, schedule CronJobResponseAllOfSchedule, ) *JobResponse`
+`func NewJobResponse(id string, createdAt time.Time, environment ReferenceObject, maximumCpu int32, maximumMemory int32, maximumGpu int32, name string, cpu int32, memory int32, gpu int32, autoPreview bool, source BaseJobResponseAllOfSource, healthchecks Healthcheck, iconUri string, serviceType ServiceTypeEnum, jobType JobTypeEnum, schedule KedaJobResponseAllOfSchedule, ) *JobResponse`
 
 NewJobResponse instantiates a new JobResponse object
 This constructor will assign default values to properties that have it defined,
@@ -645,20 +645,20 @@ SetJobType sets JobType field to given value.
 
 ### GetSchedule
 
-`func (o *JobResponse) GetSchedule() CronJobResponseAllOfSchedule`
+`func (o *JobResponse) GetSchedule() KedaJobResponseAllOfSchedule`
 
 GetSchedule returns the Schedule field if non-nil, zero value otherwise.
 
 ### GetScheduleOk
 
-`func (o *JobResponse) GetScheduleOk() (*CronJobResponseAllOfSchedule, bool)`
+`func (o *JobResponse) GetScheduleOk() (*KedaJobResponseAllOfSchedule, bool)`
 
 GetScheduleOk returns a tuple with the Schedule field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
 ### SetSchedule
 
-`func (o *JobResponse) SetSchedule(v CronJobResponseAllOfSchedule)`
+`func (o *JobResponse) SetSchedule(v KedaJobResponseAllOfSchedule)`
 
 SetSchedule sets Schedule field to given value.
 

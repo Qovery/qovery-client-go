@@ -18,12 +18,13 @@ import (
 // checks if the JobRequestAllOfSchedule type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &JobRequestAllOfSchedule{}
 
-// JobRequestAllOfSchedule If you want to define a Cron job, only the `cronjob` property must be filled   A Lifecycle job should contain at least one property `on_XXX` among the 3 properties: `on_start`, `on_stop`, `on_delete`
+// JobRequestAllOfSchedule If you want to define a Cron job, only the `cronjob` property must be filled   If you want the job to be run by KEDA, one job per pending event of its scalers, only the `keda` property must be filled   A Lifecycle job should contain at least one property `on_XXX` among the 3 properties: `on_start`, `on_stop`, `on_delete`
 type JobRequestAllOfSchedule struct {
 	OnStart              *JobRequestAllOfScheduleOnStart `json:"on_start,omitempty"`
 	OnStop               *JobRequestAllOfScheduleOnStart `json:"on_stop,omitempty"`
 	OnDelete             *JobRequestAllOfScheduleOnStart `json:"on_delete,omitempty"`
 	Cronjob              *JobRequestAllOfScheduleCronjob `json:"cronjob,omitempty"`
+	Keda                 *JobKedaScheduleRequest         `json:"keda,omitempty"`
 	LifecycleType        *JobLifecycleTypeEnum           `json:"lifecycle_type,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
@@ -175,6 +176,38 @@ func (o *JobRequestAllOfSchedule) SetCronjob(v JobRequestAllOfScheduleCronjob) {
 	o.Cronjob = &v
 }
 
+// GetKeda returns the Keda field value if set, zero value otherwise.
+func (o *JobRequestAllOfSchedule) GetKeda() JobKedaScheduleRequest {
+	if o == nil || IsNil(o.Keda) {
+		var ret JobKedaScheduleRequest
+		return ret
+	}
+	return *o.Keda
+}
+
+// GetKedaOk returns a tuple with the Keda field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *JobRequestAllOfSchedule) GetKedaOk() (*JobKedaScheduleRequest, bool) {
+	if o == nil || IsNil(o.Keda) {
+		return nil, false
+	}
+	return o.Keda, true
+}
+
+// HasKeda returns a boolean if a field has been set.
+func (o *JobRequestAllOfSchedule) HasKeda() bool {
+	if o != nil && !IsNil(o.Keda) {
+		return true
+	}
+
+	return false
+}
+
+// SetKeda gets a reference to the given JobKedaScheduleRequest and assigns it to the Keda field.
+func (o *JobRequestAllOfSchedule) SetKeda(v JobKedaScheduleRequest) {
+	o.Keda = &v
+}
+
 // GetLifecycleType returns the LifecycleType field value if set, zero value otherwise.
 func (o *JobRequestAllOfSchedule) GetLifecycleType() JobLifecycleTypeEnum {
 	if o == nil || IsNil(o.LifecycleType) {
@@ -229,6 +262,9 @@ func (o JobRequestAllOfSchedule) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Cronjob) {
 		toSerialize["cronjob"] = o.Cronjob
 	}
+	if !IsNil(o.Keda) {
+		toSerialize["keda"] = o.Keda
+	}
 	if !IsNil(o.LifecycleType) {
 		toSerialize["lifecycle_type"] = o.LifecycleType
 	}
@@ -258,6 +294,7 @@ func (o *JobRequestAllOfSchedule) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "on_stop")
 		delete(additionalProperties, "on_delete")
 		delete(additionalProperties, "cronjob")
+		delete(additionalProperties, "keda")
 		delete(additionalProperties, "lifecycle_type")
 		o.AdditionalProperties = additionalProperties
 	}

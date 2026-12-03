@@ -25,6 +25,7 @@ const (
 	JOBFORCEEVENT_STOP   JobForceEvent = "STOP"
 	JOBFORCEEVENT_DELETE JobForceEvent = "DELETE"
 	JOBFORCEEVENT_CRON   JobForceEvent = "CRON"
+	JOBFORCEEVENT_KEDA   JobForceEvent = "KEDA"
 )
 
 // All allowed values of JobForceEvent enum
@@ -33,6 +34,7 @@ var AllowedJobForceEventEnumValues = []JobForceEvent{
 	"STOP",
 	"DELETE",
 	"CRON",
+	"KEDA",
 }
 
 func (v *JobForceEvent) UnmarshalJSON(src []byte) error {

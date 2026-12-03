@@ -8,6 +8,7 @@ Name | Type | Description | Notes
 **OnStop** | Pointer to [**JobRequestAllOfScheduleOnStart**](JobRequestAllOfScheduleOnStart.md) |  | [optional] 
 **OnDelete** | Pointer to [**JobRequestAllOfScheduleOnStart**](JobRequestAllOfScheduleOnStart.md) |  | [optional] 
 **Cronjob** | Pointer to [**JobRequestAllOfScheduleCronjob**](JobRequestAllOfScheduleCronjob.md) |  | [optional] 
+**Keda** | Pointer to [**JobKedaScheduleRequest**](JobKedaScheduleRequest.md) |  | [optional] 
 **LifecycleType** | Pointer to [**JobLifecycleTypeEnum**](JobLifecycleTypeEnum.md) |  | [optional] 
 
 ## Methods
@@ -128,6 +129,31 @@ SetCronjob sets Cronjob field to given value.
 `func (o *JobRequestAllOfSchedule) HasCronjob() bool`
 
 HasCronjob returns a boolean if a field has been set.
+
+### GetKeda
+
+`func (o *JobRequestAllOfSchedule) GetKeda() JobKedaScheduleRequest`
+
+GetKeda returns the Keda field if non-nil, zero value otherwise.
+
+### GetKedaOk
+
+`func (o *JobRequestAllOfSchedule) GetKedaOk() (*JobKedaScheduleRequest, bool)`
+
+GetKedaOk returns a tuple with the Keda field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetKeda
+
+`func (o *JobRequestAllOfSchedule) SetKeda(v JobKedaScheduleRequest)`
+
+SetKeda sets Keda field to given value.
+
+### HasKeda
+
+`func (o *JobRequestAllOfSchedule) HasKeda() bool`
+
+HasKeda returns a boolean if a field has been set.
 
 ### GetLifecycleType
 

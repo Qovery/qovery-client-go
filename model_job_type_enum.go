@@ -23,12 +23,14 @@ type JobTypeEnum string
 const (
 	JOBTYPEENUM_LIFECYCLE JobTypeEnum = "LIFECYCLE"
 	JOBTYPEENUM_CRON      JobTypeEnum = "CRON"
+	JOBTYPEENUM_KEDA      JobTypeEnum = "KEDA"
 )
 
 // All allowed values of JobTypeEnum enum
 var AllowedJobTypeEnumEnumValues = []JobTypeEnum{
 	"LIFECYCLE",
 	"CRON",
+	"KEDA",
 }
 
 func (v *JobTypeEnum) UnmarshalJSON(src []byte) error {

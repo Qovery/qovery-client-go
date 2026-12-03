@@ -46667,6 +46667,37 @@ components:
             arguments:
             - arguments
             - arguments
+          keda:
+            max_replica_count: 1
+            successful_jobs_history_limit: 0
+            entrypoint: entrypoint
+            polling_interval_seconds: 2146
+            min_replica_count: 0
+            scaling_strategy: DEFAULT
+            arguments:
+            - arguments
+            - arguments
+            scalers:
+            - role: PRIMARY
+              config_json: "{}"
+              config_yaml: config_yaml
+              id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              trigger_authentication:
+                name: name
+                config_yaml: config_yaml
+              scaler_type: scaler_type
+              enabled: true
+            - role: PRIMARY
+              config_json: "{}"
+              config_yaml: config_yaml
+              id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              trigger_authentication:
+                name: name
+                config_yaml: config_yaml
+              scaler_type: scaler_type
+              enabled: true
+            failed_jobs_history_limit: 0
+            multiple_scalers_calculation: MAX
           on_delete:
             entrypoint: entrypoint
             arguments:
@@ -46700,10 +46731,12 @@ components:
         mapping:
           LIFECYCLE: '#/components/schemas/LifecycleJobResponse'
           CRON: '#/components/schemas/CronJobResponse'
+          KEDA: '#/components/schemas/KedaJobResponse'
         propertyName: job_type
       oneOf:
       - $ref: '#/components/schemas/LifecycleJobResponse'
       - $ref: '#/components/schemas/CronJobResponse'
+      - $ref: '#/components/schemas/KedaJobResponse'
     JobResponseList:
       example:
         results:
@@ -47227,6 +47260,7 @@ components:
       - STOP
       - DELETE
       - CRON
+      - KEDA
       type: string
     DeploymentHistoryJobResponse:
       allOf:
@@ -52825,6 +52859,7 @@ components:
       enum:
       - LIFECYCLE
       - CRON
+      - KEDA
       type: string
     LifecycleJobResponse:
       allOf:
@@ -53036,6 +53071,193 @@ components:
         - job_type
         - schedule
         type: object
+    KedaJobResponse:
+      allOf:
+      - $ref: '#/components/schemas/BaseJobResponse'
+      - properties:
+          job_type:
+            $ref: '#/components/schemas/JobTypeEnum'
+          schedule:
+            $ref: '#/components/schemas/KedaJobResponse_allOf_schedule'
+          annotations_groups:
+            $ref: '#/components/schemas/OrganizationAnnotationsGroupResponseList'
+          labels_groups:
+            $ref: '#/components/schemas/OrganizationLabelsGroupResponseList'
+        required:
+        - job_type
+        - schedule
+        type: object
+    JobKedaScheduleRequest:
+      description: |-
+        Runs the job with KEDA, through a ScaledJob: KEDA polls the scalers and starts one Kubernetes Job per pending event, up to `max_replica_count` at the same time.
+        KEDA must be enabled on the cluster of the job's environment, otherwise the request is refused.
+        Cannot be combined with `cronjob`, `on_start`, `on_stop` or `on_delete`. Moving the job to another schedule deletes these settings.
+      example:
+        max_replica_count: 1
+        successful_jobs_history_limit: 0
+        entrypoint: entrypoint
+        polling_interval_seconds: 2146
+        min_replica_count: 0
+        scaling_strategy: DEFAULT
+        arguments:
+        - arguments
+        - arguments
+        scalers:
+        - role: PRIMARY
+          config_json: "{}"
+          config_yaml: config_yaml
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          trigger_authentication:
+            name: name
+            config_yaml: config_yaml
+          scaler_type: scaler_type
+          enabled: true
+        - role: PRIMARY
+          config_json: "{}"
+          config_yaml: config_yaml
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          trigger_authentication:
+            name: name
+            config_yaml: config_yaml
+          scaler_type: scaler_type
+          enabled: true
+        failed_jobs_history_limit: 0
+        multiple_scalers_calculation: MAX
+      properties:
+        arguments:
+          description: Arguments of the job's container. Omitted means none.
+          items:
+            type: string
+          type: array
+        entrypoint:
+          description: optional entrypoint when launching container
+          nullable: true
+          type: string
+        polling_interval_seconds:
+          default: 30
+          description: "KEDA ScaledJob `pollingInterval`, in seconds: how often KEDA\
+            \ checks the scalers for pending events."
+          format: int32
+          maximum: 3600
+          minimum: 1
+          type: integer
+        max_replica_count:
+          description: "KEDA ScaledJob `maxReplicaCount`: maximum number of jobs running\
+            \ at the same time."
+          format: int32
+          minimum: 1
+          type: integer
+        min_replica_count:
+          description: |-
+            KEDA ScaledJob `minReplicaCount`: jobs kept running even without pending events. The job's code must then wait for work instead of exiting, or KEDA restarts it at every poll.
+            Must not exceed `max_replica_count`. Omitted or null leaves KEDA's default (0).
+          format: int32
+          minimum: 0
+          nullable: true
+          type: integer
+        successful_jobs_history_limit:
+          description: "KEDA ScaledJob `successfulJobsHistoryLimit`: finished successful\
+            \ jobs kept. Omitted or null keeps 1, as for a cron job."
+          format: int32
+          minimum: 0
+          nullable: true
+          type: integer
+        failed_jobs_history_limit:
+          description: "KEDA ScaledJob `failedJobsHistoryLimit`: failed jobs kept.\
+            \ Omitted or null keeps 1, as for a cron job."
+          format: int32
+          minimum: 0
+          nullable: true
+          type: integer
+        scaling_strategy:
+          $ref: '#/components/schemas/KedaJobScalingStrategy'
+        multiple_scalers_calculation:
+          $ref: '#/components/schemas/KedaMultipleScalersCalculation'
+        scalers:
+          description: "The KEDA triggers of the job, with their trigger authentication.\
+            \ At least one must be enabled."
+          items:
+            $ref: '#/components/schemas/KedaScalerRequest'
+          minItems: 1
+          type: array
+      required:
+      - max_replica_count
+      - scalers
+      type: object
+    JobKedaScheduleResponse:
+      description: The KEDA settings of a job run by KEDA. Fields left to KEDA's default
+        are omitted.
+      properties:
+        arguments:
+          items:
+            type: string
+          type: array
+        entrypoint:
+          description: optional entrypoint when launching container
+          nullable: true
+          type: string
+        polling_interval_seconds:
+          description: "KEDA ScaledJob `pollingInterval`, in seconds."
+          format: int32
+          type: integer
+        max_replica_count:
+          description: Maximum number of jobs running at the same time.
+          format: int32
+          type: integer
+        min_replica_count:
+          description: Jobs kept running even without pending events. Absent means
+            KEDA's default (0).
+          format: int32
+          nullable: true
+          type: integer
+        successful_jobs_history_limit:
+          description: Finished successful jobs kept. Absent means 1.
+          format: int32
+          nullable: true
+          type: integer
+        failed_jobs_history_limit:
+          description: Failed jobs kept. Absent means 1.
+          format: int32
+          nullable: true
+          type: integer
+        scaling_strategy:
+          $ref: '#/components/schemas/KedaJobScalingStrategy'
+        multiple_scalers_calculation:
+          $ref: '#/components/schemas/KedaMultipleScalersCalculation'
+        scalers:
+          items:
+            $ref: '#/components/schemas/KedaScalerResponse'
+          type: array
+      required:
+      - arguments
+      - max_replica_count
+      - polling_interval_seconds
+      - scalers
+      type: object
+    KedaJobScalingStrategy:
+      description: |-
+        KEDA ScaledJob `scalingStrategy.strategy`: how pending events and running jobs give the number of jobs to start at each poll.
+        - `DEFAULT`: pending events minus running jobs. Fits scalers whose count still includes the events running jobs process.
+        - `ACCURATE`: for scalers whose count excludes the events already taken by a job (e.g. locked queue messages).
+        - `EAGER`: fills every free slot up to `max_replica_count`.
+        Omitted or null leaves KEDA's default (`DEFAULT`).
+      enum:
+      - DEFAULT
+      - ACCURATE
+      - EAGER
+      nullable: true
+      type: string
+    KedaMultipleScalersCalculation:
+      description: |-
+        KEDA ScaledJob `scalingStrategy.multipleScalersCalculation`: how the pending events of several scalers combine.
+        Omitted or null leaves KEDA's default (`MAX`).
+      enum:
+      - MAX
+      - MIN
+      - AVG
+      - SUM
+      nullable: true
+      type: string
     BaseJobResponse:
       allOf:
       - $ref: '#/components/schemas/Base'
@@ -62087,6 +62309,7 @@ components:
           enum:
           - CRON
           - LIFECYCLE
+          - KEDA
           type: string
           x-stoplight:
             id: tz8apy1pqi9c5
@@ -62455,14 +62678,47 @@ components:
       type: object
     JobRequest_allOf_schedule:
       description: "If you want to define a Cron job, only the `cronjob` property\
-        \ must be filled  \nA Lifecycle job should contain at least one property `on_XXX`\
-        \ among the 3 properties: `on_start`, `on_stop`, `on_delete`\n"
+        \ must be filled  \nIf you want the job to be run by KEDA, one job per pending\
+        \ event of its scalers, only the `keda` property must be filled  \nA Lifecycle\
+        \ job should contain at least one property `on_XXX` among the 3 properties:\
+        \ `on_start`, `on_stop`, `on_delete`\n"
       example:
         on_start:
           entrypoint: entrypoint
           arguments:
           - arguments
           - arguments
+        keda:
+          max_replica_count: 1
+          successful_jobs_history_limit: 0
+          entrypoint: entrypoint
+          polling_interval_seconds: 2146
+          min_replica_count: 0
+          scaling_strategy: DEFAULT
+          arguments:
+          - arguments
+          - arguments
+          scalers:
+          - role: PRIMARY
+            config_json: "{}"
+            config_yaml: config_yaml
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            trigger_authentication:
+              name: name
+              config_yaml: config_yaml
+            scaler_type: scaler_type
+            enabled: true
+          - role: PRIMARY
+            config_json: "{}"
+            config_yaml: config_yaml
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            trigger_authentication:
+              name: name
+              config_yaml: config_yaml
+            scaler_type: scaler_type
+            enabled: true
+          failed_jobs_history_limit: 0
+          multiple_scalers_calculation: MAX
         on_delete:
           entrypoint: entrypoint
           arguments:
@@ -62490,6 +62746,8 @@ components:
           $ref: '#/components/schemas/JobRequest_allOf_schedule_on_start'
         cronjob:
           $ref: '#/components/schemas/JobRequest_allOf_schedule_cronjob'
+        keda:
+          $ref: '#/components/schemas/JobKedaScheduleRequest'
         lifecycle_type:
           $ref: '#/components/schemas/JobLifecycleTypeEnum'
       type: object
@@ -63391,6 +63649,11 @@ components:
       required:
       - cronjob
       type: object
+    KedaJobResponse_allOf_schedule:
+      properties:
+        keda:
+          $ref: '#/components/schemas/JobKedaScheduleResponse'
+      type: object
     BaseJobResponse_allOf_source_oneOf:
       properties:
         docker:
@@ -63631,6 +63894,7 @@ components:
           enum:
           - CRON
           - LIFECYCLE
+          - KEDA
           type: string
           x-stoplight:
             id: tg4bw75mf4084

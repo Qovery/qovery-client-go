@@ -19,6 +19,7 @@ import (
 // JobResponse - struct for JobResponse
 type JobResponse struct {
 	CronJobResponse      *CronJobResponse
+	KedaJobResponse      *KedaJobResponse
 	LifecycleJobResponse *LifecycleJobResponse
 }
 
@@ -26,6 +27,13 @@ type JobResponse struct {
 func CronJobResponseAsJobResponse(v *CronJobResponse) JobResponse {
 	return JobResponse{
 		CronJobResponse: v,
+	}
+}
+
+// KedaJobResponseAsJobResponse is a convenience function that returns KedaJobResponse wrapped in JobResponse
+func KedaJobResponseAsJobResponse(v *KedaJobResponse) JobResponse {
+	return JobResponse{
+		KedaJobResponse: v,
 	}
 }
 
@@ -58,6 +66,18 @@ func (dst *JobResponse) UnmarshalJSON(data []byte) error {
 		}
 	}
 
+	// check if the discriminator value is 'KEDA'
+	if jsonDict["job_type"] == "KEDA" {
+		// try to unmarshal JSON data into KedaJobResponse
+		err = json.Unmarshal(data, &dst.KedaJobResponse)
+		if err == nil {
+			return nil // data stored in dst.KedaJobResponse, return on the first match
+		} else {
+			dst.KedaJobResponse = nil
+			return fmt.Errorf("failed to unmarshal JobResponse as KedaJobResponse: %s", err.Error())
+		}
+	}
+
 	// check if the discriminator value is 'LIFECYCLE'
 	if jsonDict["job_type"] == "LIFECYCLE" {
 		// try to unmarshal JSON data into LifecycleJobResponse
@@ -82,6 +102,18 @@ func (dst *JobResponse) UnmarshalJSON(data []byte) error {
 		}
 	}
 
+	// check if the discriminator value is 'KedaJobResponse'
+	if jsonDict["job_type"] == "KedaJobResponse" {
+		// try to unmarshal JSON data into KedaJobResponse
+		err = json.Unmarshal(data, &dst.KedaJobResponse)
+		if err == nil {
+			return nil // data stored in dst.KedaJobResponse, return on the first match
+		} else {
+			dst.KedaJobResponse = nil
+			return fmt.Errorf("failed to unmarshal JobResponse as KedaJobResponse: %s", err.Error())
+		}
+	}
+
 	// check if the discriminator value is 'LifecycleJobResponse'
 	if jsonDict["job_type"] == "LifecycleJobResponse" {
 		// try to unmarshal JSON data into LifecycleJobResponse
@@ -103,6 +135,10 @@ func (src JobResponse) MarshalJSON() ([]byte, error) {
 		return json.Marshal(&src.CronJobResponse)
 	}
 
+	if src.KedaJobResponse != nil {
+		return json.Marshal(&src.KedaJobResponse)
+	}
+
 	if src.LifecycleJobResponse != nil {
 		return json.Marshal(&src.LifecycleJobResponse)
 	}
@@ -117,6 +153,10 @@ func (obj *JobResponse) GetActualInstance() interface{} {
 	}
 	if obj.CronJobResponse != nil {
 		return obj.CronJobResponse
+	}
+
+	if obj.KedaJobResponse != nil {
+		return obj.KedaJobResponse
 	}
 
 	if obj.LifecycleJobResponse != nil {
