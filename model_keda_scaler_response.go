@@ -28,9 +28,9 @@ type KedaScalerResponse struct {
 	ScalerType string         `json:"scaler_type"`
 	Enabled    bool           `json:"enabled"`
 	Role       KedaScalerRole `json:"role"`
-	// Scaler `metadata` only, as an object of string values, e.g. `{\"query\": \"...\", \"threshold\": \"10\"}`. Other trigger fields (`name`, `metricType`, `useCachedMetrics`) cannot be set here: use `config_yaml`.
+	// Scaler `metadata` only, as an object of string values, e.g. `{\"query\": \"...\", \"threshold\": \"10\"}`. Other trigger fields (`name`, `metricType`, `useCachedMetrics`) are only available through `config_yaml`.
 	ConfigJson map[string]interface{} `json:"config_json,omitempty"`
-	// Body of the KEDA trigger as YAML, without `type` (set from `scaler_type`) and `authenticationRef` (set from `trigger_authentication`). Scaler settings go under `metadata:`; `name`, `metricType` and `useCachedMetrics` can be set next to it.
+	// Body of the KEDA trigger as YAML, without `type` (from `scaler_type`) and `authenticationRef` (from `trigger_authentication`). Scaler settings are under `metadata:`, next to the optional `name`, `metricType` and `useCachedMetrics`.
 	ConfigYaml            NullableString                     `json:"config_yaml,omitempty"`
 	TriggerAuthentication *KedaTriggerAuthenticationResponse `json:"trigger_authentication,omitempty"`
 	AdditionalProperties  map[string]interface{}
