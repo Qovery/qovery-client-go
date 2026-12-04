@@ -131,6 +131,8 @@ type ClusterAdvancedSettings struct {
 	EnvoyGatewayApiRetryHttpStatusCodes NullableString `json:"envoy.gateway_api.retry.http_status_codes,omitempty"`
 	// Sets the default timeout (in seconds) applied to each retry attempt when the service does not override it.
 	EnvoyGatewayApiRetryPerTryTimeoutSeconds NullableInt32 `json:"envoy.gateway_api.retry.per_try_timeout_seconds,omitempty"`
+	// Offer the hybrid post-quantum TLS key exchange X25519MLKEM768 to clients on the cluster's Envoy Gateway listeners, before X25519 and P-256. When false or absent, only X25519 and P-256 are offered. Available on non-production clusters only: setting it to true on a production cluster is refused with a 400, and a cluster with it set to true can't be made production until it is set back to false. Applies on cluster deploy; environments whose services have several custom domains, a wildcard domain, or more than one public HTTP/gRPC port, with a Qovery-generated certificate, need a redeploy. Changing it makes long-lived connections (WebSocket, gRPC, SSE) on the affected listeners reconnect once. Not available on catalog-managed clusters: the key is not returned and is not kept if sent.
+	EnvoyEnablePostQuantumKeyExchange *bool `json:"envoy.enable_post_quantum_key_exchange,omitempty"`
 	// hpa cpu threshold in percentage
 	NginxHpaCpuUtilizationPercentageThreshold *int32 `json:"nginx.hpa.cpu_utilization_percentage_threshold,omitempty"`
 	// hpa minimum number of instances
@@ -172,6 +174,8 @@ func NewClusterAdvancedSettings() *ClusterAdvancedSettings {
 	this.AwsEksKarpenterPrivatePoolCpuManagerPolicyStatic = &awsEksKarpenterPrivatePoolCpuManagerPolicyStatic
 	var registryMirroringMode RegistryMirroringModeEnum = REGISTRYMIRRORINGMODEENUM_SERVICE
 	this.RegistryMirroringMode = &registryMirroringMode
+	var envoyEnablePostQuantumKeyExchange bool = false
+	this.EnvoyEnablePostQuantumKeyExchange = &envoyEnablePostQuantumKeyExchange
 	return &this
 }
 
@@ -198,6 +202,8 @@ func NewClusterAdvancedSettingsWithDefaults() *ClusterAdvancedSettings {
 	this.AwsEksKarpenterPrivatePoolCpuManagerPolicyStatic = &awsEksKarpenterPrivatePoolCpuManagerPolicyStatic
 	var registryMirroringMode RegistryMirroringModeEnum = REGISTRYMIRRORINGMODEENUM_SERVICE
 	this.RegistryMirroringMode = &registryMirroringMode
+	var envoyEnablePostQuantumKeyExchange bool = false
+	this.EnvoyEnablePostQuantumKeyExchange = &envoyEnablePostQuantumKeyExchange
 	return &this
 }
 
@@ -2062,6 +2068,38 @@ func (o *ClusterAdvancedSettings) UnsetEnvoyGatewayApiRetryPerTryTimeoutSeconds(
 	o.EnvoyGatewayApiRetryPerTryTimeoutSeconds.Unset()
 }
 
+// GetEnvoyEnablePostQuantumKeyExchange returns the EnvoyEnablePostQuantumKeyExchange field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetEnvoyEnablePostQuantumKeyExchange() bool {
+	if o == nil || IsNil(o.EnvoyEnablePostQuantumKeyExchange) {
+		var ret bool
+		return ret
+	}
+	return *o.EnvoyEnablePostQuantumKeyExchange
+}
+
+// GetEnvoyEnablePostQuantumKeyExchangeOk returns a tuple with the EnvoyEnablePostQuantumKeyExchange field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetEnvoyEnablePostQuantumKeyExchangeOk() (*bool, bool) {
+	if o == nil || IsNil(o.EnvoyEnablePostQuantumKeyExchange) {
+		return nil, false
+	}
+	return o.EnvoyEnablePostQuantumKeyExchange, true
+}
+
+// HasEnvoyEnablePostQuantumKeyExchange returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasEnvoyEnablePostQuantumKeyExchange() bool {
+	if o != nil && !IsNil(o.EnvoyEnablePostQuantumKeyExchange) {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvoyEnablePostQuantumKeyExchange gets a reference to the given bool and assigns it to the EnvoyEnablePostQuantumKeyExchange field.
+func (o *ClusterAdvancedSettings) SetEnvoyEnablePostQuantumKeyExchange(v bool) {
+	o.EnvoyEnablePostQuantumKeyExchange = &v
+}
+
 // GetNginxHpaCpuUtilizationPercentageThreshold returns the NginxHpaCpuUtilizationPercentageThreshold field value if set, zero value otherwise.
 func (o *ClusterAdvancedSettings) GetNginxHpaCpuUtilizationPercentageThreshold() int32 {
 	if o == nil || IsNil(o.NginxHpaCpuUtilizationPercentageThreshold) {
@@ -2432,6 +2470,9 @@ func (o ClusterAdvancedSettings) ToMap() (map[string]interface{}, error) {
 	if o.EnvoyGatewayApiRetryPerTryTimeoutSeconds.IsSet() {
 		toSerialize["envoy.gateway_api.retry.per_try_timeout_seconds"] = o.EnvoyGatewayApiRetryPerTryTimeoutSeconds.Get()
 	}
+	if !IsNil(o.EnvoyEnablePostQuantumKeyExchange) {
+		toSerialize["envoy.enable_post_quantum_key_exchange"] = o.EnvoyEnablePostQuantumKeyExchange
+	}
 	if !IsNil(o.NginxHpaCpuUtilizationPercentageThreshold) {
 		toSerialize["nginx.hpa.cpu_utilization_percentage_threshold"] = o.NginxHpaCpuUtilizationPercentageThreshold
 	}
@@ -2528,6 +2569,7 @@ func (o *ClusterAdvancedSettings) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "envoy.gateway_api.retry.retry_on")
 		delete(additionalProperties, "envoy.gateway_api.retry.http_status_codes")
 		delete(additionalProperties, "envoy.gateway_api.retry.per_try_timeout_seconds")
+		delete(additionalProperties, "envoy.enable_post_quantum_key_exchange")
 		delete(additionalProperties, "nginx.hpa.cpu_utilization_percentage_threshold")
 		delete(additionalProperties, "nginx.hpa.min_number_instances")
 		delete(additionalProperties, "nginx.hpa.max_number_instances")

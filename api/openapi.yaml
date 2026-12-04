@@ -33530,6 +33530,7 @@ components:
     ClusterAdvancedSettings:
       example:
         aws.eks.efs.performance_mode: generalPurpose
+        envoy.enable_post_quantum_key_exchange: false
         aws.eks.enable_efs_addon: false
         nginx.memory.limit_in_mib: 6
         envoy.gateway_api.retry.per_try_timeout_seconds: 1
@@ -33906,6 +33907,16 @@ components:
           minimum: 1
           nullable: true
           type: integer
+        envoy.enable_post_quantum_key_exchange:
+          default: false
+          description: |
+            Offer the hybrid post-quantum TLS key exchange X25519MLKEM768 to clients on the cluster's Envoy Gateway listeners, before X25519 and P-256.
+            When false or absent, only X25519 and P-256 are offered.
+            Available on non-production clusters only: setting it to true on a production cluster is refused with a 400, and a cluster with it set to true can't be made production until it is set back to false.
+            Applies on cluster deploy; environments whose services have several custom domains, a wildcard domain, or more than one public HTTP/gRPC port, with a Qovery-generated certificate, need a redeploy.
+            Changing it makes long-lived connections (WebSocket, gRPC, SSE) on the affected listeners reconnect once.
+            Not available on catalog-managed clusters: the key is not returned and is not kept if sent.
+          type: boolean
         nginx.hpa.cpu_utilization_percentage_threshold:
           description: hpa cpu threshold in percentage
           type: integer

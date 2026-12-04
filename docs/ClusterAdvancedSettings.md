@@ -60,6 +60,7 @@ Name | Type | Description | Notes
 **EnvoyGatewayApiRetryRetryOn** | Pointer to **NullableString** | Default comma-separated retry triggers applied to Gateway API routes when the service does not override them. | [optional] 
 **EnvoyGatewayApiRetryHttpStatusCodes** | Pointer to **NullableString** | Default comma-separated HTTP status codes (100..599) retried when retry_on includes retriable-status-codes. | [optional] 
 **EnvoyGatewayApiRetryPerTryTimeoutSeconds** | Pointer to **NullableInt32** | Sets the default timeout (in seconds) applied to each retry attempt when the service does not override it. | [optional] 
+**EnvoyEnablePostQuantumKeyExchange** | Pointer to **bool** | Offer the hybrid post-quantum TLS key exchange X25519MLKEM768 to clients on the cluster&#39;s Envoy Gateway listeners, before X25519 and P-256. When false or absent, only X25519 and P-256 are offered. Available on non-production clusters only: setting it to true on a production cluster is refused with a 400, and a cluster with it set to true can&#39;t be made production until it is set back to false. Applies on cluster deploy; environments whose services have several custom domains, a wildcard domain, or more than one public HTTP/gRPC port, with a Qovery-generated certificate, need a redeploy. Changing it makes long-lived connections (WebSocket, gRPC, SSE) on the affected listeners reconnect once. Not available on catalog-managed clusters: the key is not returned and is not kept if sent.  | [optional] [default to false]
 **NginxHpaCpuUtilizationPercentageThreshold** | Pointer to **int32** | hpa cpu threshold in percentage | [optional] 
 **NginxHpaMinNumberInstances** | Pointer to **int32** | hpa minimum number of instances | [optional] 
 **NginxHpaMaxNumberInstances** | Pointer to **int32** | hpa maximum number of instances | [optional] 
@@ -1546,6 +1547,31 @@ HasEnvoyGatewayApiRetryPerTryTimeoutSeconds returns a boolean if a field has bee
 `func (o *ClusterAdvancedSettings) UnsetEnvoyGatewayApiRetryPerTryTimeoutSeconds()`
 
 UnsetEnvoyGatewayApiRetryPerTryTimeoutSeconds ensures that no value is present for EnvoyGatewayApiRetryPerTryTimeoutSeconds, not even an explicit nil
+### GetEnvoyEnablePostQuantumKeyExchange
+
+`func (o *ClusterAdvancedSettings) GetEnvoyEnablePostQuantumKeyExchange() bool`
+
+GetEnvoyEnablePostQuantumKeyExchange returns the EnvoyEnablePostQuantumKeyExchange field if non-nil, zero value otherwise.
+
+### GetEnvoyEnablePostQuantumKeyExchangeOk
+
+`func (o *ClusterAdvancedSettings) GetEnvoyEnablePostQuantumKeyExchangeOk() (*bool, bool)`
+
+GetEnvoyEnablePostQuantumKeyExchangeOk returns a tuple with the EnvoyEnablePostQuantumKeyExchange field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetEnvoyEnablePostQuantumKeyExchange
+
+`func (o *ClusterAdvancedSettings) SetEnvoyEnablePostQuantumKeyExchange(v bool)`
+
+SetEnvoyEnablePostQuantumKeyExchange sets EnvoyEnablePostQuantumKeyExchange field to given value.
+
+### HasEnvoyEnablePostQuantumKeyExchange
+
+`func (o *ClusterAdvancedSettings) HasEnvoyEnablePostQuantumKeyExchange() bool`
+
+HasEnvoyEnablePostQuantumKeyExchange returns a boolean if a field has been set.
+
 ### GetNginxHpaCpuUtilizationPercentageThreshold
 
 `func (o *ClusterAdvancedSettings) GetNginxHpaCpuUtilizationPercentageThreshold() int32`
