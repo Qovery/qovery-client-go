@@ -45,9 +45,13 @@ DeployApplication Deploy application
 - For an application with a Git repository source, send `git_commit_id` to deploy another commit; when not sent, the stored commit is deployed.
 - For an application with an image source, send `image_tag` to deploy another tag; when not sent, the stored tag is deployed.
 
+Deprecated: use `POST /service/{serviceId}/deploy` (operationId `deployService`), which takes any application, container or job id.
+
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param applicationId Application ID
 	@return ApiDeployApplicationRequest
+
+Deprecated
 */
 func (a *ApplicationActionsAPIService) DeployApplication(ctx context.Context, applicationId string) ApiDeployApplicationRequest {
 	return ApiDeployApplicationRequest{
@@ -60,6 +64,8 @@ func (a *ApplicationActionsAPIService) DeployApplication(ctx context.Context, ap
 // Execute executes the request
 //
 //	@return Status
+//
+// Deprecated
 func (a *ApplicationActionsAPIService) DeployApplicationExecute(r ApiDeployApplicationRequest) (*Status, *http.Response, error) {
 	var (
 		localVarHTTPMethod  = http.MethodPost
@@ -279,9 +285,13 @@ func (r ApiRedeployApplicationRequest) Execute() (*Status, *http.Response, error
 /*
 RedeployApplication Redeploy application
 
+Deprecated: use `POST /service/{serviceId}/redeploy` (operationId `redeployService`), which takes any application, container or job id.
+
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param applicationId Application ID
 	@return ApiRedeployApplicationRequest
+
+Deprecated
 */
 func (a *ApplicationActionsAPIService) RedeployApplication(ctx context.Context, applicationId string) ApiRedeployApplicationRequest {
 	return ApiRedeployApplicationRequest{
@@ -294,6 +304,8 @@ func (a *ApplicationActionsAPIService) RedeployApplication(ctx context.Context, 
 // Execute executes the request
 //
 //	@return Status
+//
+// Deprecated
 func (a *ApplicationActionsAPIService) RedeployApplicationExecute(r ApiRedeployApplicationRequest) (*Status, *http.Response, error) {
 	var (
 		localVarHTTPMethod  = http.MethodPost
@@ -395,9 +407,13 @@ func (r ApiStopApplicationRequest) Execute() (*Status, *http.Response, error) {
 /*
 StopApplication Stop application
 
+Deprecated: use `POST /service/{serviceId}/stop` (operationId `stopService`), which takes any application, container or job id.
+
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param applicationId Application ID
 	@return ApiStopApplicationRequest
+
+Deprecated
 */
 func (a *ApplicationActionsAPIService) StopApplication(ctx context.Context, applicationId string) ApiStopApplicationRequest {
 	return ApiStopApplicationRequest{
@@ -410,6 +426,8 @@ func (a *ApplicationActionsAPIService) StopApplication(ctx context.Context, appl
 // Execute executes the request
 //
 //	@return Status
+//
+// Deprecated
 func (a *ApplicationActionsAPIService) StopApplicationExecute(r ApiStopApplicationRequest) (*Status, *http.Response, error) {
 	var (
 		localVarHTTPMethod  = http.MethodPost
@@ -519,9 +537,13 @@ UninstallApplication Uninstall application
 
 Delete the resources of an application but keep the Qovery config.
 
+Deprecated: use `POST /service/{serviceId}/uninstall` (operationId `uninstallService`), which takes any application, container or job id.
+
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param applicationId Application ID
 	@return ApiUninstallApplicationRequest
+
+Deprecated
 */
 func (a *ApplicationActionsAPIService) UninstallApplication(ctx context.Context, applicationId string) ApiUninstallApplicationRequest {
 	return ApiUninstallApplicationRequest{
@@ -534,6 +556,8 @@ func (a *ApplicationActionsAPIService) UninstallApplication(ctx context.Context,
 // Execute executes the request
 //
 //	@return Status
+//
+// Deprecated
 func (a *ApplicationActionsAPIService) UninstallApplicationExecute(r ApiUninstallApplicationRequest) (*Status, *http.Response, error) {
 	var (
 		localVarHTTPMethod  = http.MethodPost

@@ -50,6 +50,20 @@ func Test_qovery_ServiceMainCallsAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test ServiceMainCallsAPIService DeployService", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		var serviceId string
+
+		resp, httpRes, err := apiClient.ServiceMainCallsAPI.DeployService(context.Background(), serviceId).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test ServiceMainCallsAPIService EditServiceDeploymentRestriction", func(t *testing.T) {
 
 		t.Skip("skip test") // remove to run test
@@ -79,6 +93,20 @@ func Test_qovery_ServiceMainCallsAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test ServiceMainCallsAPIService GetServiceStatus", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		var serviceId string
+
+		resp, httpRes, err := apiClient.ServiceMainCallsAPI.GetServiceStatus(context.Background(), serviceId).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test ServiceMainCallsAPIService ListServiceDeploymentRestrictions", func(t *testing.T) {
 
 		t.Skip("skip test") // remove to run test
@@ -93,6 +121,34 @@ func Test_qovery_ServiceMainCallsAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test ServiceMainCallsAPIService RedeployService", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		var serviceId string
+
+		resp, httpRes, err := apiClient.ServiceMainCallsAPI.RedeployService(context.Background(), serviceId).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test ServiceMainCallsAPIService StopService", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		var serviceId string
+
+		resp, httpRes, err := apiClient.ServiceMainCallsAPI.StopService(context.Background(), serviceId).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test ServiceMainCallsAPIService SyncServiceGitWebhook", func(t *testing.T) {
 
 		t.Skip("skip test") // remove to run test
@@ -100,6 +156,20 @@ func Test_qovery_ServiceMainCallsAPIService(t *testing.T) {
 		var serviceId string
 
 		resp, httpRes, err := apiClient.ServiceMainCallsAPI.SyncServiceGitWebhook(context.Background(), serviceId).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test ServiceMainCallsAPIService UninstallService", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		var serviceId string
+
+		resp, httpRes, err := apiClient.ServiceMainCallsAPI.UninstallService(context.Background(), serviceId).Execute()
 
 		require.Nil(t, err)
 		require.NotNil(t, resp)

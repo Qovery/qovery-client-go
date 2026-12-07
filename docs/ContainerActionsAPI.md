@@ -158,6 +158,8 @@ Name | Type | Description  | Notes
 
 Redeploy container
 
+
+
 ### Example
 
 ```go
@@ -225,6 +227,8 @@ Name | Type | Description  | Notes
 > Status StopContainer(ctx, containerId).Execute()
 
 Stop container
+
+
 
 ### Example
 

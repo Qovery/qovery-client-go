@@ -48,9 +48,13 @@ For a container with a Git repository source, you can provide a commit in `git_c
 Returns 400 when:
 - `image_tag` is sent for a container with a Git repository source, or `git_commit_id` for a container with an image source.
 
+Deprecated: use `POST /service/{serviceId}/deploy` (operationId `deployService`), which takes any application, container or job id.
+
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param containerId Container ID
 	@return ApiDeployContainerRequest
+
+Deprecated
 */
 func (a *ContainerActionsAPIService) DeployContainer(ctx context.Context, containerId string) ApiDeployContainerRequest {
 	return ApiDeployContainerRequest{
@@ -63,6 +67,8 @@ func (a *ContainerActionsAPIService) DeployContainer(ctx context.Context, contai
 // Execute executes the request
 //
 //	@return Status
+//
+// Deprecated
 func (a *ContainerActionsAPIService) DeployContainerExecute(r ApiDeployContainerRequest) (*Status, *http.Response, error) {
 	var (
 		localVarHTTPMethod  = http.MethodPost
@@ -282,9 +288,13 @@ func (r ApiRedeployContainerRequest) Execute() (*Status, *http.Response, error) 
 /*
 RedeployContainer Redeploy container
 
+Deprecated: use `POST /service/{serviceId}/redeploy` (operationId `redeployService`), which takes any application, container or job id.
+
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param containerId Container ID
 	@return ApiRedeployContainerRequest
+
+Deprecated
 */
 func (a *ContainerActionsAPIService) RedeployContainer(ctx context.Context, containerId string) ApiRedeployContainerRequest {
 	return ApiRedeployContainerRequest{
@@ -297,6 +307,8 @@ func (a *ContainerActionsAPIService) RedeployContainer(ctx context.Context, cont
 // Execute executes the request
 //
 //	@return Status
+//
+// Deprecated
 func (a *ContainerActionsAPIService) RedeployContainerExecute(r ApiRedeployContainerRequest) (*Status, *http.Response, error) {
 	var (
 		localVarHTTPMethod  = http.MethodPost
@@ -398,9 +410,13 @@ func (r ApiStopContainerRequest) Execute() (*Status, *http.Response, error) {
 /*
 StopContainer Stop container
 
+Deprecated: use `POST /service/{serviceId}/stop` (operationId `stopService`), which takes any application, container or job id.
+
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param containerId Container ID
 	@return ApiStopContainerRequest
+
+Deprecated
 */
 func (a *ContainerActionsAPIService) StopContainer(ctx context.Context, containerId string) ApiStopContainerRequest {
 	return ApiStopContainerRequest{
@@ -413,6 +429,8 @@ func (a *ContainerActionsAPIService) StopContainer(ctx context.Context, containe
 // Execute executes the request
 //
 //	@return Status
+//
+// Deprecated
 func (a *ContainerActionsAPIService) StopContainerExecute(r ApiStopContainerRequest) (*Status, *http.Response, error) {
 	var (
 		localVarHTTPMethod  = http.MethodPost
@@ -520,11 +538,15 @@ func (r ApiUninstallContainerRequest) Execute() (*Status, *http.Response, error)
 /*
 UninstallContainer Uninstall container
 
-Delete the resources of the container but keep Qovery configuration
+# Delete the resources of the container but keep Qovery configuration
+
+Deprecated: use `POST /service/{serviceId}/uninstall` (operationId `uninstallService`), which takes any application, container or job id.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param containerId Container ID
 	@return ApiUninstallContainerRequest
+
+Deprecated
 */
 func (a *ContainerActionsAPIService) UninstallContainer(ctx context.Context, containerId string) ApiUninstallContainerRequest {
 	return ApiUninstallContainerRequest{
@@ -537,6 +559,8 @@ func (a *ContainerActionsAPIService) UninstallContainer(ctx context.Context, con
 // Execute executes the request
 //
 //	@return Status
+//
+// Deprecated
 func (a *ContainerActionsAPIService) UninstallContainerExecute(r ApiUninstallContainerRequest) (*Status, *http.Response, error) {
 	var (
 		localVarHTTPMethod  = http.MethodPost

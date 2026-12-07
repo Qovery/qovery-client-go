@@ -167,9 +167,13 @@ DeployJob Deploy job
 
 You must provide a git commit id or an image tag depending on the source location of your code (git vs image repository).
 
+Deprecated: use `POST /service/{serviceId}/deploy` (operationId `deployService`), which takes any application, container or job id.
+
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param jobId Job ID
 	@return ApiDeployJobRequest
+
+Deprecated
 */
 func (a *JobActionsAPIService) DeployJob(ctx context.Context, jobId string) ApiDeployJobRequest {
 	return ApiDeployJobRequest{
@@ -182,6 +186,8 @@ func (a *JobActionsAPIService) DeployJob(ctx context.Context, jobId string) ApiD
 // Execute executes the request
 //
 //	@return Status
+//
+// Deprecated
 func (a *JobActionsAPIService) DeployJobExecute(r ApiDeployJobRequest) (*Status, *http.Response, error) {
 	var (
 		localVarHTTPMethod  = http.MethodPost
@@ -295,9 +301,13 @@ func (r ApiRedeployJobRequest) Execute() (*Status, *http.Response, error) {
 /*
 RedeployJob Redeploy job
 
+Deprecated: use `POST /service/{serviceId}/redeploy` (operationId `redeployService`), which takes any application, container or job id.
+
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param jobId Job ID
 	@return ApiRedeployJobRequest
+
+Deprecated
 */
 func (a *JobActionsAPIService) RedeployJob(ctx context.Context, jobId string) ApiRedeployJobRequest {
 	return ApiRedeployJobRequest{
@@ -310,6 +320,8 @@ func (a *JobActionsAPIService) RedeployJob(ctx context.Context, jobId string) Ap
 // Execute executes the request
 //
 //	@return Status
+//
+// Deprecated
 func (a *JobActionsAPIService) RedeployJobExecute(r ApiRedeployJobRequest) (*Status, *http.Response, error) {
 	var (
 		localVarHTTPMethod  = http.MethodPost
@@ -414,9 +426,13 @@ func (r ApiStopJobRequest) Execute() (*Status, *http.Response, error) {
 /*
 StopJob Stop job
 
+Deprecated: use `POST /service/{serviceId}/stop` (operationId `stopService`), which takes any application, container or job id.
+
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param jobId Job ID
 	@return ApiStopJobRequest
+
+Deprecated
 */
 func (a *JobActionsAPIService) StopJob(ctx context.Context, jobId string) ApiStopJobRequest {
 	return ApiStopJobRequest{
@@ -429,6 +445,8 @@ func (a *JobActionsAPIService) StopJob(ctx context.Context, jobId string) ApiSto
 // Execute executes the request
 //
 //	@return Status
+//
+// Deprecated
 func (a *JobActionsAPIService) StopJobExecute(r ApiStopJobRequest) (*Status, *http.Response, error) {
 	var (
 		localVarHTTPMethod  = http.MethodPost
@@ -536,11 +554,15 @@ func (r ApiUninstallJobRequest) Execute() (*Status, *http.Response, error) {
 /*
 UninstallJob Uninstall job
 
-Delete the resources of the job but keep Qovery configuration
+# Delete the resources of the job but keep Qovery configuration
+
+Deprecated: use `POST /service/{serviceId}/uninstall` (operationId `uninstallService`), which takes any application, container or job id.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param jobId Job ID
 	@return ApiUninstallJobRequest
+
+Deprecated
 */
 func (a *JobActionsAPIService) UninstallJob(ctx context.Context, jobId string) ApiUninstallJobRequest {
 	return ApiUninstallJobRequest{
@@ -553,6 +575,8 @@ func (a *JobActionsAPIService) UninstallJob(ctx context.Context, jobId string) A
 // Execute executes the request
 //
 //	@return Status
+//
+// Deprecated
 func (a *JobActionsAPIService) UninstallJobExecute(r ApiUninstallJobRequest) (*Status, *http.Response, error) {
 	var (
 		localVarHTTPMethod  = http.MethodPost

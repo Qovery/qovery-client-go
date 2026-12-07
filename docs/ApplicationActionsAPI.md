@@ -158,6 +158,8 @@ Name | Type | Description  | Notes
 
 Redeploy application
 
+
+
 ### Example
 
 ```go
@@ -225,6 +227,8 @@ Name | Type | Description  | Notes
 > Status StopApplication(ctx, applicationId).Execute()
 
 Stop application
+
+
 
 ### Example
 

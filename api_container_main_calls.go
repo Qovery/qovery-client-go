@@ -410,9 +410,13 @@ func (r ApiGetContainerStatusRequest) Execute() (*Status, *http.Response, error)
 /*
 GetContainerStatus Get container status
 
+Deprecated: use `GET /service/{serviceId}/status` (operationId `getServiceStatus`), which takes any application, container or job id.
+
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param containerId Container ID
 	@return ApiGetContainerStatusRequest
+
+Deprecated
 */
 func (a *ContainerMainCallsAPIService) GetContainerStatus(ctx context.Context, containerId string) ApiGetContainerStatusRequest {
 	return ApiGetContainerStatusRequest{
@@ -425,6 +429,8 @@ func (a *ContainerMainCallsAPIService) GetContainerStatus(ctx context.Context, c
 // Execute executes the request
 //
 //	@return Status
+//
+// Deprecated
 func (a *ContainerMainCallsAPIService) GetContainerStatusExecute(r ApiGetContainerStatusRequest) (*Status, *http.Response, error) {
 	var (
 		localVarHTTPMethod  = http.MethodGet

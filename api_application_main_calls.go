@@ -399,9 +399,13 @@ func (r ApiGetApplicationStatusRequest) Execute() (*Status, *http.Response, erro
 /*
 GetApplicationStatus Get application status
 
+Deprecated: use `GET /service/{serviceId}/status` (operationId `getServiceStatus`), which takes any application, container or job id.
+
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param applicationId Application ID
 	@return ApiGetApplicationStatusRequest
+
+Deprecated
 */
 func (a *ApplicationMainCallsAPIService) GetApplicationStatus(ctx context.Context, applicationId string) ApiGetApplicationStatusRequest {
 	return ApiGetApplicationStatusRequest{
@@ -414,6 +418,8 @@ func (a *ApplicationMainCallsAPIService) GetApplicationStatus(ctx context.Contex
 // Execute executes the request
 //
 //	@return Status
+//
+// Deprecated
 func (a *ApplicationMainCallsAPIService) GetApplicationStatusExecute(r ApiGetApplicationStatusRequest) (*Status, *http.Response, error) {
 	var (
 		localVarHTTPMethod  = http.MethodGet

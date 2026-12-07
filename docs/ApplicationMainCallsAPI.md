@@ -229,6 +229,8 @@ Name | Type | Description  | Notes
 
 Get application status
 
+
+
 ### Example
 
 ```go

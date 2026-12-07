@@ -12738,6 +12738,9 @@ paths:
       - Application Main Calls
   /application/{applicationId}/status:
     get:
+      deprecated: true
+      description: |
+        Deprecated: use `GET /service/{serviceId}/status` (operationId `getServiceStatus`), which takes any application, container or job id.
       operationId: getApplicationStatus
       parameters:
       - description: Application ID
@@ -12979,9 +12982,12 @@ paths:
       - Application Main Calls
   /application/{applicationId}/deploy:
     post:
+      deprecated: true
       description: |
         - For an application with a Git repository source, send `git_commit_id` to deploy another commit; when not sent, the stored commit is deployed.
         - For an application with an image source, send `image_tag` to deploy another tag; when not sent, the stored tag is deployed.
+
+        Deprecated: use `POST /service/{serviceId}/deploy` (operationId `deployService`), which takes any application, container or job id.
       operationId: deployApplication
       parameters:
       - description: Application ID
@@ -13020,8 +13026,11 @@ paths:
       - Application Actions
   /application/{applicationId}/uninstall:
     post:
+      deprecated: true
       description: |
         Delete the resources of an application but keep the Qovery config.
+
+        Deprecated: use `POST /service/{serviceId}/uninstall` (operationId `uninstallService`), which takes any application, container or job id.
       operationId: uninstallApplication
       parameters:
       - description: Application ID
@@ -13066,6 +13075,9 @@ paths:
         id: vrnx0mllgta48
   /application/{applicationId}/stop:
     post:
+      deprecated: true
+      description: |
+        Deprecated: use `POST /service/{serviceId}/stop` (operationId `stopService`), which takes any application, container or job id.
       operationId: stopApplication
       parameters:
       - description: Application ID
@@ -13097,6 +13109,9 @@ paths:
       - Application Actions
   /application/{applicationId}/redeploy:
     post:
+      deprecated: true
+      description: |
+        Deprecated: use `POST /service/{serviceId}/redeploy` (operationId `redeployService`), which takes any application, container or job id.
       operationId: redeployApplication
       parameters:
       - description: Application ID
@@ -14469,6 +14484,9 @@ paths:
       - Container Main Calls
   /container/{containerId}/status:
     get:
+      deprecated: true
+      description: |
+        Deprecated: use `GET /service/{serviceId}/status` (operationId `getServiceStatus`), which takes any application, container or job id.
       operationId: getContainerStatus
       parameters:
       - description: Container ID
@@ -14692,12 +14710,15 @@ paths:
       - Container Main Calls
   /container/{containerId}/deploy:
     post:
+      deprecated: true
       description: |
         For a container with an image source, you must provide a container image tag in `image_tag`.
         For a container with a Git repository source, you can provide a commit in `git_commit_id`.
 
         Returns 400 when:
         - `image_tag` is sent for a container with a Git repository source, or `git_commit_id` for a container with an image source.
+
+        Deprecated: use `POST /service/{serviceId}/deploy` (operationId `deployService`), which takes any application, container or job id.
       operationId: deployContainer
       parameters:
       - description: Container ID
@@ -14736,7 +14757,11 @@ paths:
       - Container Actions
   /container/{containerId}/uninstall:
     post:
-      description: Delete the resources of the container but keep Qovery configuration
+      deprecated: true
+      description: |
+        Delete the resources of the container but keep Qovery configuration
+
+        Deprecated: use `POST /service/{serviceId}/uninstall` (operationId `uninstallService`), which takes any application, container or job id.
       operationId: uninstallContainer
       parameters:
       - description: Container ID
@@ -14781,6 +14806,9 @@ paths:
         id: tyqhmv3tdihmm
   /container/{containerId}/stop:
     post:
+      deprecated: true
+      description: |
+        Deprecated: use `POST /service/{serviceId}/stop` (operationId `stopService`), which takes any application, container or job id.
       operationId: stopContainer
       parameters:
       - description: Container ID
@@ -14812,6 +14840,9 @@ paths:
       - Container Actions
   /container/{containerId}/redeploy:
     post:
+      deprecated: true
+      description: |
+        Deprecated: use `POST /service/{serviceId}/redeploy` (operationId `redeployService`), which takes any application, container or job id.
       operationId: redeployContainer
       parameters:
       - description: Container ID
@@ -18061,8 +18092,11 @@ paths:
       - Job Configuration
   /job/{jobId}/deploy:
     post:
-      description: You must provide a git commit id or an image tag depending on the
-        source location of your code (git vs image repository).
+      deprecated: true
+      description: |
+        You must provide a git commit id or an image tag depending on the source location of your code (git vs image repository).
+
+        Deprecated: use `POST /service/{serviceId}/deploy` (operationId `deployService`), which takes any application, container or job id.
       operationId: deployJob
       parameters:
       - description: Job ID
@@ -18111,7 +18145,11 @@ paths:
       - Job Actions
   /job/{jobId}/uninstall:
     post:
-      description: Delete the resources of the job but keep Qovery configuration
+      deprecated: true
+      description: |
+        Delete the resources of the job but keep Qovery configuration
+
+        Deprecated: use `POST /service/{serviceId}/uninstall` (operationId `uninstallService`), which takes any application, container or job id.
       operationId: uninstallJob
       parameters:
       - description: Job ID
@@ -18156,6 +18194,9 @@ paths:
         id: s4xgct6hdxymt
   /job/{jobId}/redeploy:
     post:
+      deprecated: true
+      description: |
+        Deprecated: use `POST /service/{serviceId}/redeploy` (operationId `redeployService`), which takes any application, container or job id.
       operationId: redeployJob
       parameters:
       - description: Job ID
@@ -18228,6 +18269,9 @@ paths:
         id: 69fa5itbg5w43
   /job/{jobId}/stop:
     post:
+      deprecated: true
+      description: |
+        Deprecated: use `POST /service/{serviceId}/stop` (operationId `stopService`), which takes any application, container or job id.
       operationId: stopJob
       parameters:
       - description: Job ID
@@ -18259,6 +18303,9 @@ paths:
       - Job Actions
   /job/{jobId}/status:
     get:
+      deprecated: true
+      description: |
+        Deprecated: use `GET /service/{serviceId}/status` (operationId `getServiceStatus`), which takes any application, container or job id.
       operationId: getJobStatus
       parameters:
       - description: Job ID
@@ -19529,6 +19576,218 @@ paths:
           description: A deployment restriction with the same properties already exists
             for this service
       summary: Edit a service deployment restriction
+      tags:
+      - Service Main Calls
+  /service/{serviceId}/deploy:
+    post:
+      description: |
+        Deploys an application, a container or a job from its id alone. It starts the same deployment as the deploy route of the service's kind (`/application/{applicationId}/deploy`, `/container/{containerId}/deploy` or `/job/{jobId}/deploy`) and needs the same permission.
+
+        The body is the same for the three kinds. Send `git_commit_id` to deploy another commit of a service with a Git repository source, or `image_tag` to deploy another tag of a service with an image source. When not sent, the stored commit or tag is deployed. A field that does not match the service's source is handled as on the deploy route of the service's kind.
+
+        Returns 400 when the service is of another kind, such as a database, a Helm or a Terraform service, or when `forceEvent` is sent for a service that is not a job.
+
+        Policy api tokens: a policy that refuses requests by path must also cover `/service/{serviceId}/...`, or test the service kind in `input.qovery_metadata.service_type`.
+      operationId: deployService
+      parameters:
+      - description: Service ID of an application/job/container/database
+        explode: false
+        in: path
+        name: serviceId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: |
+          Jobs only: the event to deploy the job for. A job that does not have this event is not deployed.
+          Sending it for an application or a container returns 400.
+        explode: true
+        in: query
+        name: forceEvent
+        required: false
+        schema:
+          $ref: '#/components/schemas/JobForceEvent'
+        style: form
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeployRequest'
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Status'
+          description: Service deploy has been requested
+        "400":
+          description: Bad request
+        "401":
+          description: Access token is missing or invalid
+        "403":
+          description: Access forbidden
+        "404":
+          description: Resource not found
+        "409":
+          description: Operation is in progress
+      summary: Deploy service
+      tags:
+      - Service Main Calls
+  /service/{serviceId}/redeploy:
+    post:
+      description: |
+        Redeploys an application, a container or a job from its id alone. It behaves as the redeploy route of the service's kind (`/application/{applicationId}/redeploy`, `/container/{containerId}/redeploy` or `/job/{jobId}/redeploy`) and needs the same permission.
+
+        Returns 400 when the service is of another kind, such as a database, a Helm or a Terraform service.
+
+        Policy api tokens: a policy that refuses requests by path must also cover `/service/{serviceId}/...`, or test the service kind in `input.qovery_metadata.service_type`.
+      operationId: redeployService
+      parameters:
+      - description: Service ID of an application/job/container/database
+        explode: false
+        in: path
+        name: serviceId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Status'
+          description: Service redeploy has been requested
+        "400":
+          description: Bad request
+        "401":
+          description: Access token is missing or invalid
+        "403":
+          description: Access forbidden
+        "404":
+          description: Resource not found
+        "409":
+          description: Operation is in progress
+      summary: Redeploy service
+      tags:
+      - Service Main Calls
+  /service/{serviceId}/stop:
+    post:
+      description: |
+        Stops an application, a container or a job from its id alone. It behaves as the stop route of the service's kind (`/application/{applicationId}/stop`, `/container/{containerId}/stop` or `/job/{jobId}/stop`) and needs the same permission.
+
+        Returns 400 when the service is of another kind, such as a database, a Helm or a Terraform service.
+
+        Policy api tokens: a policy that refuses requests by path must also cover `/service/{serviceId}/...`, or test the service kind in `input.qovery_metadata.service_type`.
+      operationId: stopService
+      parameters:
+      - description: Service ID of an application/job/container/database
+        explode: false
+        in: path
+        name: serviceId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Status'
+          description: Service stop has been requested
+        "400":
+          description: Bad request
+        "401":
+          description: Access token is missing or invalid
+        "403":
+          description: Access forbidden
+        "404":
+          description: Resource not found
+        "409":
+          description: Service is already stopped or an operation is in progress
+      summary: Stop service
+      tags:
+      - Service Main Calls
+  /service/{serviceId}/uninstall:
+    post:
+      description: |
+        Deletes the resources of an application, a container or a job but keeps its Qovery configuration, from its id alone. It behaves as the uninstall route of the service's kind (`/application/{applicationId}/uninstall`, `/container/{containerId}/uninstall` or `/job/{jobId}/uninstall`) and needs the same permission.
+
+        Returns 400 when the service is of another kind, such as a database, a Helm or a Terraform service.
+
+        Policy api tokens: a policy that refuses requests by path must also cover `/service/{serviceId}/...`, or test the service kind in `input.qovery_metadata.service_type`.
+      operationId: uninstallService
+      parameters:
+      - description: Service ID of an application/job/container/database
+        explode: false
+        in: path
+        name: serviceId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Status'
+          description: Service uninstall has been requested
+        "204":
+          description: No deployment has been triggered
+        "400":
+          description: Bad request
+        "401":
+          description: Access token is missing or invalid
+        "403":
+          description: Access forbidden
+        "404":
+          description: Resource not found
+        "409":
+          description: Operation is in progress
+      summary: Uninstall service
+      tags:
+      - Service Main Calls
+  /service/{serviceId}/status:
+    get:
+      description: |
+        Returns the status of an application, a container or a job from its id alone. It answers as the status route of the service's kind (`/application/{applicationId}/status`, `/container/{containerId}/status` or `/job/{jobId}/status`) and needs the same permission.
+
+        Returns 400 when the service is of another kind, such as a database, a Helm or a Terraform service.
+
+        Policy api tokens: a policy that refuses requests by path must also cover `/service/{serviceId}/...`, or test the service kind in `input.qovery_metadata.service_type`.
+      operationId: getServiceStatus
+      parameters:
+      - description: Service ID of an application/job/container/database
+        explode: false
+        in: path
+        name: serviceId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Status'
+          description: Get status
+        "400":
+          description: Bad request
+        "401":
+          description: Access token is missing or invalid
+        "403":
+          description: Access forbidden
+        "404":
+          description: Resource not found
+      summary: Get service status
       tags:
       - Service Main Calls
   /variable:

@@ -160,6 +160,8 @@ Name | Type | Description  | Notes
 
 Redeploy job
 
+
+
 ### Example
 
 ```go
@@ -229,6 +231,8 @@ Name | Type | Description  | Notes
 > Status StopJob(ctx, jobId).Execute()
 
 Stop job
+
+
 
 ### Example
 

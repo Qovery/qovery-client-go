@@ -404,9 +404,13 @@ func (r ApiGetJobStatusRequest) Execute() (*Status, *http.Response, error) {
 /*
 GetJobStatus Get job status
 
+Deprecated: use `GET /service/{serviceId}/status` (operationId `getServiceStatus`), which takes any application, container or job id.
+
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param jobId Job ID
 	@return ApiGetJobStatusRequest
+
+Deprecated
 */
 func (a *JobMainCallsAPIService) GetJobStatus(ctx context.Context, jobId string) ApiGetJobStatusRequest {
 	return ApiGetJobStatusRequest{
@@ -419,6 +423,8 @@ func (a *JobMainCallsAPIService) GetJobStatus(ctx context.Context, jobId string)
 // Execute executes the request
 //
 //	@return Status
+//
+// Deprecated
 func (a *JobMainCallsAPIService) GetJobStatusExecute(r ApiGetJobStatusRequest) (*Status, *http.Response, error) {
 	var (
 		localVarHTTPMethod  = http.MethodGet
