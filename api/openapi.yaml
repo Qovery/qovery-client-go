@@ -33777,8 +33777,10 @@ components:
         cluster.zones_count:
           default: 3
           description: |
-            Number of availability zones the cluster nodes run in. A value below 3 is only accepted on non-production
-            AWS EKS clusters with Karpenter, Azure AKS clusters and Scaleway Kapsule clusters.
+            Number of availability zones the cluster nodes run in. A value below 3 is only accepted on AWS EKS clusters
+            with Karpenter, Azure AKS clusters and Scaleway Kapsule clusters. Production clusters run in 2 or 3 zones:
+            a single zone is refused on a production cluster, and a cluster created with a single zone can't be switched
+            to production.
             AWS: nodes and NAT gateways run in the first zones of the region. The VPC keeps all its subnets in every zone, so managed databases are not affected; the private subnets of the other zones route through the first zone's NAT gateway.
             Azure: subnets, NAT gateways and node pools are created in the first zones of the region.
             Scaleway: node pools are created in the cluster zone first, where the public gateway runs.
