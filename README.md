@@ -634,12 +634,17 @@ Class | Method | HTTP request | Description
 *ReferralRewardsAPI* | [**PostAccountRewardClaim**](docs/ReferralRewardsAPI.md#postaccountrewardclaim) | **Post** /account/rewardClaim | Claim a reward
 *SecretManagerAccessAPI* | [**ListSecretManagerAccessExternalSecrets**](docs/SecretManagerAccessAPI.md#listsecretmanageraccessexternalsecrets) | **Get** /secretManagerAccess/{secretManagerAccessId}/associatedServices | List external secrets used by a secret manager access
 *SecretManagerAccessAPI* | [**ListUpstreamSecretsFromSecretProvider**](docs/SecretManagerAccessAPI.md#listupstreamsecretsfromsecretprovider) | **Get** /secretManagerAccess/{secretManagerAccessId}/secrets | List upstream secrets from secret provider
+*ServiceMainCallsAPI* | [**CreateService**](docs/ServiceMainCallsAPI.md#createservice) | **Post** /project/{projectId}/service | Create a service
 *ServiceMainCallsAPI* | [**CreateServiceDeploymentRestriction**](docs/ServiceMainCallsAPI.md#createservicedeploymentrestriction) | **Post** /service/{serviceId}/deploymentRestriction | Create a service deployment restriction
+*ServiceMainCallsAPI* | [**DeleteService**](docs/ServiceMainCallsAPI.md#deleteservice) | **Delete** /service/{serviceId} | Delete service
 *ServiceMainCallsAPI* | [**DeleteServiceDeploymentRestriction**](docs/ServiceMainCallsAPI.md#deleteservicedeploymentrestriction) | **Delete** /service/{serviceId}/deploymentRestriction/{deploymentRestrictionId} | Delete a service deployment restriction
 *ServiceMainCallsAPI* | [**DeployService**](docs/ServiceMainCallsAPI.md#deployservice) | **Post** /service/{serviceId}/deploy | Deploy service
+*ServiceMainCallsAPI* | [**EditService**](docs/ServiceMainCallsAPI.md#editservice) | **Put** /service/{serviceId} | Edit service
 *ServiceMainCallsAPI* | [**EditServiceDeploymentRestriction**](docs/ServiceMainCallsAPI.md#editservicedeploymentrestriction) | **Put** /service/{serviceId}/deploymentRestriction/{deploymentRestrictionId} | Edit a service deployment restriction
+*ServiceMainCallsAPI* | [**GetService**](docs/ServiceMainCallsAPI.md#getservice) | **Get** /service/{serviceId} | Get service
 *ServiceMainCallsAPI* | [**GetServiceGitWebhookStatus**](docs/ServiceMainCallsAPI.md#getservicegitwebhookstatus) | **Get** /service/{serviceId}/gitWebhookStatus | Get git webhook status for a service
 *ServiceMainCallsAPI* | [**GetServiceStatus**](docs/ServiceMainCallsAPI.md#getservicestatus) | **Get** /service/{serviceId}/status | Get service status
+*ServiceMainCallsAPI* | [**ListProjectServices**](docs/ServiceMainCallsAPI.md#listprojectservices) | **Get** /project/{projectId}/service | List project services
 *ServiceMainCallsAPI* | [**ListServiceDeploymentRestrictions**](docs/ServiceMainCallsAPI.md#listservicedeploymentrestrictions) | **Get** /service/{serviceId}/deploymentRestriction | List service deployment restrictions
 *ServiceMainCallsAPI* | [**RedeployService**](docs/ServiceMainCallsAPI.md#redeployservice) | **Post** /service/{serviceId}/redeploy | Redeploy service
 *ServiceMainCallsAPI* | [**StopService**](docs/ServiceMainCallsAPI.md#stopservice) | **Post** /service/{serviceId}/stop | Stop service
@@ -883,7 +888,10 @@ Class | Method | HTTP request | Description
  - [BuildAnalysisStateAnalysis](docs/BuildAnalysisStateAnalysis.md)
  - [BuildAnalysisStatus](docs/BuildAnalysisStatus.md)
  - [BuildAnalysisTimeSaved](docs/BuildAnalysisTimeSaved.md)
+ - [BuildEditRequest](docs/BuildEditRequest.md)
  - [BuildModeEnum](docs/BuildModeEnum.md)
+ - [BuildRequest](docs/BuildRequest.md)
+ - [BuildResponse](docs/BuildResponse.md)
  - [BuildSettings](docs/BuildSettings.md)
  - [BuilderUsage](docs/BuilderUsage.md)
  - [CancelAgenticWorkflowDeploymentRequest](docs/CancelAgenticWorkflowDeploymentRequest.md)
@@ -1607,14 +1615,19 @@ Class | Method | HTTP request | Description
  - [ServiceDomainQoveryResponse](docs/ServiceDomainQoveryResponse.md)
  - [ServiceDomainResponse](docs/ServiceDomainResponse.md)
  - [ServiceDomainResponseList](docs/ServiceDomainResponseList.md)
+ - [ServiceEditRequest](docs/ServiceEditRequest.md)
  - [ServiceEditWarning](docs/ServiceEditWarning.md)
  - [ServiceEditWarningCodeEnum](docs/ServiceEditWarningCodeEnum.md)
  - [ServiceEditWarnings](docs/ServiceEditWarnings.md)
+ - [ServiceKindEnum](docs/ServiceKindEnum.md)
  - [ServiceLabelRequest](docs/ServiceLabelRequest.md)
  - [ServiceLightResponse](docs/ServiceLightResponse.md)
  - [ServicePort](docs/ServicePort.md)
  - [ServicePortRequest](docs/ServicePortRequest.md)
  - [ServicePortRequestPortsInner](docs/ServicePortRequestPortsInner.md)
+ - [ServiceRequest](docs/ServiceRequest.md)
+ - [ServiceResponse](docs/ServiceResponse.md)
+ - [ServiceResponseList](docs/ServiceResponseList.md)
  - [ServiceStepMetric](docs/ServiceStepMetric.md)
  - [ServiceStepMetricNameEnum](docs/ServiceStepMetricNameEnum.md)
  - [ServiceStepMetrics](docs/ServiceStepMetrics.md)

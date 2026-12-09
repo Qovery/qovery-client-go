@@ -4,18 +4,95 @@ All URIs are relative to *https://api.qovery.com*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**CreateService**](ServiceMainCallsAPI.md#CreateService) | **Post** /project/{projectId}/service | Create a service
 [**CreateServiceDeploymentRestriction**](ServiceMainCallsAPI.md#CreateServiceDeploymentRestriction) | **Post** /service/{serviceId}/deploymentRestriction | Create a service deployment restriction
+[**DeleteService**](ServiceMainCallsAPI.md#DeleteService) | **Delete** /service/{serviceId} | Delete service
 [**DeleteServiceDeploymentRestriction**](ServiceMainCallsAPI.md#DeleteServiceDeploymentRestriction) | **Delete** /service/{serviceId}/deploymentRestriction/{deploymentRestrictionId} | Delete a service deployment restriction
 [**DeployService**](ServiceMainCallsAPI.md#DeployService) | **Post** /service/{serviceId}/deploy | Deploy service
+[**EditService**](ServiceMainCallsAPI.md#EditService) | **Put** /service/{serviceId} | Edit service
 [**EditServiceDeploymentRestriction**](ServiceMainCallsAPI.md#EditServiceDeploymentRestriction) | **Put** /service/{serviceId}/deploymentRestriction/{deploymentRestrictionId} | Edit a service deployment restriction
+[**GetService**](ServiceMainCallsAPI.md#GetService) | **Get** /service/{serviceId} | Get service
 [**GetServiceGitWebhookStatus**](ServiceMainCallsAPI.md#GetServiceGitWebhookStatus) | **Get** /service/{serviceId}/gitWebhookStatus | Get git webhook status for a service
 [**GetServiceStatus**](ServiceMainCallsAPI.md#GetServiceStatus) | **Get** /service/{serviceId}/status | Get service status
+[**ListProjectServices**](ServiceMainCallsAPI.md#ListProjectServices) | **Get** /project/{projectId}/service | List project services
 [**ListServiceDeploymentRestrictions**](ServiceMainCallsAPI.md#ListServiceDeploymentRestrictions) | **Get** /service/{serviceId}/deploymentRestriction | List service deployment restrictions
 [**RedeployService**](ServiceMainCallsAPI.md#RedeployService) | **Post** /service/{serviceId}/redeploy | Redeploy service
 [**StopService**](ServiceMainCallsAPI.md#StopService) | **Post** /service/{serviceId}/stop | Stop service
 [**SyncServiceGitWebhook**](ServiceMainCallsAPI.md#SyncServiceGitWebhook) | **Post** /service/{serviceId}/gitWebhook/sync | Synchronize git webhook for a service
 [**UninstallService**](ServiceMainCallsAPI.md#UninstallService) | **Post** /service/{serviceId}/uninstall | Uninstall service
 
+
+
+## CreateService
+
+> ServiceResponse CreateService(ctx, projectId).ServiceRequest(serviceRequest).Execute()
+
+Create a service
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/qovery/qovery-client-go"
+)
+
+func main() {
+	projectId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Project ID
+	serviceRequest := openapiclient.ServiceRequest{BuildRequest: openapiclient.NewBuildRequest(openapiclient.ServiceKindEnum("BUILD"), "Name_example", "ClusterId_example", *openapiclient.NewContainerGitRepositorySourceRequest("https://github.com/Qovery/simple-node-app", openapiclient.GitProviderEnum("BITBUCKET"), "DockerfilePath_example"))} // ServiceRequest |  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.ServiceMainCallsAPI.CreateService(context.Background(), projectId).ServiceRequest(serviceRequest).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ServiceMainCallsAPI.CreateService``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `CreateService`: ServiceResponse
+	fmt.Fprintf(os.Stdout, "Response from `ServiceMainCallsAPI.CreateService`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**projectId** | **string** | Project ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiCreateServiceRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **serviceRequest** | [**ServiceRequest**](ServiceRequest.md) |  | 
+
+### Return type
+
+[**ServiceResponse**](ServiceResponse.md)
+
+### Authorization
+
+[ApiKeyAuth](../README.md#ApiKeyAuth), [bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
 
 
 ## CreateServiceDeploymentRestriction
@@ -84,6 +161,74 @@ Name | Type | Description  | Notes
 
 - **Content-Type**: application/json
 - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## DeleteService
+
+> DeleteService(ctx, serviceId).Execute()
+
+Delete service
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/qovery/qovery-client-go"
+)
+
+func main() {
+	serviceId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Service ID of an application/job/container/database
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	r, err := apiClient.ServiceMainCallsAPI.DeleteService(context.Background(), serviceId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ServiceMainCallsAPI.DeleteService``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**serviceId** | **string** | Service ID of an application/job/container/database | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiDeleteServiceRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+ (empty response body)
+
+### Authorization
+
+[ApiKeyAuth](../README.md#ApiKeyAuth), [bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: Not defined
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
 [[Back to Model list]](../README.md#documentation-for-models)
@@ -235,6 +380,78 @@ Name | Type | Description  | Notes
 [[Back to README]](../README.md)
 
 
+## EditService
+
+> ServiceResponse EditService(ctx, serviceId).ServiceEditRequest(serviceEditRequest).Execute()
+
+Edit service
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/qovery/qovery-client-go"
+)
+
+func main() {
+	serviceId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Service ID of an application/job/container/database
+	serviceEditRequest := openapiclient.ServiceEditRequest{BuildEditRequest: openapiclient.NewBuildEditRequest(openapiclient.ServiceKindEnum("BUILD"), "Name_example", *openapiclient.NewContainerGitRepositorySourceRequest("https://github.com/Qovery/simple-node-app", openapiclient.GitProviderEnum("BITBUCKET"), "DockerfilePath_example"))} // ServiceEditRequest |  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.ServiceMainCallsAPI.EditService(context.Background(), serviceId).ServiceEditRequest(serviceEditRequest).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ServiceMainCallsAPI.EditService``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `EditService`: ServiceResponse
+	fmt.Fprintf(os.Stdout, "Response from `ServiceMainCallsAPI.EditService`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**serviceId** | **string** | Service ID of an application/job/container/database | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiEditServiceRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **serviceEditRequest** | [**ServiceEditRequest**](ServiceEditRequest.md) |  | 
+
+### Return type
+
+[**ServiceResponse**](ServiceResponse.md)
+
+### Authorization
+
+[ApiKeyAuth](../README.md#ApiKeyAuth), [bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
 ## EditServiceDeploymentRestriction
 
 > ServiceDeploymentRestrictionResponse EditServiceDeploymentRestriction(ctx, serviceId, deploymentRestrictionId).ServiceDeploymentRestrictionRequest(serviceDeploymentRestrictionRequest).Execute()
@@ -303,6 +520,76 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
 - **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## GetService
+
+> ServiceResponse GetService(ctx, serviceId).Execute()
+
+Get service
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/qovery/qovery-client-go"
+)
+
+func main() {
+	serviceId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Service ID of an application/job/container/database
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.ServiceMainCallsAPI.GetService(context.Background(), serviceId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ServiceMainCallsAPI.GetService``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetService`: ServiceResponse
+	fmt.Fprintf(os.Stdout, "Response from `ServiceMainCallsAPI.GetService`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**serviceId** | **string** | Service ID of an application/job/container/database | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetServiceRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+[**ServiceResponse**](ServiceResponse.md)
+
+### Authorization
+
+[ApiKeyAuth](../README.md#ApiKeyAuth), [bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
 - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
@@ -435,6 +722,78 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**Status**](Status.md)
+
+### Authorization
+
+[ApiKeyAuth](../README.md#ApiKeyAuth), [bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## ListProjectServices
+
+> ServiceResponseList ListProjectServices(ctx, projectId).Kind(kind).Execute()
+
+List project services
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/qovery/qovery-client-go"
+)
+
+func main() {
+	projectId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Project ID
+	kind := []openapiclient.ServiceKindEnum{openapiclient.ServiceKindEnum("BUILD")} // []ServiceKindEnum | Lists only the services of these kinds; repeat the parameter for several kinds. When not sent, every kind these routes serve is listed. A later API version can serve more kinds: send `kind` to list only the kinds your client knows.  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.ServiceMainCallsAPI.ListProjectServices(context.Background(), projectId).Kind(kind).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ServiceMainCallsAPI.ListProjectServices``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `ListProjectServices`: ServiceResponseList
+	fmt.Fprintf(os.Stdout, "Response from `ServiceMainCallsAPI.ListProjectServices`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**projectId** | **string** | Project ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiListProjectServicesRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **kind** | [**[]ServiceKindEnum**](ServiceKindEnum.md) | Lists only the services of these kinds; repeat the parameter for several kinds. When not sent, every kind these routes serve is listed. A later API version can serve more kinds: send &#x60;kind&#x60; to list only the kinds your client knows.  | 
+
+### Return type
+
+[**ServiceResponseList**](ServiceResponseList.md)
 
 ### Authorization
 

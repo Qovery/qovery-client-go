@@ -16,7 +16,7 @@ import (
 	"fmt"
 )
 
-// APIVariableScopeEnum the model 'APIVariableScopeEnum'
+// APIVariableScopeEnum Where a variable is attached.  `BUILD`: the variables of a Build, with the Build's id as `variable_parent_id`. They are build arguments only: they go to the Build's image build, are never inherited by another service, and are never listed with another scope. `GET /variable` with scope `BUILD` lists the Build's variables and those of its project, never those of an environment.  A Build variable is a plain value or a secret: a file (`mount_path`) or an external secret (`secret_manager_access_id`) returns 400. Creating, editing or deleting one requires DEPLOYER role on every environment type of the project.  A build argument that a `RUN` instruction uses stays in the image history: anyone who can pull the image can read it, a secret value included. Read a secret with `RUN --mount=type=secret,id=<NAME>` instead, where `<NAME>` is the variable's key: the image does not keep it.
 type APIVariableScopeEnum string
 
 // List of APIVariableScopeEnum
@@ -30,6 +30,7 @@ const (
 	APIVARIABLESCOPEENUM_HELM             APIVariableScopeEnum = "HELM"
 	APIVARIABLESCOPEENUM_TERRAFORM        APIVariableScopeEnum = "TERRAFORM"
 	APIVARIABLESCOPEENUM_AGENTIC_WORKFLOW APIVariableScopeEnum = "AGENTIC_WORKFLOW"
+	APIVARIABLESCOPEENUM_BUILD            APIVariableScopeEnum = "BUILD"
 )
 
 // All allowed values of APIVariableScopeEnum enum
@@ -43,6 +44,7 @@ var AllowedAPIVariableScopeEnumEnumValues = []APIVariableScopeEnum{
 	"HELM",
 	"TERRAFORM",
 	"AGENTIC_WORKFLOW",
+	"BUILD",
 }
 
 func (v *APIVariableScopeEnum) UnmarshalJSON(src []byte) error {
