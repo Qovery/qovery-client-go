@@ -634,6 +634,7 @@ Class | Method | HTTP request | Description
 *ReferralRewardsAPI* | [**PostAccountRewardClaim**](docs/ReferralRewardsAPI.md#postaccountrewardclaim) | **Post** /account/rewardClaim | Claim a reward
 *SecretManagerAccessAPI* | [**ListSecretManagerAccessExternalSecrets**](docs/SecretManagerAccessAPI.md#listsecretmanageraccessexternalsecrets) | **Get** /secretManagerAccess/{secretManagerAccessId}/associatedServices | List external secrets used by a secret manager access
 *SecretManagerAccessAPI* | [**ListUpstreamSecretsFromSecretProvider**](docs/SecretManagerAccessAPI.md#listupstreamsecretsfromsecretprovider) | **Get** /secretManagerAccess/{secretManagerAccessId}/secrets | List upstream secrets from secret provider
+*ServiceMainCallsAPI* | [**CreatePodAccessCredential**](docs/ServiceMainCallsAPI.md#createpodaccesscredential) | **Post** /service/{serviceId}/podAccessCredential | Create a pod access credential
 *ServiceMainCallsAPI* | [**CreateService**](docs/ServiceMainCallsAPI.md#createservice) | **Post** /project/{projectId}/service | Create a service
 *ServiceMainCallsAPI* | [**CreateServiceDeploymentRestriction**](docs/ServiceMainCallsAPI.md#createservicedeploymentrestriction) | **Post** /service/{serviceId}/deploymentRestriction | Create a service deployment restriction
 *ServiceMainCallsAPI* | [**DeleteService**](docs/ServiceMainCallsAPI.md#deleteservice) | **Delete** /service/{serviceId} | Delete service
@@ -1525,6 +1526,10 @@ Class | Method | HTTP request | Description
  - [PlatformTemplateReleaseStatus](docs/PlatformTemplateReleaseStatus.md)
  - [PlatformTemplateSummaryResponse](docs/PlatformTemplateSummaryResponse.md)
  - [PlatformTemplateSummaryResponseBootstrapComponent](docs/PlatformTemplateSummaryResponseBootstrapComponent.md)
+ - [PodAccessCredentialAction](docs/PodAccessCredentialAction.md)
+ - [PodAccessCredentialErrorResponse](docs/PodAccessCredentialErrorResponse.md)
+ - [PodAccessCredentialRequest](docs/PodAccessCredentialRequest.md)
+ - [PodAccessCredentialResponse](docs/PodAccessCredentialResponse.md)
  - [PortProtocolEnum](docs/PortProtocolEnum.md)
  - [PreCheckStepMetric](docs/PreCheckStepMetric.md)
  - [Probe](docs/Probe.md)

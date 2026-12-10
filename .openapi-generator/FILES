@@ -1036,6 +1036,10 @@ docs/PlatformTemplateLayerResponse.md
 docs/PlatformTemplateReleaseStatus.md
 docs/PlatformTemplateSummaryResponse.md
 docs/PlatformTemplateSummaryResponseBootstrapComponent.md
+docs/PodAccessCredentialAction.md
+docs/PodAccessCredentialErrorResponse.md
+docs/PodAccessCredentialRequest.md
+docs/PodAccessCredentialResponse.md
 docs/PortProtocolEnum.md
 docs/PreCheckStepMetric.md
 docs/Probe.md
@@ -2130,6 +2134,10 @@ model_platform_template_layer_response.go
 model_platform_template_release_status.go
 model_platform_template_summary_response.go
 model_platform_template_summary_response_bootstrap_component.go
+model_pod_access_credential_action.go
+model_pod_access_credential_error_response.go
+model_pod_access_credential_request.go
+model_pod_access_credential_response.go
 model_port_protocol_enum.go
 model_pre_check_step_metric.go
 model_probe.go

@@ -20000,6 +20000,96 @@ paths:
       summary: Get service status
       tags:
       - Service Main Calls
+  /service/{serviceId}/podAccessCredential:
+    post:
+      description: |
+        Returns a credential for one action, a shell or a port-forward, on one pod of an application or a container, valid until `expires_at` (at most 1 hour). The response also holds the cluster's Kubernetes API URL and CA, so the client connects to the pod through the cluster's API instead of the Qovery relay. `qovery shell --direct` and `qovery port-forward --direct` use it. Ask for a new credential for each connection; never reuse one.
+
+        Requires the shell right for `SHELL`, or the port-forward right for `PORT_FORWARD`, on the service's environment: the same check as the relay. Every credential issued and every permission denial (403) is written to the audit log before the answer. A 409 or a 429 grants nothing: it is counted and logged, not audited.
+
+        Works for applications and containers, on managed AWS EKS clusters, not catalog-managed, on Kubernetes 1.30 or later with the cluster advanced setting `k8s.api.pod_access.enabled`. Anything else answers 409 with a `reason`.
+
+        Limits of a credential:
+        - it is pinned to the pod's name, not to one instance of the pod: a StatefulSet pod recreated under the same name stays reachable until `expires_at`;
+        - right after the issue, the cluster can refuse a connection for up to 3 seconds, until every API server knows the credential's pod: retry within that time;
+        - removing the caller's role in Qovery doesn't revoke a credential already issued;
+        - a connection already open stays open after a role removal and after `expires_at`, until the client closes it or the pod stops: clients close it at `expires_at`.
+
+        Any answer other than 201, 401 or 403 means "use the Qovery relay and print why": a 409 with any `reason`, one the client doesn't know included, a 404, a 429 or a 500. On `agent_timeout` and `agent_error`, a client may first retry with backoff, then use the relay.
+
+        Returns 400 when `action` is missing or unknown, when `pod_name` is not a DNS-1123 subdomain of at most 253 characters, or when `container_name` is not a DNS-1123 label of at most 63 characters.
+
+        Policy api tokens: a policy that refuses requests by path must also cover `/service/{serviceId}/...`, or test the service kind in `input.qovery_metadata.service_type`.
+      operationId: createPodAccessCredential
+      parameters:
+      - description: Service ID of an application/job/container/database
+        explode: false
+        in: path
+        name: serviceId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PodAccessCredentialRequest'
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PodAccessCredentialResponse'
+          description: "The credential, to keep in memory only"
+          headers:
+            Cache-Control:
+              description: "Always `no-store`. The body holds a credential, so no\
+                \ cache or proxy may keep it."
+              explode: false
+              schema:
+                example: no-store
+                type: string
+              style: simple
+        "400":
+          description: Bad request
+        "401":
+          description: Access token is missing or invalid
+        "403":
+          description: "The caller has no shell right (for `SHELL`) or no port-forward\
+            \ right (for `PORT_FORWARD`) on the service's environment. The denial\
+            \ is audited, and the cluster is not contacted."
+        "404":
+          description: Resource not found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PodAccessCredentialErrorResponse'
+          description: "Qovery can't issue a credential for this service now, and\
+            \ `reason` says why. Nothing was issued. Use the Qovery relay and print\
+            \ the reason."
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PodAccessCredentialErrorResponse'
+          description: |
+            The caller asked for too many credentials for this action on this service. Qovery limits issues per user, service and action. Today: 60 an hour for `SHELL`; 600 an hour and 20 a minute for `PORT_FORWARD`.
+            `reason` is `rate_limited`. Nothing was issued: use the Qovery relay, or ask again after `Retry-After`.
+          headers:
+            Retry-After:
+              description: Seconds until the limit that refused the call lets a new
+                credential through.
+              explode: false
+              schema:
+                type: integer
+              style: simple
+      summary: Create a pod access credential
+      tags:
+      - Service Main Calls
   /variable:
     get:
       description: Returns a list of variables. The result can be filtered by using
@@ -34132,6 +34222,7 @@ components:
         database.mysql.allowed_cidrs:
         - database.mysql.allowed_cidrs
         - database.mysql.allowed_cidrs
+        k8s.api.pod_access.enabled: false
         aws.eks.ec2.ami: AmazonLinux2023
         aws.vpc.flow_logs_retention_days: 6
         loki.single_binary.memory_request_mib: 2
@@ -34537,6 +34628,15 @@ components:
           type: array
           x-stoplight:
             id: w7d7zyd1de9n6
+        k8s.api.pod_access.enabled:
+          default: false
+          description: |
+            Lets members with the shell or port-forward right on an environment open a shell or a port-forward to one of its pods through the cluster's Kubernetes API, instead of the Qovery relay (`qovery shell --direct`, `qovery port-forward --direct`).
+            Takes effect after a cluster update, then one redeploy of each environment. Direct pod access must also be turned on for the organization.
+            Only managed AWS EKS clusters, not catalog-managed, on Kubernetes 1.30 or later use it: other clusters ignore it and stay on the relay.
+            Laptops must reach the cluster's API endpoint: see `qovery.static_ip_mode` and `k8s.api.allowed_public_access_cidrs`.
+            When false or absent, `POST /service/{serviceId}/podAccessCredential` answers 409 with reason `setting_off` (`flag_off` first, when the organization doesn't have direct pod access), and every shell and port-forward goes through the relay.
+          type: boolean
       type: object
     Commit:
       example:
@@ -40296,6 +40396,144 @@ components:
             Sending it for an application with a Git repository source returns 400. An empty value counts as not sent.
             For a service with a `build` source, it is a pinned tag and must be in the Build's history, else 400 (see `BuildSource`).
           type: string
+      type: object
+    PodAccessCredentialAction:
+      description: |
+        What a pod access credential allows on its pod, and nothing else. `SHELL`: run a command in a container of the pod, as `qovery shell` does. `PORT_FORWARD`: forward the pod's ports, as `qovery port-forward` does.
+      enum:
+      - SHELL
+      - PORT_FORWARD
+      type: string
+    PodAccessCredentialRequest:
+      example:
+        duration_seconds: 0
+        container_name: container_name
+        action: SHELL
+        pod_name: pod_name
+      properties:
+        action:
+          $ref: '#/components/schemas/PodAccessCredentialAction'
+        pod_name:
+          description: |
+            Name of the pod to open. When not sent, Qovery picks the oldest Running pod of the service.
+            A pod that is not one of the service's pods answers 409 with reason `no_pod`.
+          type: string
+        container_name:
+          description: |
+            Container the client opens in the pod. When not sent, the pod's first container that is not Qovery's job output container. A container the pod doesn't have answers 409 with reason `no_pod`.
+            The credential is pinned to the pod, not to a container: this field only picks the container the response names.
+          type: string
+        duration_seconds:
+          description: |
+            How long the credential stays valid, in seconds. When not sent, 3600 (1 hour).
+            Qovery clamps it to 600..3600 and never rejects it for its range: `expires_at` gives the expiry it set.
+          type: integer
+      required:
+      - action
+      type: object
+    PodAccessCredentialResponse:
+      description: "A credential for one action on one pod, and what the client needs\
+        \ to reach that pod through the cluster's Kubernetes API."
+      example:
+        cluster_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        expires_at: 2000-01-23T04:56:07.000+00:00
+        container_name: container_name
+        namespace: namespace
+        certificate_authority_data: certificate_authority_data
+        token: token
+        credential_id: 00000000-0000-0000-0000-000000000000
+        api_server_url: https://openapi-generator.tech
+        pod_name: pod_name
+      properties:
+        token:
+          description: |
+            Bearer credential for the cluster's Kubernetes API. It allows only the asked action, only on the pod `pod_name`, until `expires_at`.
+            Keep it in memory only: never write it to disk, to a log or to any output.
+          format: password
+          type: string
+        expires_at:
+          description: "When the credential stops working, at most 1 hour after the\
+            \ issue. The client closes its connection at that time."
+          format: date-time
+          type: string
+        credential_id:
+          description: |
+            Id of the credential: the token's JTI. An identifier, not a secret.
+            It shows in Qovery's audit log and in the cluster's Kubernetes audit log, so one entry can be matched with the other.
+          example: 00000000-0000-0000-0000-000000000000
+          type: string
+        api_server_url:
+          description: "URL of the cluster's Kubernetes API, taken from Qovery's own\
+            \ records of the cluster."
+          format: uri
+          type: string
+        certificate_authority_data:
+          description: |
+            CA of the cluster's Kubernetes API, base64-encoded PEM as in a kubeconfig's `certificate-authority-data`, taken from Qovery's own records of the cluster.
+            Clients verify the API's TLS certificate against it and never skip that check.
+          type: string
+        cluster_id:
+          description: Id of the service's cluster.
+          format: uuid
+          type: string
+        namespace:
+          description: "Kubernetes namespace of the service's environment, where the\
+            \ pod runs."
+          type: string
+        pod_name:
+          description: "Name of the pod the credential is pinned to, the one asked\
+            \ or the one Qovery picked."
+          type: string
+        container_name:
+          description: "Container to open in the pod, the one asked or the one Qovery\
+            \ picked."
+          type: string
+      required:
+      - api_server_url
+      - certificate_authority_data
+      - cluster_id
+      - container_name
+      - credential_id
+      - expires_at
+      - namespace
+      - pod_name
+      - token
+      type: object
+    PodAccessCredentialErrorResponse:
+      description: Why Qovery issued no pod access credential.
+      example:
+        reason: setting_off
+        message: "Direct pod access is off on this cluster. A cluster admin can turn\
+          \ on k8s.api.pod_access.enabled, then update the cluster and redeploy the\
+          \ environment."
+      properties:
+        reason:
+          description: |
+            Why no credential was issued, as a stable code. Today's reasons on 409:
+            - `flag_off`: direct pod access is not turned on for the organization;
+            - `setting_off`: the cluster's `k8s.api.pod_access.enabled` is off;
+            - `unsupported_cluster`: not a managed AWS EKS cluster, not catalog-managed, on Kubernetes 1.30 or later, or Qovery has no API URL and CA for it;
+            - `unsupported_service`: the service is not an application or a container;
+            - `agent_absent`: the cluster's agent is not connected;
+            - `agent_unsupported`: the cluster's agent can't issue credentials, because of its version or because its checks of the cluster failed;
+            - `agent_timeout`: the cluster's agent didn't answer within 8 seconds;
+            - `environment_not_ready`: the environment isn't prepared yet: redeploy it once after the setting is turned on;
+            - `no_pod`: the service has no Running pod, or the pod or container asked is not one of the service's;
+            - `pin_capacity`: the environment holds too many live credentials;
+            - `agent_error`: the cluster's agent failed.
+
+            On 429 the reason is `rate_limited`. The list can grow, so it is not an enum: any reason, one the client doesn't know included, means "use the Qovery relay and print the reason".
+          example: setting_off
+          type: string
+        message:
+          description: "What failed and what the user can do, to show as is."
+          example: "Direct pod access is off on this cluster. A cluster admin can\
+            \ turn on k8s.api.pod_access.enabled, then update the cluster and redeploy\
+            \ the environment."
+          type: string
+      required:
+      - message
+      - reason
       type: object
     DeploymentHistory:
       allOf:

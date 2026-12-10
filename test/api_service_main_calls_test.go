@@ -22,6 +22,20 @@ func Test_qovery_ServiceMainCallsAPIService(t *testing.T) {
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
 
+	t.Run("Test ServiceMainCallsAPIService CreatePodAccessCredential", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		var serviceId string
+
+		resp, httpRes, err := apiClient.ServiceMainCallsAPI.CreatePodAccessCredential(context.Background(), serviceId).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test ServiceMainCallsAPIService CreateService", func(t *testing.T) {
 
 		t.Skip("skip test") // remove to run test

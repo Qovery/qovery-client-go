@@ -145,7 +145,9 @@ type ClusterAdvancedSettings struct {
 	QoveryStaticIpMode *bool `json:"qovery.static_ip_mode,omitempty"`
 	// Set custom sources to public access endpoint. Use CIDR notation to specify an IP address range  (for example, ['203.0.113.5/32','203.0.100/32'])
 	K8sApiAllowedPublicAccessCidrs []string `json:"k8s.api.allowed_public_access_cidrs,omitempty"`
-	AdditionalProperties           map[string]interface{}
+	// Lets members with the shell or port-forward right on an environment open a shell or a port-forward to one of its pods through the cluster's Kubernetes API, instead of the Qovery relay (`qovery shell --direct`, `qovery port-forward --direct`). Takes effect after a cluster update, then one redeploy of each environment. Direct pod access must also be turned on for the organization. Only managed AWS EKS clusters, not catalog-managed, on Kubernetes 1.30 or later use it: other clusters ignore it and stay on the relay. Laptops must reach the cluster's API endpoint: see `qovery.static_ip_mode` and `k8s.api.allowed_public_access_cidrs`. When false or absent, `POST /service/{serviceId}/podAccessCredential` answers 409 with reason `setting_off` (`flag_off` first, when the organization doesn't have direct pod access), and every shell and port-forward goes through the relay.
+	K8sApiPodAccessEnabled *bool `json:"k8s.api.pod_access.enabled,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
 
 type _ClusterAdvancedSettings ClusterAdvancedSettings
@@ -176,6 +178,8 @@ func NewClusterAdvancedSettings() *ClusterAdvancedSettings {
 	this.RegistryMirroringMode = &registryMirroringMode
 	var envoyEnablePostQuantumKeyExchange bool = false
 	this.EnvoyEnablePostQuantumKeyExchange = &envoyEnablePostQuantumKeyExchange
+	var k8sApiPodAccessEnabled bool = false
+	this.K8sApiPodAccessEnabled = &k8sApiPodAccessEnabled
 	return &this
 }
 
@@ -204,6 +208,8 @@ func NewClusterAdvancedSettingsWithDefaults() *ClusterAdvancedSettings {
 	this.RegistryMirroringMode = &registryMirroringMode
 	var envoyEnablePostQuantumKeyExchange bool = false
 	this.EnvoyEnablePostQuantumKeyExchange = &envoyEnablePostQuantumKeyExchange
+	var k8sApiPodAccessEnabled bool = false
+	this.K8sApiPodAccessEnabled = &k8sApiPodAccessEnabled
 	return &this
 }
 
@@ -2292,6 +2298,38 @@ func (o *ClusterAdvancedSettings) SetK8sApiAllowedPublicAccessCidrs(v []string) 
 	o.K8sApiAllowedPublicAccessCidrs = v
 }
 
+// GetK8sApiPodAccessEnabled returns the K8sApiPodAccessEnabled field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetK8sApiPodAccessEnabled() bool {
+	if o == nil || IsNil(o.K8sApiPodAccessEnabled) {
+		var ret bool
+		return ret
+	}
+	return *o.K8sApiPodAccessEnabled
+}
+
+// GetK8sApiPodAccessEnabledOk returns a tuple with the K8sApiPodAccessEnabled field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetK8sApiPodAccessEnabledOk() (*bool, bool) {
+	if o == nil || IsNil(o.K8sApiPodAccessEnabled) {
+		return nil, false
+	}
+	return o.K8sApiPodAccessEnabled, true
+}
+
+// HasK8sApiPodAccessEnabled returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasK8sApiPodAccessEnabled() bool {
+	if o != nil && !IsNil(o.K8sApiPodAccessEnabled) {
+		return true
+	}
+
+	return false
+}
+
+// SetK8sApiPodAccessEnabled gets a reference to the given bool and assigns it to the K8sApiPodAccessEnabled field.
+func (o *ClusterAdvancedSettings) SetK8sApiPodAccessEnabled(v bool) {
+	o.K8sApiPodAccessEnabled = &v
+}
+
 func (o ClusterAdvancedSettings) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -2491,6 +2529,9 @@ func (o ClusterAdvancedSettings) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.K8sApiAllowedPublicAccessCidrs) {
 		toSerialize["k8s.api.allowed_public_access_cidrs"] = o.K8sApiAllowedPublicAccessCidrs
 	}
+	if !IsNil(o.K8sApiPodAccessEnabled) {
+		toSerialize["k8s.api.pod_access.enabled"] = o.K8sApiPodAccessEnabled
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -2576,6 +2617,7 @@ func (o *ClusterAdvancedSettings) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "storageclass.fast_ssd")
 		delete(additionalProperties, "qovery.static_ip_mode")
 		delete(additionalProperties, "k8s.api.allowed_public_access_cidrs")
+		delete(additionalProperties, "k8s.api.pod_access.enabled")
 		o.AdditionalProperties = additionalProperties
 	}
 

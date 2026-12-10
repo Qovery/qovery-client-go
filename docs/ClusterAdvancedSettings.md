@@ -67,6 +67,7 @@ Name | Type | Description | Notes
 **StorageclassFastSsd** | Pointer to **string** | storage class name to use to provision pvc | [optional] 
 **QoveryStaticIpMode** | Pointer to **bool** | To limit public access from the internet to your Kubernetes cluster endpoint. You can define whitelisted CIDR in k8s.api.allowed_public_access_cidrs. | [optional] 
 **K8sApiAllowedPublicAccessCidrs** | Pointer to **[]string** | Set custom sources to public access endpoint. Use CIDR notation to specify an IP address range  (for example, [&#39;203.0.113.5/32&#39;,&#39;203.0.100/32&#39;]) | [optional] 
+**K8sApiPodAccessEnabled** | Pointer to **bool** | Lets members with the shell or port-forward right on an environment open a shell or a port-forward to one of its pods through the cluster&#39;s Kubernetes API, instead of the Qovery relay (&#x60;qovery shell --direct&#x60;, &#x60;qovery port-forward --direct&#x60;). Takes effect after a cluster update, then one redeploy of each environment. Direct pod access must also be turned on for the organization. Only managed AWS EKS clusters, not catalog-managed, on Kubernetes 1.30 or later use it: other clusters ignore it and stay on the relay. Laptops must reach the cluster&#39;s API endpoint: see &#x60;qovery.static_ip_mode&#x60; and &#x60;k8s.api.allowed_public_access_cidrs&#x60;. When false or absent, &#x60;POST /service/{serviceId}/podAccessCredential&#x60; answers 409 with reason &#x60;setting_off&#x60; (&#x60;flag_off&#x60; first, when the organization doesn&#39;t have direct pod access), and every shell and port-forward goes through the relay.  | [optional] [default to false]
 
 ## Methods
 
@@ -1721,6 +1722,31 @@ SetK8sApiAllowedPublicAccessCidrs sets K8sApiAllowedPublicAccessCidrs field to g
 `func (o *ClusterAdvancedSettings) HasK8sApiAllowedPublicAccessCidrs() bool`
 
 HasK8sApiAllowedPublicAccessCidrs returns a boolean if a field has been set.
+
+### GetK8sApiPodAccessEnabled
+
+`func (o *ClusterAdvancedSettings) GetK8sApiPodAccessEnabled() bool`
+
+GetK8sApiPodAccessEnabled returns the K8sApiPodAccessEnabled field if non-nil, zero value otherwise.
+
+### GetK8sApiPodAccessEnabledOk
+
+`func (o *ClusterAdvancedSettings) GetK8sApiPodAccessEnabledOk() (*bool, bool)`
+
+GetK8sApiPodAccessEnabledOk returns a tuple with the K8sApiPodAccessEnabled field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetK8sApiPodAccessEnabled
+
+`func (o *ClusterAdvancedSettings) SetK8sApiPodAccessEnabled(v bool)`
+
+SetK8sApiPodAccessEnabled sets K8sApiPodAccessEnabled field to given value.
+
+### HasK8sApiPodAccessEnabled
+
+`func (o *ClusterAdvancedSettings) HasK8sApiPodAccessEnabled() bool`
+
+HasK8sApiPodAccessEnabled returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
