@@ -21,7 +21,9 @@ var _ MappedNullable = &ContainerSourceResponseOneOf{}
 
 // ContainerSourceResponseOneOf struct for ContainerSourceResponseOneOf
 type ContainerSourceResponseOneOf struct {
-	Image                ContainerSource `json:"image"`
+	Image ContainerSource `json:"image"`
+	// The Build and the tag the service follows, when its source is a Build. Absent otherwise.
+	Build                *BuildSource `json:"build,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -69,6 +71,38 @@ func (o *ContainerSourceResponseOneOf) SetImage(v ContainerSource) {
 	o.Image = v
 }
 
+// GetBuild returns the Build field value if set, zero value otherwise.
+func (o *ContainerSourceResponseOneOf) GetBuild() BuildSource {
+	if o == nil || IsNil(o.Build) {
+		var ret BuildSource
+		return ret
+	}
+	return *o.Build
+}
+
+// GetBuildOk returns a tuple with the Build field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ContainerSourceResponseOneOf) GetBuildOk() (*BuildSource, bool) {
+	if o == nil || IsNil(o.Build) {
+		return nil, false
+	}
+	return o.Build, true
+}
+
+// HasBuild returns a boolean if a field has been set.
+func (o *ContainerSourceResponseOneOf) HasBuild() bool {
+	if o != nil && !IsNil(o.Build) {
+		return true
+	}
+
+	return false
+}
+
+// SetBuild gets a reference to the given BuildSource and assigns it to the Build field.
+func (o *ContainerSourceResponseOneOf) SetBuild(v BuildSource) {
+	o.Build = &v
+}
+
 func (o ContainerSourceResponseOneOf) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -80,6 +114,9 @@ func (o ContainerSourceResponseOneOf) MarshalJSON() ([]byte, error) {
 func (o ContainerSourceResponseOneOf) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["image"] = o.Image
+	if !IsNil(o.Build) {
+		toSerialize["build"] = o.Build
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -124,6 +161,7 @@ func (o *ContainerSourceResponseOneOf) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "image")
+		delete(additionalProperties, "build")
 		o.AdditionalProperties = additionalProperties
 	}
 

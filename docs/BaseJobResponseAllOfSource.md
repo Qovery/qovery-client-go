@@ -5,6 +5,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Image** | [**ContainerSource**](ContainerSource.md) |  | 
+**Build** | Pointer to [**BuildSource**](BuildSource.md) | The Build and the tag the service follows, when its source is a Build. Absent otherwise. | [optional] 
 **Docker** | [**JobSourceDockerResponse**](JobSourceDockerResponse.md) |  | 
 
 ## Methods
@@ -45,6 +46,31 @@ and a boolean to check if the value has been set.
 
 SetImage sets Image field to given value.
 
+
+### GetBuild
+
+`func (o *BaseJobResponseAllOfSource) GetBuild() BuildSource`
+
+GetBuild returns the Build field if non-nil, zero value otherwise.
+
+### GetBuildOk
+
+`func (o *BaseJobResponseAllOfSource) GetBuildOk() (*BuildSource, bool)`
+
+GetBuildOk returns a tuple with the Build field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetBuild
+
+`func (o *BaseJobResponseAllOfSource) SetBuild(v BuildSource)`
+
+SetBuild sets Build field to given value.
+
+### HasBuild
+
+`func (o *BaseJobResponseAllOfSource) HasBuild() bool`
+
+HasBuild returns a boolean if a field has been set.
 
 ### GetDocker
 

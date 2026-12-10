@@ -5,8 +5,8 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Id** | Pointer to **NullableString** |  | [optional] 
-**ImageTag** | Pointer to **NullableString** | Image tag to deploy, for a container with an image source. Sending it for a container with a Git repository source returns 400. A &#x60;null&#x60; value counts as not sent.  | [optional] 
-**GitCommitId** | Pointer to **NullableString** | Commit to deploy, for a container with a Git repository source. When not specified, the container&#39;s stored commit is deployed. Sending it for a container with an image source returns 400. A &#x60;null&#x60; value counts as not sent.  | [optional] 
+**ImageTag** | Pointer to **NullableString** | Image tag to deploy, for a container with an image source. Sending it for a container with a Git repository source returns 400. A &#x60;null&#x60; value counts as not sent. For a container with a &#x60;build&#x60; source, it is a pinned tag and must be in the Build&#39;s history, else 400 (see &#x60;BuildSource&#x60;).  | [optional] 
+**GitCommitId** | Pointer to **NullableString** | Commit to deploy, for a container with a Git repository source. When not specified, the container&#39;s stored commit is deployed. Sending it for a container with an image or a &#x60;build&#x60; source returns 400. A &#x60;null&#x60; value counts as not sent.  | [optional] 
 
 ## Methods
 

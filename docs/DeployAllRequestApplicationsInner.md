@@ -5,8 +5,8 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **ApplicationId** | **string** | id of the application to be deployed. | 
-**GitCommitId** | Pointer to **string** | Commit ID to deploy. Can be empty only if the service has been already deployed (in this case the service version won&#39;t be changed). Ignored for an application with an image source. An empty value counts as not sent.  | [optional] 
-**ImageTag** | Pointer to **string** | Image tag to deploy, for an application with an image source. When not sent, the stored tag is deployed. Sending it for an application with a Git repository source returns 400. An empty value counts as not sent.  | [optional] 
+**GitCommitId** | Pointer to **string** | Commit ID to deploy. Can be empty only if the service has been already deployed (in this case the service version won&#39;t be changed). Ignored for an application with an image source. Returns 400 for an application with a &#x60;build&#x60; source. An empty value counts as not sent.  | [optional] 
+**ImageTag** | Pointer to **string** | Image tag to deploy, for an application with an image source. When not sent, the stored tag is deployed. Sending it for an application with a Git repository source returns 400. An empty value counts as not sent. For an application with a &#x60;build&#x60; source, it is a pinned tag and must be in the Build&#39;s history, else 400 (see &#x60;BuildSource&#x60;).  | [optional] 
 
 ## Methods
 

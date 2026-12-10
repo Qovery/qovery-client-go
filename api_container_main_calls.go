@@ -171,10 +171,10 @@ EditContainer Edit container
 
 Returns 400 when:
 - `source` and `registry_id`, `image_name` or `tag` both ask for a change, unless both name the same image;
-- `source` has both `image` and `git_repository`, or neither;
+- `source` has two of `image`, `git_repository` and `build`, or none. An `image` beside `build` is ignored;
 - the container has an image source, only some of `registry_id`, `image_name` and `tag` are sent, and either `source` is not sent or one of them differs from the image the container runs: send all three, or none to keep the image;
-- the container has a Git repository source, `source.image` is not sent, and `registry_id`, `image_name` or `tag` differ from the `registry.id`, `image_name` and `tag` that `GET /container/{containerId}` returns. A deployment that finishes between the GET and the PUT changes these values, so the PUT gets a 400: get the container again and retry;
-- `build_settings` is sent while the container keeps, or switches to, an image source.
+- the container has a Git repository or a `build` source, `source.image` is not sent, and `registry_id`, `image_name` or `tag` differ from the `registry.id`, `image_name` and `tag` that `GET /container/{containerId}` returns. A deployment that finishes between the GET and the PUT changes these values, so the PUT gets a 400: get the container again and retry;
+- `build_settings` is sent while the container keeps, or switches to, an image or a `build` source.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param containerId Container ID

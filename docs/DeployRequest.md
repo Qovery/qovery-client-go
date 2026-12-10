@@ -4,8 +4,8 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**GitCommitId** | Pointer to **string** | Commit ID to deploy, for an application with a Git repository source. When not sent, the stored commit is deployed. Sending it for an application with an image source returns 400. An empty value counts as not sent.  | [optional] 
-**ImageTag** | Pointer to **string** | Image tag to deploy, for an application with an image source. When not sent, the stored tag is deployed. Sending it for an application with a Git repository source returns 400. An empty value counts as not sent.  | [optional] 
+**GitCommitId** | Pointer to **string** | Commit ID to deploy, for an application with a Git repository source. When not sent, the stored commit is deployed. Sending it for an application with an image source, or for a service with a &#x60;build&#x60; source, returns 400. An empty value counts as not sent.  | [optional] 
+**ImageTag** | Pointer to **string** | Image tag to deploy, for an application with an image source. When not sent, the stored tag is deployed. Sending it for an application with a Git repository source returns 400. An empty value counts as not sent. For a service with a &#x60;build&#x60; source, it is a pinned tag and must be in the Build&#39;s history, else 400 (see &#x60;BuildSource&#x60;).  | [optional] 
 
 ## Methods
 

@@ -28,7 +28,7 @@ Name | Type | Description | Notes
 **LabelsGroups** | Pointer to [**[]ServiceLabelRequest**](ServiceLabelRequest.md) |  | [optional] 
 **IconUri** | Pointer to **string** | Icon URI representing the container. | [optional] 
 **Autoscaling** | Pointer to [**AutoscalingPolicyRequest**](AutoscalingPolicyRequest.md) |  | [optional] 
-**BuildSettings** | Pointer to [**BuildSettings**](BuildSettings.md) | Build settings of a container with a Git repository source (&#x60;source.git_repository&#x60;). They apply only to the build of its image. - When sent, it replaces all stored values: omitted properties take their defaults, they are not merged. - On update, when not sent, the stored values are kept. - On a create from, or a switch to, &#x60;git_repository&#x60; without it, the defaults of a new application are used. - Sending it when the container is created with, keeps, or switches to, an image source returns 400.  | [optional] 
+**BuildSettings** | Pointer to [**BuildSettings**](BuildSettings.md) | Build settings of a container with a Git repository source (&#x60;source.git_repository&#x60;). They apply only to the build of its image. - When sent, it replaces all stored values: omitted properties take their defaults, they are not merged. - On update, when not sent, the stored values are kept. - On a create from, or a switch to, &#x60;git_repository&#x60; without it, the defaults of a new application are used. - Sending it when the container is created with, keeps, or switches to, an image or a &#x60;build&#x60; source returns 400.  | [optional] 
 
 ## Methods
 

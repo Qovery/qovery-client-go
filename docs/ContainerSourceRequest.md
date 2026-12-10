@@ -6,12 +6,13 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Image** | [**ContainerSourceRequestOneOfImage**](ContainerSourceRequestOneOfImage.md) |  | 
 **GitRepository** | [**ContainerGitRepositorySourceRequest**](ContainerGitRepositorySourceRequest.md) |  | 
+**Build** | [**BuildSource**](BuildSource.md) | The Build whose image the service runs, and the tag it follows. | 
 
 ## Methods
 
 ### NewContainerSourceRequest
 
-`func NewContainerSourceRequest(image ContainerSourceRequestOneOfImage, gitRepository ContainerGitRepositorySourceRequest, ) *ContainerSourceRequest`
+`func NewContainerSourceRequest(image ContainerSourceRequestOneOfImage, gitRepository ContainerGitRepositorySourceRequest, build BuildSource, ) *ContainerSourceRequest`
 
 NewContainerSourceRequest instantiates a new ContainerSourceRequest object
 This constructor will assign default values to properties that have it defined,
@@ -64,6 +65,26 @@ and a boolean to check if the value has been set.
 `func (o *ContainerSourceRequest) SetGitRepository(v ContainerGitRepositorySourceRequest)`
 
 SetGitRepository sets GitRepository field to given value.
+
+
+### GetBuild
+
+`func (o *ContainerSourceRequest) GetBuild() BuildSource`
+
+GetBuild returns the Build field if non-nil, zero value otherwise.
+
+### GetBuildOk
+
+`func (o *ContainerSourceRequest) GetBuildOk() (*BuildSource, bool)`
+
+GetBuildOk returns a tuple with the Build field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetBuild
+
+`func (o *ContainerSourceRequest) SetBuild(v BuildSource)`
+
+SetBuild sets Build field to given value.
 
 
 

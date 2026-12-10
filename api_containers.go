@@ -297,9 +297,10 @@ func (r ApiCreateContainerRequest) Execute() (*ContainerResponse, *http.Response
 /*
 CreateContainer Create a container
 
-A container is created from an image or from a Git repository:
+A container is created from an image, from a Git repository or from a Build:
 - image: send `registry_id`, `image_name` and `tag`, or `source.image`;
-- Git repository: send `source.git_repository`, and optionally `build_settings`. The repository, its token, the Dockerfile and the build settings go through the same checks, with the same errors, as a switch to `git_repository` with `PUT /container/{containerId}`. Nothing is created when a check fails.
+- Git repository: send `source.git_repository`, and optionally `build_settings`. The repository, its token, the Dockerfile and the build settings go through the same checks, with the same errors, as a switch to `git_repository` with `PUT /container/{containerId}`. Nothing is created when a check fails;
+- Build: send `source.build`. See `BuildSource` for the rules.
 
 On a container created from a Git repository, `auto_deploy` and `auto_preview` are false when not sent. When true:
 - with `auto_deploy`, a push to the source branch deploys the container, so anyone who can push to that branch can deploy it;
@@ -307,9 +308,9 @@ On a container created from a Git repository, `auto_deploy` and `auto_preview` a
 
 Returns 400 when:
 - `source` is sent together with `registry_id`, `image_name` or `tag`;
-- `source` has both `image` and `git_repository`, or neither;
+- `source` has two of `image`, `git_repository` and `build`, or none. An `image` beside `build` is ignored;
 - `source` is not sent and `registry_id`, `image_name` and `tag` are not all sent;
-- `build_settings` is sent with an image source;
+- `build_settings` is sent with an image or a `build` source;
 - `source.git_repository` is sent and the environment's cluster has no build registry.
 
 Returns 404 when the registry in `registry_id` or `source.image.registry_id` does not exist in the environment's organization.

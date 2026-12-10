@@ -23,9 +23,9 @@ var _ MappedNullable = &DeployAllRequestApplicationsInner{}
 type DeployAllRequestApplicationsInner struct {
 	// id of the application to be deployed.
 	ApplicationId string `json:"application_id"`
-	// Commit ID to deploy. Can be empty only if the service has been already deployed (in this case the service version won't be changed). Ignored for an application with an image source. An empty value counts as not sent.
+	// Commit ID to deploy. Can be empty only if the service has been already deployed (in this case the service version won't be changed). Ignored for an application with an image source. Returns 400 for an application with a `build` source. An empty value counts as not sent.
 	GitCommitId *string `json:"git_commit_id,omitempty"`
-	// Image tag to deploy, for an application with an image source. When not sent, the stored tag is deployed. Sending it for an application with a Git repository source returns 400. An empty value counts as not sent.
+	// Image tag to deploy, for an application with an image source. When not sent, the stored tag is deployed. Sending it for an application with a Git repository source returns 400. An empty value counts as not sent. For an application with a `build` source, it is a pinned tag and must be in the Build's history, else 400 (see `BuildSource`).
 	ImageTag             *string `json:"image_tag,omitempty"`
 	AdditionalProperties map[string]interface{}
 }

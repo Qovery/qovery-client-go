@@ -6,6 +6,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Image** | Pointer to [**NullableJobRequestAllOfSourceImage**](JobRequestAllOfSourceImage.md) |  | [optional] 
 **Docker** | Pointer to [**NullableJobRequestAllOfSourceDocker**](JobRequestAllOfSourceDocker.md) |  | [optional] 
+**Build** | Pointer to [**NullableBuildSource**](BuildSource.md) | The Build whose image the job runs, and the tag it follows. | [optional] 
 
 ## Methods
 
@@ -96,6 +97,41 @@ HasDocker returns a boolean if a field has been set.
 `func (o *JobRequestAllOfSource) UnsetDocker()`
 
 UnsetDocker ensures that no value is present for Docker, not even an explicit nil
+### GetBuild
+
+`func (o *JobRequestAllOfSource) GetBuild() BuildSource`
+
+GetBuild returns the Build field if non-nil, zero value otherwise.
+
+### GetBuildOk
+
+`func (o *JobRequestAllOfSource) GetBuildOk() (*BuildSource, bool)`
+
+GetBuildOk returns a tuple with the Build field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetBuild
+
+`func (o *JobRequestAllOfSource) SetBuild(v BuildSource)`
+
+SetBuild sets Build field to given value.
+
+### HasBuild
+
+`func (o *JobRequestAllOfSource) HasBuild() bool`
+
+HasBuild returns a boolean if a field has been set.
+
+### SetBuildNil
+
+`func (o *JobRequestAllOfSource) SetBuildNil(b bool)`
+
+ SetBuildNil sets the value for Build to be an explicit nil
+
+### UnsetBuild
+`func (o *JobRequestAllOfSource) UnsetBuild()`
+
+UnsetBuild ensures that no value is present for Build, not even an explicit nil
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

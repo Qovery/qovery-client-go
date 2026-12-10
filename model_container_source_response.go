@@ -16,7 +16,7 @@ import (
 	"fmt"
 )
 
-// ContainerSourceResponse - Where the image of a container or an application comes from: - `image`: an image from a container registry; - `git_repository`: a Git repository with a Dockerfile, that Qovery builds.  Only the key of the current source is returned. The other key is omitted, never sent as `null`.  Always returned by API servers that support sources for that kind of service; absent on older servers.
+// ContainerSourceResponse - Where the image of a container or an application comes from: - `image`: an image from a container registry; - `git_repository`: a Git repository with a Dockerfile, that Qovery builds; - `build`: the image that a Build produces. It comes with `image`, which holds the image last deployed from the Build, so a client that doesn't know `build` reads the service as running that image.  Only the key of the current source is returned, plus `image` beside `build`. The other keys are omitted, never sent as `null`.  Always returned by API servers that support sources for that kind of service; absent on older servers.
 type ContainerSourceResponse struct {
 	ContainerSourceResponseOneOf  *ContainerSourceResponseOneOf
 	ContainerSourceResponseOneOf1 *ContainerSourceResponseOneOf1

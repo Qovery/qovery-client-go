@@ -22,9 +22,9 @@ var _ MappedNullable = &DeployAllRequestJobsInner{}
 type DeployAllRequestJobsInner struct {
 	// id of the job to be updated.
 	Id *string `json:"id,omitempty"`
-	// new tag for the job image. Use only if job is an image source. Can be empty only if the service has been already deployed (in this case the service version won't be changed)
+	// new tag for the job image. Use only if job is an image or a `build` source; with `build`, it is a pinned tag and must be in the Build's history, else 400. Can be empty only if the service has been already deployed (in this case the service version won't be changed)
 	ImageTag *string `json:"image_tag,omitempty"`
-	// Commit ID to deploy. Use only if job is a repository source. Can be empty only if the service has been already deployed (in this case the service version won't be changed)
+	// Commit ID to deploy. Use only if job is a repository source; a non-empty value returns 400 for a job with a `build` source. Can be empty only if the service has been already deployed (in this case the service version won't be changed)
 	GitCommitId          *string `json:"git_commit_id,omitempty"`
 	AdditionalProperties map[string]interface{}
 }

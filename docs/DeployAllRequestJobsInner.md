@@ -5,8 +5,8 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Id** | Pointer to **string** | id of the job to be updated. | [optional] 
-**ImageTag** | Pointer to **string** | new tag for the job image. Use only if job is an image source. Can be empty only if the service has been already deployed (in this case the service version won&#39;t be changed) | [optional] 
-**GitCommitId** | Pointer to **string** | Commit ID to deploy. Use only if job is a repository source. Can be empty only if the service has been already deployed (in this case the service version won&#39;t be changed) | [optional] 
+**ImageTag** | Pointer to **string** | new tag for the job image. Use only if job is an image or a &#x60;build&#x60; source; with &#x60;build&#x60;, it is a pinned tag and must be in the Build&#39;s history, else 400. Can be empty only if the service has been already deployed (in this case the service version won&#39;t be changed) | [optional] 
+**GitCommitId** | Pointer to **string** | Commit ID to deploy. Use only if job is a repository source; a non-empty value returns 400 for a job with a &#x60;build&#x60; source. Can be empty only if the service has been already deployed (in this case the service version won&#39;t be changed) | [optional] 
 
 ## Methods
 

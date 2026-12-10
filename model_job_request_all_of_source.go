@@ -18,10 +18,12 @@ import (
 // checks if the JobRequestAllOfSource type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &JobRequestAllOfSource{}
 
-// JobRequestAllOfSource Where the job image comes from: - `image`: an image from a container registry; - `docker`: an image that Qovery builds from a Git repository, with a Dockerfile read from the repository (`dockerfile_path`) or sent in the request (`dockerfile_raw`).  Send `image` or `docker`, not both: a body with both returns 400, on create and on update. A `null` key counts as not sent.  On update (`PUT /job/{jobId}`), sending the other key switches the source in place. The job keeps its id, schedule, lifecycle events and variables. The switch does not deploy: a cron job keeps running its current image on schedule until the next deployment, which uses the new source. - A switch from `docker` to `image` removes the job's Git repository link and its Dockerfile settings (`dockerfile_path`, `dockerfile_raw`, `docker_target_build_stage`). When `build_settings` is not sent, it resets the job's build settings to the cluster defaults. When `build_settings` is sent, they are saved, as on any edit of an image job. - A switch to `docker` sends `git_repository` and a Dockerfile, as on create. When `build_settings` is not sent, the job keeps its stored build settings, or the cluster defaults when none are stored. - When not sent, `auto_deploy` and `auto_preview` are set to false on any switch, from `image` to `docker` or from `docker` to `image`: a switch never turns a trigger on by itself. - The job gets the missing built-in variables of its new source: `QOVERY_JOB_<ID>_GIT_COMMIT_ID` and `QOVERY_JOB_<ID>_GIT_BRANCH` for `docker`, `QOVERY_JOB_<ID>_TAG` for `image`. Those of the previous source are kept, with empty values. - `<ID>` is the job's engine id, the identifier its other built-in variables use, as in `QOVERY_JOB_<ID>_ENVIRONMENT_NAME`: `Z` followed by the first 8 characters of the job id, in upper case. It is not the full job id.  With `image`, on create and on update: - a `registry_id` of a registry in another organization returns 404, as for an unknown registry. The response does not name the registry; - an `image_name` with a `tag` not found in the registry returns 400.
+// JobRequestAllOfSource Where the job image comes from: - `image`: an image from a container registry; - `docker`: an image that Qovery builds from a Git repository, with a Dockerfile read from the repository (`dockerfile_path`) or sent in the request (`dockerfile_raw`); - `build`: the image that a Build of the job's project produces. See `BuildSource` for the rules.  Send `image` or `docker`, not both: a body with both returns 400, on create and on update. A `null` key counts as not sent. `build` with `docker` returns 400; an `image` sent beside `build` is ignored, so a body built from the GET response is accepted.  On update (`PUT /job/{jobId}`), sending the other key switches the source in place. The job keeps its id, schedule, lifecycle events and variables. The switch does not deploy: a cron job keeps running its current image on schedule until the next deployment, which uses the new source. - A switch from `docker` to `image` removes the job's Git repository link and its Dockerfile settings (`dockerfile_path`, `dockerfile_raw`, `docker_target_build_stage`). When `build_settings` is not sent, it resets the job's build settings to the cluster defaults. When `build_settings` is sent, they are saved, as on any edit of an image job. - A switch to `docker` sends `git_repository` and a Dockerfile, as on create. When `build_settings` is not sent, the job keeps its stored build settings, or the cluster defaults when none are stored. - When not sent, `auto_deploy` and `auto_preview` are set to false on any switch, from `image` to `docker` or from `docker` to `image`: a switch never turns a trigger on by itself. - The job gets the missing built-in variables of its new source: `QOVERY_JOB_<ID>_GIT_COMMIT_ID` and `QOVERY_JOB_<ID>_GIT_BRANCH` for `docker`, `QOVERY_JOB_<ID>_TAG` for `image`. Those of the previous source are kept, with empty values. - `<ID>` is the job's engine id, the identifier its other built-in variables use, as in `QOVERY_JOB_<ID>_ENVIRONMENT_NAME`: `Z` followed by the first 8 characters of the job id, in upper case. It is not the full job id.  With `image`, on create and on update: - a `registry_id` of a registry in another organization returns 404, as for an unknown registry. The response does not name the registry; - an `image_name` with a `tag` not found in the registry returns 400.
 type JobRequestAllOfSource struct {
-	Image                NullableJobRequestAllOfSourceImage  `json:"image,omitempty"`
-	Docker               NullableJobRequestAllOfSourceDocker `json:"docker,omitempty"`
+	Image  NullableJobRequestAllOfSourceImage  `json:"image,omitempty"`
+	Docker NullableJobRequestAllOfSourceDocker `json:"docker,omitempty"`
+	// The Build whose image the job runs, and the tag it follows.
+	Build                NullableBuildSource `json:"build,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -130,6 +132,49 @@ func (o *JobRequestAllOfSource) UnsetDocker() {
 	o.Docker.Unset()
 }
 
+// GetBuild returns the Build field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *JobRequestAllOfSource) GetBuild() BuildSource {
+	if o == nil || IsNil(o.Build.Get()) {
+		var ret BuildSource
+		return ret
+	}
+	return *o.Build.Get()
+}
+
+// GetBuildOk returns a tuple with the Build field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *JobRequestAllOfSource) GetBuildOk() (*BuildSource, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Build.Get(), o.Build.IsSet()
+}
+
+// HasBuild returns a boolean if a field has been set.
+func (o *JobRequestAllOfSource) HasBuild() bool {
+	if o != nil && o.Build.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetBuild gets a reference to the given NullableBuildSource and assigns it to the Build field.
+func (o *JobRequestAllOfSource) SetBuild(v BuildSource) {
+	o.Build.Set(&v)
+}
+
+// SetBuildNil sets the value for Build to be an explicit nil
+func (o *JobRequestAllOfSource) SetBuildNil() {
+	o.Build.Set(nil)
+}
+
+// UnsetBuild ensures that no value is present for Build, not even an explicit nil
+func (o *JobRequestAllOfSource) UnsetBuild() {
+	o.Build.Unset()
+}
+
 func (o JobRequestAllOfSource) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -145,6 +190,9 @@ func (o JobRequestAllOfSource) ToMap() (map[string]interface{}, error) {
 	}
 	if o.Docker.IsSet() {
 		toSerialize["docker"] = o.Docker.Get()
+	}
+	if o.Build.IsSet() {
+		toSerialize["build"] = o.Build.Get()
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -170,6 +218,7 @@ func (o *JobRequestAllOfSource) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "image")
 		delete(additionalProperties, "docker")
+		delete(additionalProperties, "build")
 		o.AdditionalProperties = additionalProperties
 	}
 

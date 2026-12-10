@@ -20,9 +20,9 @@ var _ MappedNullable = &DeployRequest{}
 
 // DeployRequest struct for DeployRequest
 type DeployRequest struct {
-	// Commit ID to deploy, for an application with a Git repository source. When not sent, the stored commit is deployed. Sending it for an application with an image source returns 400. An empty value counts as not sent.
+	// Commit ID to deploy, for an application with a Git repository source. When not sent, the stored commit is deployed. Sending it for an application with an image source, or for a service with a `build` source, returns 400. An empty value counts as not sent.
 	GitCommitId *string `json:"git_commit_id,omitempty"`
-	// Image tag to deploy, for an application with an image source. When not sent, the stored tag is deployed. Sending it for an application with a Git repository source returns 400. An empty value counts as not sent.
+	// Image tag to deploy, for an application with an image source. When not sent, the stored tag is deployed. Sending it for an application with a Git repository source returns 400. An empty value counts as not sent. For a service with a `build` source, it is a pinned tag and must be in the Build's history, else 400 (see `BuildSource`).
 	ImageTag             *string `json:"image_tag,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
