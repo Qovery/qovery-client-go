@@ -4,11 +4,11 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**Name** | **string** | CLOUD_CREDENTIALS_CHECK (once per deployment) or GIT_CHECK (once per service built or fetched from Git). A string, not an enum, so a new check never breaks a client: accept values not listed here. Log lines of the check carry the same value in &#x60;step_name&#x60;.  | 
+**Name** | **string** | CLOUD_CREDENTIALS_CHECK (once per deployment), GIT_CHECK (once per service built or fetched from Git) or IMAGE_CHECK (once per service with a &#x60;build&#x60; source: the check of its Build&#39;s image before the deploy). A string, not an enum, so a new check never breaks a client: accept values not listed here. Log lines of the check carry the same value in &#x60;step_name&#x60;.  | 
 **Status** | [**StepMetricStatusEnum**](StepMetricStatusEnum.md) |  | 
 **DurationSec** | **int32** | The duration of the check in seconds, rounded down (0 means under a second). | 
 **StartedAt** | Pointer to **NullableTime** | The time at which the check started. | [optional] 
-**ServiceId** | Pointer to **string** | The service whose Git configuration was checked. Only set on GIT_CHECK. | [optional] 
+**ServiceId** | Pointer to **string** | The service the check ran for. Only set on GIT_CHECK and IMAGE_CHECK. | [optional] 
 
 ## Methods
 

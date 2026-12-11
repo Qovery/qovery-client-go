@@ -10121,7 +10121,7 @@ paths:
 
         Requires MANAGER role on every environment type of the project, and ENV_CREATOR role on the cluster `cluster_id`.
 
-        A Build belongs to the project and to no environment. Its home cluster `cluster_id` is set here and never changes: Qovery pushes the Build's images to that cluster's registry. Its build arguments are the variables with `variable_scope` `BUILD` and the Build's id as `variable_parent_id` (`POST /variable`).
+        A Build belongs to the project and to no environment. Its home cluster `cluster_id` is set here and never changes: Qovery pushes the Build's images to that cluster's registry. Its own variables have `variable_scope` `BUILD` and the Build's id as `variable_parent_id` (`POST /variable`); `APIVariableScopeEnum` says which variables are its build arguments.
 
         The repository, its token, the branch, the Dockerfile and the build settings go through the same checks, with the same errors, as a container created from a Git repository with `POST /environment/{environmentId}/container`. Nothing is created when a check fails.
 
@@ -37984,7 +37984,7 @@ components:
         `registry`, `image_name` and `tag` always hold the image this container runs:
         - with an image source, the configured image;
         - with a Git repository source, the image last deployed. Until the first successful deployment from Git, this is the image from before the switch to Git; a container created from Git has none yet, so it reports the cluster's build registry, the repository name and the tag `pending-first-build`. After it, this is the built image in the cluster's registry, with its build tag;
-        - with a `build` source, the image last deployed from the Build (see `BuildSource`). `source.build.tag`, `latest` included, takes effect at the next deployment. Until the first one, this is the image from before the switch; a container created with a `build` source has none yet, so it reports the Build's image in its home cluster's registry and the tag `pending-first-build`.
+        - with a `build` source, the image last deployed from the Build. `BuildSource` says what it holds before the first deployment from the Build.
 
         `source` says where the image comes from.
       example:
@@ -38730,7 +38730,7 @@ components:
         - On update, `source` and the flat fields both asking for a change returns 400, unless both name the same image. This includes a `source.git_repository` change sent with changed flat fields. On create, sending `source` together with the flat fields still returns 400.
         - On update of a container with an image source, `source.image.registry_id` may be omitted: the stored registry is kept. Switching a container with a Git repository source back to an image, and create, require it.
         - When `source` is not sent, the stored source is kept. Flat fields never switch the source.
-        - On a container with a Git repository or a `build` source, flat fields equal to the `registry.id`, `image_name` and `tag` that GET returns are accepted and change nothing; different values return 400 unless `source.image` asks for the same image. A deployment that finishes between the GET and the PUT changes these values: get the container again and retry. Send `source.image` to switch back to an image.
+        - On a container with a Git repository or a `build` source, flat fields equal to the `registry.id`, `image_name` and `tag` that GET returns are accepted and change nothing; different values return 400 unless `source.image` asks for the same image. A deployment that finishes between the GET and the PUT changes these values: get the container again and retry. Send `source.image` to switch to an image; on a `build` source, `BuildSource` says which image keeps the Build instead.
         - `auto_deploy` and `auto_preview` are accepted with a `git_repository` source. When not sent, they are set to false on a create from, or a switch to, `git_repository`, and keep their stored values on an update that keeps `git_repository`. A switch from `git_repository` to an image without `auto_preview` sets it to false.
         - With `auto_deploy` true, a push to the source branch deploys the container: anyone who can push to that branch can deploy it. Deployment restrictions (`/service/{serviceId}/deploymentRestriction`) limit which changed paths trigger it.
         - With `auto_preview` true, a pull request starts a preview environment that builds the pull request's code, pull requests from forks included, and runs it with the environment's variables and secrets. Later pushes to the pull request redeploy the preview's copy of the container only when that copy has `auto_deploy` true, as for applications.
@@ -38757,7 +38757,7 @@ components:
         Where the image of a container or an application comes from:
         - `image`: an image from a container registry;
         - `git_repository`: a Git repository with a Dockerfile, that Qovery builds;
-        - `build`: the image that a Build produces. It comes with `image`, which holds the image last deployed from the Build, so a client that doesn't know `build` reads the service as running that image.
+        - `build`: the image that a Build produces. It comes with `image`, which holds the image last deployed from the Build (see `BuildSource`), so a client that doesn't know `build` reads the service as running that image.
 
         Only the key of the current source is returned, plus `image` beside `build`. The other keys are omitted, never sent as `null`.
 
@@ -38829,7 +38829,8 @@ components:
       description: |
         The image that a Build produces, as the source of an application, a container or a job. A Build is a service of kind `BUILD`: it belongs to a project, is in no environment, and pushes its images to the registry of its home cluster.
         - The Build must be in the service's project, and the service's environment on the Build's home cluster, else 400. An unknown Build and a Build of another project get the same 400. This is checked on create, update and clone, and again at each deployment.
-        - Responses keep the image fields of the service filled, as for a Git repository source: `source.image`, and the flat `registry`, `image_name` and `tag` of a container, hold the image last deployed from the Build. `tag` takes effect at the next deployment. Until the first one, they hold the image from before the switch when there is one, else the Build's image in its home cluster's registry with the tag `pending-first-build`.
+        - Responses keep the image fields of the service filled, as for a Git repository source: `source.image`, and the flat `registry`, `image_name` and `tag` of a container, hold the image last deployed from the Build. A new `tag`, `latest` included, takes effect at the next deployment. Before the first deployment from the Build, a service switched from an image keeps that image, and a service created with a `build` source, or switched to it from a Git repository, holds the Build's image in its home cluster's registry with the tag `pending-first-build`.
+        - On update, a `source.image` equal to these image fields repeats the source and keeps the Build, so a client that sends back the body it read from GET stays on the Build. A different image switches the service to it. Until the service's first deployment from the Build, the fields still hold the image it ran before the switch, so sending that very image keeps the Build.
         - A clone of the service, alone or with its environment, keeps `build` when it stays in the same project and on the same cluster. A clone to another project or cluster returns 400 naming the services that use a Build.
         - A Build that a service uses can't be deleted: `DELETE /service/{serviceId}` on the Build returns 409 naming those services.
         - A deployment never takes a Git commit: `git_commit_id` returns 400. An `image_tag` is a pinned tag, with the rules of `tag`.
@@ -45245,9 +45246,11 @@ components:
       properties:
         name:
           description: |
-            CLOUD_CREDENTIALS_CHECK (once per deployment) or GIT_CHECK (once per service built or
-            fetched from Git). A string, not an enum, so a new check never breaks a client: accept
-            values not listed here. Log lines of the check carry the same value in `step_name`.
+            CLOUD_CREDENTIALS_CHECK (once per deployment), GIT_CHECK (once per service built or
+            fetched from Git) or IMAGE_CHECK (once per service with a `build` source: the check of
+            its Build's image before the deploy). A string, not an enum, so a new check never breaks
+            a client: accept values not listed here. Log lines of the check carry the same value in
+            `step_name`.
           type: string
         status:
           $ref: '#/components/schemas/StepMetricStatusEnum'
@@ -45261,8 +45264,7 @@ components:
           nullable: true
           type: string
         service_id:
-          description: The service whose Git configuration was checked. Only set on
-            GIT_CHECK.
+          description: The service the check ran for. Only set on GIT_CHECK and IMAGE_CHECK.
           format: uuid
           type: string
       required:
@@ -45681,7 +45683,7 @@ components:
       description: |
         Where a variable is attached.
 
-        `BUILD`: the variables of a Build, with the Build's id as `variable_parent_id`. They are build arguments only: they go to the Build's image build, are never inherited by another service, and are never listed with another scope. `GET /variable` with scope `BUILD` lists the Build's variables and those of its project, never those of an environment.
+        `BUILD`: the variables of a Build, with the Build's id as `variable_parent_id`. They are build arguments only: they go to the Build's image build, are never inherited by another service, and are never listed with another scope. A Build's build arguments are its own variables plus its project's and its organization's, never an environment's, and `GET /variable` with scope `BUILD` lists exactly those.
 
         A Build variable is a plain value or a secret: a file (`mount_path`) or an external secret (`secret_manager_access_id`) returns 400. Creating, editing or deleting one requires DEPLOYER role on every environment type of the project.
 
@@ -63389,7 +63391,7 @@ components:
         step_name:
           description: |
             Step of the deployment this line belongs to:
-            - pre-check: CLOUD_CREDENTIALS_CHECK, GIT_CHECK (the `name` of a `pre_check_stage` step);
+            - pre-check: CLOUD_CREDENTIALS_CHECK, GIT_CHECK, IMAGE_CHECK (the `name` of a `pre_check_stage` step);
             - stage queueing: QUEUEING;
             - build and deploy: REGISTRY_CREATE_REPOSITORY, GIT_CLONE, PROVISION_BUILDER, BUILD,
               IMAGE_PUSH, CACHE_EXPORT, MIRROR_IMAGE, DEPLOYMENT, ROUTER_DEPLOYMENT or EXECUTING

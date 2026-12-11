@@ -213,7 +213,7 @@ Creates a service of the given `kind` in the project. Only `BUILD` is served for
 
 Requires MANAGER role on every environment type of the project, and ENV_CREATOR role on the cluster `cluster_id`.
 
-A Build belongs to the project and to no environment. Its home cluster `cluster_id` is set here and never changes: Qovery pushes the Build's images to that cluster's registry. Its build arguments are the variables with `variable_scope` `BUILD` and the Build's id as `variable_parent_id` (`POST /variable`).
+A Build belongs to the project and to no environment. Its home cluster `cluster_id` is set here and never changes: Qovery pushes the Build's images to that cluster's registry. Its own variables have `variable_scope` `BUILD` and the Build's id as `variable_parent_id` (`POST /variable`); `APIVariableScopeEnum` says which variables are its build arguments.
 
 The repository, its token, the branch, the Dockerfile and the build settings go through the same checks, with the same errors, as a container created from a Git repository with `POST /environment/{environmentId}/container`. Nothing is created when a check fails.
 

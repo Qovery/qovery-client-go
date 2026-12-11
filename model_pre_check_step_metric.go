@@ -22,14 +22,14 @@ var _ MappedNullable = &PreCheckStepMetric{}
 
 // PreCheckStepMetric struct for PreCheckStepMetric
 type PreCheckStepMetric struct {
-	// CLOUD_CREDENTIALS_CHECK (once per deployment) or GIT_CHECK (once per service built or fetched from Git). A string, not an enum, so a new check never breaks a client: accept values not listed here. Log lines of the check carry the same value in `step_name`.
+	// CLOUD_CREDENTIALS_CHECK (once per deployment), GIT_CHECK (once per service built or fetched from Git) or IMAGE_CHECK (once per service with a `build` source: the check of its Build's image before the deploy). A string, not an enum, so a new check never breaks a client: accept values not listed here. Log lines of the check carry the same value in `step_name`.
 	Name   string               `json:"name"`
 	Status StepMetricStatusEnum `json:"status"`
 	// The duration of the check in seconds, rounded down (0 means under a second).
 	DurationSec int32 `json:"duration_sec"`
 	// The time at which the check started.
 	StartedAt NullableTime `json:"started_at,omitempty"`
-	// The service whose Git configuration was checked. Only set on GIT_CHECK.
+	// The service the check ran for. Only set on GIT_CHECK and IMAGE_CHECK.
 	ServiceId            *string `json:"service_id,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
