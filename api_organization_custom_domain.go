@@ -159,14 +159,15 @@ func (a *OrganizationCustomDomainAPIService) BulkDeleteOrganizationCustomDomainE
 }
 
 type ApiCheckOrganizationCustomDomainsRequest struct {
-	ctx            context.Context
-	ApiService     *OrganizationCustomDomainAPIService
-	organizationId string
-	projectId      *string
-	environmentId  *string
-	search         *string
-	page           *int32
-	pageSize       *int32
+	ctx             context.Context
+	ApiService      *OrganizationCustomDomainAPIService
+	organizationId  string
+	projectId       *string
+	environmentId   *string
+	search          *string
+	page            *int32
+	pageSize        *int32
+	environmentName *string
 }
 
 // Only check the domains of this project. A project of another organization gives an empty list.
@@ -196,6 +197,12 @@ func (r ApiCheckOrganizationCustomDomainsRequest) Page(page int32) ApiCheckOrgan
 // The number of domains per page.
 func (r ApiCheckOrganizationCustomDomainsRequest) PageSize(pageSize int32) ApiCheckOrganizationCustomDomainsRequest {
 	r.pageSize = &pageSize
+	return r
+}
+
+// Only list the domains of the environments with this name, in every project. The name is trimmed and matched exactly, ignoring case. A blank value does not filter.
+func (r ApiCheckOrganizationCustomDomainsRequest) EnvironmentName(environmentName string) ApiCheckOrganizationCustomDomainsRequest {
+	r.environmentName = &environmentName
 	return r
 }
 
@@ -267,6 +274,9 @@ func (a *OrganizationCustomDomainAPIService) CheckOrganizationCustomDomainsExecu
 		var defaultValue int32 = 20
 		r.pageSize = &defaultValue
 	}
+	if r.environmentName != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "environmentName", r.environmentName, "")
+	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
 
@@ -336,14 +346,15 @@ func (a *OrganizationCustomDomainAPIService) CheckOrganizationCustomDomainsExecu
 }
 
 type ApiListOrganizationCustomDomainRequest struct {
-	ctx            context.Context
-	ApiService     *OrganizationCustomDomainAPIService
-	organizationId string
-	projectId      *string
-	environmentId  *string
-	search         *string
-	page           *int32
-	pageSize       *int32
+	ctx             context.Context
+	ApiService      *OrganizationCustomDomainAPIService
+	organizationId  string
+	projectId       *string
+	environmentId   *string
+	search          *string
+	page            *int32
+	pageSize        *int32
+	environmentName *string
 }
 
 // Only list the domains of this project. A project of another organization gives an empty list.
@@ -373,6 +384,12 @@ func (r ApiListOrganizationCustomDomainRequest) Page(page int32) ApiListOrganiza
 // The number of domains per page.
 func (r ApiListOrganizationCustomDomainRequest) PageSize(pageSize int32) ApiListOrganizationCustomDomainRequest {
 	r.pageSize = &pageSize
+	return r
+}
+
+// Only list the domains of the environments with this name, in every project. The name is trimmed and matched exactly, ignoring case. A blank value does not filter.
+func (r ApiListOrganizationCustomDomainRequest) EnvironmentName(environmentName string) ApiListOrganizationCustomDomainRequest {
+	r.environmentName = &environmentName
 	return r
 }
 
@@ -442,6 +459,9 @@ func (a *OrganizationCustomDomainAPIService) ListOrganizationCustomDomainExecute
 	} else {
 		var defaultValue int32 = 20
 		r.pageSize = &defaultValue
+	}
+	if r.environmentName != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "environmentName", r.environmentName, "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}

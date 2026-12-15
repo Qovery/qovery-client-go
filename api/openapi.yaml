@@ -5018,6 +5018,16 @@ paths:
           minimum: 1
           type: integer
         style: form
+      - description: "Only list the domains of the environments with this name, in\
+          \ every project. The name is trimmed and matched exactly, ignoring case.\
+          \ A blank value does not filter."
+        explode: true
+        in: query
+        name: environmentName
+        required: false
+        schema:
+          type: string
+        style: form
       responses:
         "200":
           content:
@@ -5105,6 +5115,16 @@ paths:
           maximum: 100
           minimum: 1
           type: integer
+        style: form
+      - description: "Only list the domains of the environments with this name, in\
+          \ every project. The name is trimmed and matched exactly, ignoring case.\
+          \ A blank value does not filter."
+        explode: true
+        in: query
+        name: environmentName
+        required: false
+        schema:
+          type: string
         style: form
       responses:
         "200":

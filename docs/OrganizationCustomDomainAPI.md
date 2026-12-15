@@ -84,7 +84,7 @@ Name | Type | Description  | Notes
 
 ## CheckOrganizationCustomDomains
 
-> OrganizationCustomDomainCheckListResponse CheckOrganizationCustomDomains(ctx, organizationId).ProjectId(projectId).EnvironmentId(environmentId).Search(search).Page(page).PageSize(pageSize).Execute()
+> OrganizationCustomDomainCheckListResponse CheckOrganizationCustomDomains(ctx, organizationId).ProjectId(projectId).EnvironmentId(environmentId).Search(search).Page(page).PageSize(pageSize).EnvironmentName(environmentName).Execute()
 
 Check the DNS of the organization's custom domains
 
@@ -109,10 +109,11 @@ func main() {
 	search := "search_example" // string | Only check the domains whose name contains this text, ignoring case. The text is trimmed and matched literally, with no wildcard. A blank value does not filter. (optional)
 	page := int32(56) // int32 | The page to check, starting at 1. A page after the last one has no results. (optional) (default to 1)
 	pageSize := int32(56) // int32 | The number of domains per page. (optional) (default to 20)
+	environmentName := "environmentName_example" // string | Only list the domains of the environments with this name, in every project. The name is trimmed and matched exactly, ignoring case. A blank value does not filter. (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.OrganizationCustomDomainAPI.CheckOrganizationCustomDomains(context.Background(), organizationId).ProjectId(projectId).EnvironmentId(environmentId).Search(search).Page(page).PageSize(pageSize).Execute()
+	resp, r, err := apiClient.OrganizationCustomDomainAPI.CheckOrganizationCustomDomains(context.Background(), organizationId).ProjectId(projectId).EnvironmentId(environmentId).Search(search).Page(page).PageSize(pageSize).EnvironmentName(environmentName).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `OrganizationCustomDomainAPI.CheckOrganizationCustomDomains``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -143,6 +144,7 @@ Name | Type | Description  | Notes
  **search** | **string** | Only check the domains whose name contains this text, ignoring case. The text is trimmed and matched literally, with no wildcard. A blank value does not filter. | 
  **page** | **int32** | The page to check, starting at 1. A page after the last one has no results. | [default to 1]
  **pageSize** | **int32** | The number of domains per page. | [default to 20]
+ **environmentName** | **string** | Only list the domains of the environments with this name, in every project. The name is trimmed and matched exactly, ignoring case. A blank value does not filter. | 
 
 ### Return type
 
@@ -164,7 +166,7 @@ Name | Type | Description  | Notes
 
 ## ListOrganizationCustomDomain
 
-> OrganizationCustomDomainPaginatedResponseList ListOrganizationCustomDomain(ctx, organizationId).ProjectId(projectId).EnvironmentId(environmentId).Search(search).Page(page).PageSize(pageSize).Execute()
+> OrganizationCustomDomainPaginatedResponseList ListOrganizationCustomDomain(ctx, organizationId).ProjectId(projectId).EnvironmentId(environmentId).Search(search).Page(page).PageSize(pageSize).EnvironmentName(environmentName).Execute()
 
 List organization custom domains
 
@@ -189,10 +191,11 @@ func main() {
 	search := "search_example" // string | Only list the domains whose name contains this text, ignoring case. The text is trimmed and matched literally, with no wildcard. A blank value does not filter. (optional)
 	page := int32(56) // int32 | The page to return, starting at 1. A page after the last one has no results. (optional) (default to 1)
 	pageSize := int32(56) // int32 | The number of domains per page. (optional) (default to 20)
+	environmentName := "environmentName_example" // string | Only list the domains of the environments with this name, in every project. The name is trimmed and matched exactly, ignoring case. A blank value does not filter. (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.OrganizationCustomDomainAPI.ListOrganizationCustomDomain(context.Background(), organizationId).ProjectId(projectId).EnvironmentId(environmentId).Search(search).Page(page).PageSize(pageSize).Execute()
+	resp, r, err := apiClient.OrganizationCustomDomainAPI.ListOrganizationCustomDomain(context.Background(), organizationId).ProjectId(projectId).EnvironmentId(environmentId).Search(search).Page(page).PageSize(pageSize).EnvironmentName(environmentName).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `OrganizationCustomDomainAPI.ListOrganizationCustomDomain``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -223,6 +226,7 @@ Name | Type | Description  | Notes
  **search** | **string** | Only list the domains whose name contains this text, ignoring case. The text is trimmed and matched literally, with no wildcard. A blank value does not filter. | 
  **page** | **int32** | The page to return, starting at 1. A page after the last one has no results. | [default to 1]
  **pageSize** | **int32** | The number of domains per page. | [default to 20]
+ **environmentName** | **string** | Only list the domains of the environments with this name, in every project. The name is trimmed and matched exactly, ignoring case. A blank value does not filter. | 
 
 ### Return type
 
