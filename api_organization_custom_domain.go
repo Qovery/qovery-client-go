@@ -168,6 +168,8 @@ type ApiCheckOrganizationCustomDomainsRequest struct {
 	page            *int32
 	pageSize        *int32
 	environmentName *string
+	sortBy          *OrganizationCustomDomainSortBy
+	sortOrder       *SortOrder
 }
 
 // Only check the domains of this project. A project of another organization gives an empty list.
@@ -206,6 +208,18 @@ func (r ApiCheckOrganizationCustomDomainsRequest) EnvironmentName(environmentNam
 	return r
 }
 
+// The primary sort key. Absent keeps the default order: project name, environment name, environment id, then domain.  - &#x60;DOMAIN&#x60;: domain name, then project name, environment name, environment id. - &#x60;PROJECT&#x60;: project name, then environment name, environment id, domain. - &#x60;ENVIRONMENT&#x60;: environment name, then project name, environment id, domain.  Names compare ignoring case. Sorting applies to the filtered results, before pagination. An unknown value returns 400.
+func (r ApiCheckOrganizationCustomDomainsRequest) SortBy(sortBy OrganizationCustomDomainSortBy) ApiCheckOrganizationCustomDomainsRequest {
+	r.sortBy = &sortBy
+	return r
+}
+
+// The direction of the &#x60;sortBy&#x60; key, &#x60;ASC&#x60; by default. &#x60;DESC&#x60; reverses only that key; the keys that break ties stay ascending. Ignored when &#x60;sortBy&#x60; is absent. An unknown value returns 400.
+func (r ApiCheckOrganizationCustomDomainsRequest) SortOrder(sortOrder SortOrder) ApiCheckOrganizationCustomDomainsRequest {
+	r.sortOrder = &sortOrder
+	return r
+}
+
 func (r ApiCheckOrganizationCustomDomainsRequest) Execute() (*OrganizationCustomDomainCheckListResponse, *http.Response, error) {
 	return r.ApiService.CheckOrganizationCustomDomainsExecute(r)
 }
@@ -214,7 +228,7 @@ func (r ApiCheckOrganizationCustomDomainsRequest) Execute() (*OrganizationCustom
 CheckOrganizationCustomDomains Check the DNS of the organization's custom domains
 
 Check the DNS of the custom domains of a page of the organization domains list, in one call. Only organization admins can call it.
-The query parameters are the ones of `listOrganizationCustomDomain`: the same values select the same domains, in the same order.
+The query parameters are the ones of `listOrganizationCustomDomain`, `sortBy` and `sortOrder` included: the same values select the same domains, in the same order.
 There is one result per domain name of one environment, and one check per service the domain routes to.
 A check that could not run (cluster unreachable, timeout, service never deployed) has a `null` `status`; the other checks are still returned.
 
@@ -276,6 +290,15 @@ func (a *OrganizationCustomDomainAPIService) CheckOrganizationCustomDomainsExecu
 	}
 	if r.environmentName != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "environmentName", r.environmentName, "")
+	}
+	if r.sortBy != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "sortBy", r.sortBy, "")
+	}
+	if r.sortOrder != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "sortOrder", r.sortOrder, "")
+	} else {
+		var defaultValue SortOrder = "ASC"
+		r.sortOrder = &defaultValue
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -355,6 +378,8 @@ type ApiListOrganizationCustomDomainRequest struct {
 	page            *int32
 	pageSize        *int32
 	environmentName *string
+	sortBy          *OrganizationCustomDomainSortBy
+	sortOrder       *SortOrder
 }
 
 // Only list the domains of this project. A project of another organization gives an empty list.
@@ -393,6 +418,18 @@ func (r ApiListOrganizationCustomDomainRequest) EnvironmentName(environmentName 
 	return r
 }
 
+// The primary sort key. Absent keeps the default order: project name, environment name, environment id, then domain.  - &#x60;DOMAIN&#x60;: domain name, then project name, environment name, environment id. - &#x60;PROJECT&#x60;: project name, then environment name, environment id, domain. - &#x60;ENVIRONMENT&#x60;: environment name, then project name, environment id, domain.  Names compare ignoring case. Sorting applies to the filtered results, before pagination. An unknown value returns 400.
+func (r ApiListOrganizationCustomDomainRequest) SortBy(sortBy OrganizationCustomDomainSortBy) ApiListOrganizationCustomDomainRequest {
+	r.sortBy = &sortBy
+	return r
+}
+
+// The direction of the &#x60;sortBy&#x60; key, &#x60;ASC&#x60; by default. &#x60;DESC&#x60; reverses only that key; the keys that break ties stay ascending. Ignored when &#x60;sortBy&#x60; is absent. An unknown value returns 400.
+func (r ApiListOrganizationCustomDomainRequest) SortOrder(sortOrder SortOrder) ApiListOrganizationCustomDomainRequest {
+	r.sortOrder = &sortOrder
+	return r
+}
+
 func (r ApiListOrganizationCustomDomainRequest) Execute() (*OrganizationCustomDomainPaginatedResponseList, *http.Response, error) {
 	return r.ApiService.ListOrganizationCustomDomainExecute(r)
 }
@@ -402,7 +439,7 @@ ListOrganizationCustomDomain List organization custom domains
 
 List the custom domains of every environment of the organization. Only organization admins can call it.
 Each result is one domain name of one environment, with every route that serves it: a domain shared by several services of an environment is a single result.
-Results are sorted by project name, environment name, environment id, then domain. A page never splits a domain.
+By default, results are sorted by project name, environment name, environment id, then domain. `sortBy` and `sortOrder` change that order. A page never splits a domain.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param organizationId Organization ID
@@ -462,6 +499,15 @@ func (a *OrganizationCustomDomainAPIService) ListOrganizationCustomDomainExecute
 	}
 	if r.environmentName != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "environmentName", r.environmentName, "")
+	}
+	if r.sortBy != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "sortBy", r.sortBy, "")
+	}
+	if r.sortOrder != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "sortOrder", r.sortOrder, "")
+	} else {
+		var defaultValue SortOrder = "ASC"
+		r.sortOrder = &defaultValue
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}

@@ -4954,7 +4954,7 @@ paths:
       description: |
         List the custom domains of every environment of the organization. Only organization admins can call it.
         Each result is one domain name of one environment, with every route that serves it: a domain shared by several services of an environment is a single result.
-        Results are sorted by project name, environment name, environment id, then domain. A page never splits a domain.
+        By default, results are sorted by project name, environment name, environment id, then domain. `sortBy` and `sortOrder` change that order. A page never splits a domain.
       operationId: listOrganizationCustomDomain
       parameters:
       - description: Organization ID
@@ -5028,6 +5028,31 @@ paths:
         schema:
           type: string
         style: form
+      - description: |
+          The primary sort key. Absent keeps the default order: project name, environment name, environment id, then domain.
+
+          - `DOMAIN`: domain name, then project name, environment name, environment id.
+          - `PROJECT`: project name, then environment name, environment id, domain.
+          - `ENVIRONMENT`: environment name, then project name, environment id, domain.
+
+          Names compare ignoring case. Sorting applies to the filtered results, before pagination. An unknown value returns 400.
+        explode: true
+        in: query
+        name: sortBy
+        required: false
+        schema:
+          $ref: '#/components/schemas/OrganizationCustomDomainSortBy'
+        style: form
+      - description: |
+          The direction of the `sortBy` key, `ASC` by default. `DESC` reverses only that key; the keys that break ties stay ascending.
+          Ignored when `sortBy` is absent. An unknown value returns 400.
+        explode: true
+        in: query
+        name: sortOrder
+        required: false
+        schema:
+          $ref: '#/components/schemas/SortOrder'
+        style: form
       responses:
         "200":
           content:
@@ -5050,7 +5075,7 @@ paths:
     get:
       description: |
         Check the DNS of the custom domains of a page of the organization domains list, in one call. Only organization admins can call it.
-        The query parameters are the ones of `listOrganizationCustomDomain`: the same values select the same domains, in the same order.
+        The query parameters are the ones of `listOrganizationCustomDomain`, `sortBy` and `sortOrder` included: the same values select the same domains, in the same order.
         There is one result per domain name of one environment, and one check per service the domain routes to.
         A check that could not run (cluster unreachable, timeout, service never deployed) has a `null` `status`; the other checks are still returned.
       operationId: checkOrganizationCustomDomains
@@ -5125,6 +5150,31 @@ paths:
         required: false
         schema:
           type: string
+        style: form
+      - description: |
+          The primary sort key. Absent keeps the default order: project name, environment name, environment id, then domain.
+
+          - `DOMAIN`: domain name, then project name, environment name, environment id.
+          - `PROJECT`: project name, then environment name, environment id, domain.
+          - `ENVIRONMENT`: environment name, then project name, environment id, domain.
+
+          Names compare ignoring case. Sorting applies to the filtered results, before pagination. An unknown value returns 400.
+        explode: true
+        in: query
+        name: sortBy
+        required: false
+        schema:
+          $ref: '#/components/schemas/OrganizationCustomDomainSortBy'
+        style: form
+      - description: |
+          The direction of the `sortBy` key, `ASC` by default. `DESC` reverses only that key; the keys that break ties stay ascending.
+          Ignored when `sortBy` is absent. An unknown value returns 400.
+        explode: true
+        in: query
+        name: sortOrder
+        required: false
+        schema:
+          $ref: '#/components/schemas/SortOrder'
         style: form
       responses:
         "200":
@@ -50215,6 +50265,25 @@ components:
       required:
       - results
       type: object
+    OrganizationCustomDomainSortBy:
+      description: |
+        The primary sort key of the organization custom domains list. The other keys break ties, ending with environment id and domain so the order is stable across pages.
+
+        - `DOMAIN`: domain name, then project name, environment name, environment id.
+        - `PROJECT`: project name, then environment name, environment id, domain.
+        - `ENVIRONMENT`: environment name, then project name, environment id, domain.
+      enum:
+      - DOMAIN
+      - PROJECT
+      - ENVIRONMENT
+      type: string
+    SortOrder:
+      default: ASC
+      description: "The sort direction. `ASC` is ascending, `DESC` descending."
+      enum:
+      - ASC
+      - DESC
+      type: string
     OrganizationCustomRoleCreateRequest:
       example:
         name: name

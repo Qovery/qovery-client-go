@@ -957,6 +957,7 @@ docs/OrganizationCustomDomainPaginatedResponseList.md
 docs/OrganizationCustomDomainResponse.md
 docs/OrganizationCustomDomainResponseList.md
 docs/OrganizationCustomDomainServiceCheck.md
+docs/OrganizationCustomDomainSortBy.md
 docs/OrganizationCustomRole.md
 docs/OrganizationCustomRoleAPI.md
 docs/OrganizationCustomRoleClusterPermission.md
@@ -1211,6 +1212,7 @@ docs/SkillUsageTotals.md
 docs/SlackAlertReceiverCreationRequest.md
 docs/SlackAlertReceiverEditRequest.md
 docs/SlackAlertReceiverResponse.md
+docs/SortOrder.md
 docs/Stage.md
 docs/StageStatusEnum.md
 docs/StageStepMetric.md
@@ -2063,6 +2065,7 @@ model_organization_custom_domain_paginated_response_list.go
 model_organization_custom_domain_response.go
 model_organization_custom_domain_response_list.go
 model_organization_custom_domain_service_check.go
+model_organization_custom_domain_sort_by.go
 model_organization_custom_role.go
 model_organization_custom_role_cluster_permission.go
 model_organization_custom_role_cluster_permissions_inner.go
@@ -2299,6 +2302,7 @@ model_skill_usage_totals.go
 model_slack_alert_receiver_creation_request.go
 model_slack_alert_receiver_edit_request.go
 model_slack_alert_receiver_response.go
+model_sort_order.go
 model_stage.go
 model_stage_status_enum.go
 model_stage_step_metric.go

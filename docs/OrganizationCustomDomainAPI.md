@@ -84,7 +84,7 @@ Name | Type | Description  | Notes
 
 ## CheckOrganizationCustomDomains
 
-> OrganizationCustomDomainCheckListResponse CheckOrganizationCustomDomains(ctx, organizationId).ProjectId(projectId).EnvironmentId(environmentId).Search(search).Page(page).PageSize(pageSize).EnvironmentName(environmentName).Execute()
+> OrganizationCustomDomainCheckListResponse CheckOrganizationCustomDomains(ctx, organizationId).ProjectId(projectId).EnvironmentId(environmentId).Search(search).Page(page).PageSize(pageSize).EnvironmentName(environmentName).SortBy(sortBy).SortOrder(sortOrder).Execute()
 
 Check the DNS of the organization's custom domains
 
@@ -110,10 +110,12 @@ func main() {
 	page := int32(56) // int32 | The page to check, starting at 1. A page after the last one has no results. (optional) (default to 1)
 	pageSize := int32(56) // int32 | The number of domains per page. (optional) (default to 20)
 	environmentName := "environmentName_example" // string | Only list the domains of the environments with this name, in every project. The name is trimmed and matched exactly, ignoring case. A blank value does not filter. (optional)
+	sortBy := openapiclient.OrganizationCustomDomainSortBy("DOMAIN") // OrganizationCustomDomainSortBy | The primary sort key. Absent keeps the default order: project name, environment name, environment id, then domain.  - `DOMAIN`: domain name, then project name, environment name, environment id. - `PROJECT`: project name, then environment name, environment id, domain. - `ENVIRONMENT`: environment name, then project name, environment id, domain.  Names compare ignoring case. Sorting applies to the filtered results, before pagination. An unknown value returns 400.  (optional)
+	sortOrder := openapiclient.SortOrder("ASC") // SortOrder | The direction of the `sortBy` key, `ASC` by default. `DESC` reverses only that key; the keys that break ties stay ascending. Ignored when `sortBy` is absent. An unknown value returns 400.  (optional) (default to "ASC")
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.OrganizationCustomDomainAPI.CheckOrganizationCustomDomains(context.Background(), organizationId).ProjectId(projectId).EnvironmentId(environmentId).Search(search).Page(page).PageSize(pageSize).EnvironmentName(environmentName).Execute()
+	resp, r, err := apiClient.OrganizationCustomDomainAPI.CheckOrganizationCustomDomains(context.Background(), organizationId).ProjectId(projectId).EnvironmentId(environmentId).Search(search).Page(page).PageSize(pageSize).EnvironmentName(environmentName).SortBy(sortBy).SortOrder(sortOrder).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `OrganizationCustomDomainAPI.CheckOrganizationCustomDomains``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -145,6 +147,8 @@ Name | Type | Description  | Notes
  **page** | **int32** | The page to check, starting at 1. A page after the last one has no results. | [default to 1]
  **pageSize** | **int32** | The number of domains per page. | [default to 20]
  **environmentName** | **string** | Only list the domains of the environments with this name, in every project. The name is trimmed and matched exactly, ignoring case. A blank value does not filter. | 
+ **sortBy** | [**OrganizationCustomDomainSortBy**](OrganizationCustomDomainSortBy.md) | The primary sort key. Absent keeps the default order: project name, environment name, environment id, then domain.  - &#x60;DOMAIN&#x60;: domain name, then project name, environment name, environment id. - &#x60;PROJECT&#x60;: project name, then environment name, environment id, domain. - &#x60;ENVIRONMENT&#x60;: environment name, then project name, environment id, domain.  Names compare ignoring case. Sorting applies to the filtered results, before pagination. An unknown value returns 400.  | 
+ **sortOrder** | [**SortOrder**](SortOrder.md) | The direction of the &#x60;sortBy&#x60; key, &#x60;ASC&#x60; by default. &#x60;DESC&#x60; reverses only that key; the keys that break ties stay ascending. Ignored when &#x60;sortBy&#x60; is absent. An unknown value returns 400.  | [default to &quot;ASC&quot;]
 
 ### Return type
 
@@ -166,7 +170,7 @@ Name | Type | Description  | Notes
 
 ## ListOrganizationCustomDomain
 
-> OrganizationCustomDomainPaginatedResponseList ListOrganizationCustomDomain(ctx, organizationId).ProjectId(projectId).EnvironmentId(environmentId).Search(search).Page(page).PageSize(pageSize).EnvironmentName(environmentName).Execute()
+> OrganizationCustomDomainPaginatedResponseList ListOrganizationCustomDomain(ctx, organizationId).ProjectId(projectId).EnvironmentId(environmentId).Search(search).Page(page).PageSize(pageSize).EnvironmentName(environmentName).SortBy(sortBy).SortOrder(sortOrder).Execute()
 
 List organization custom domains
 
@@ -192,10 +196,12 @@ func main() {
 	page := int32(56) // int32 | The page to return, starting at 1. A page after the last one has no results. (optional) (default to 1)
 	pageSize := int32(56) // int32 | The number of domains per page. (optional) (default to 20)
 	environmentName := "environmentName_example" // string | Only list the domains of the environments with this name, in every project. The name is trimmed and matched exactly, ignoring case. A blank value does not filter. (optional)
+	sortBy := openapiclient.OrganizationCustomDomainSortBy("DOMAIN") // OrganizationCustomDomainSortBy | The primary sort key. Absent keeps the default order: project name, environment name, environment id, then domain.  - `DOMAIN`: domain name, then project name, environment name, environment id. - `PROJECT`: project name, then environment name, environment id, domain. - `ENVIRONMENT`: environment name, then project name, environment id, domain.  Names compare ignoring case. Sorting applies to the filtered results, before pagination. An unknown value returns 400.  (optional)
+	sortOrder := openapiclient.SortOrder("ASC") // SortOrder | The direction of the `sortBy` key, `ASC` by default. `DESC` reverses only that key; the keys that break ties stay ascending. Ignored when `sortBy` is absent. An unknown value returns 400.  (optional) (default to "ASC")
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.OrganizationCustomDomainAPI.ListOrganizationCustomDomain(context.Background(), organizationId).ProjectId(projectId).EnvironmentId(environmentId).Search(search).Page(page).PageSize(pageSize).EnvironmentName(environmentName).Execute()
+	resp, r, err := apiClient.OrganizationCustomDomainAPI.ListOrganizationCustomDomain(context.Background(), organizationId).ProjectId(projectId).EnvironmentId(environmentId).Search(search).Page(page).PageSize(pageSize).EnvironmentName(environmentName).SortBy(sortBy).SortOrder(sortOrder).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `OrganizationCustomDomainAPI.ListOrganizationCustomDomain``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -227,6 +233,8 @@ Name | Type | Description  | Notes
  **page** | **int32** | The page to return, starting at 1. A page after the last one has no results. | [default to 1]
  **pageSize** | **int32** | The number of domains per page. | [default to 20]
  **environmentName** | **string** | Only list the domains of the environments with this name, in every project. The name is trimmed and matched exactly, ignoring case. A blank value does not filter. | 
+ **sortBy** | [**OrganizationCustomDomainSortBy**](OrganizationCustomDomainSortBy.md) | The primary sort key. Absent keeps the default order: project name, environment name, environment id, then domain.  - &#x60;DOMAIN&#x60;: domain name, then project name, environment name, environment id. - &#x60;PROJECT&#x60;: project name, then environment name, environment id, domain. - &#x60;ENVIRONMENT&#x60;: environment name, then project name, environment id, domain.  Names compare ignoring case. Sorting applies to the filtered results, before pagination. An unknown value returns 400.  | 
+ **sortOrder** | [**SortOrder**](SortOrder.md) | The direction of the &#x60;sortBy&#x60; key, &#x60;ASC&#x60; by default. &#x60;DESC&#x60; reverses only that key; the keys that break ties stay ascending. Ignored when &#x60;sortBy&#x60; is absent. An unknown value returns 400.  | [default to &quot;ASC&quot;]
 
 ### Return type
 
