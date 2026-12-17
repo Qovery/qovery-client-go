@@ -21,14 +21,16 @@ type AlertReceiverType string
 
 // List of AlertReceiverType
 const (
-	ALERTRECEIVERTYPE_SLACK AlertReceiverType = "SLACK"
-	ALERTRECEIVERTYPE_EMAIL AlertReceiverType = "EMAIL"
+	ALERTRECEIVERTYPE_SLACK   AlertReceiverType = "SLACK"
+	ALERTRECEIVERTYPE_EMAIL   AlertReceiverType = "EMAIL"
+	ALERTRECEIVERTYPE_WEBHOOK AlertReceiverType = "WEBHOOK"
 )
 
 // All allowed values of AlertReceiverType enum
 var AllowedAlertReceiverTypeEnumValues = []AlertReceiverType{
 	"SLACK",
 	"EMAIL",
+	"WEBHOOK",
 }
 
 func (v *AlertReceiverType) UnmarshalJSON(src []byte) error {

@@ -23358,8 +23358,8 @@ paths:
         id: xkza3tt52gwse
   /alert-receivers/{alertReceiverId}/validate:
     post:
-      description: Validate an existing alert receiver by sending a test message for
-        example.
+      description: "Validate an existing alert receiver by sending a test message\
+        \ for example. Not available for `WEBHOOK` alert receivers, which answer 400."
       operationId: validateExistingAlertReceiver
       parameters:
       - description: Alert Receiver ID
@@ -23380,7 +23380,10 @@ paths:
         "200":
           description: OK
         "400":
-          description: Bad request
+          description: "Bad request. A `WEBHOOK` alert receiver always answers 400\
+            \ and nothing is sent, with the message \"Webhook channels can't be tested\
+            \ from Qovery: alerts are sent from your cluster, and the first alert\
+            \ confirms the URL works\"."
         "401":
           description: Access token is missing or invalid
         "403":
@@ -23394,7 +23397,8 @@ paths:
         id: uz8sv9wwxy3ib
   /alert-receivers/validate:
     post:
-      description: Validate a future alert receiver by sending a test message.
+      description: "Validate a future alert receiver by sending a test message. Not\
+        \ available for `WEBHOOK` alert receivers, which answer 400."
       operationId: validateNewAlertReceiver
       requestBody:
         content:
@@ -23405,7 +23409,10 @@ paths:
         "200":
           description: OK
         "400":
-          description: Bad request
+          description: "Bad request. A `WEBHOOK` alert receiver always answers 400\
+            \ and nothing is sent, with the message \"Webhook channels can't be tested\
+            \ from Qovery: alerts are sent from your cluster, and the first alert\
+            \ confirms the URL works\"."
         "401":
           description: Access token is missing or invalid
         "403":
@@ -57990,10 +57997,12 @@ components:
         mapping:
           SLACK: '#/components/schemas/SlackAlertReceiverCreationRequest'
           EMAIL: '#/components/schemas/EmailAlertReceiverCreationRequest'
+          WEBHOOK: '#/components/schemas/WebhookAlertReceiverCreationRequest'
         propertyName: type
       oneOf:
       - $ref: '#/components/schemas/SlackAlertReceiverCreationRequest'
       - $ref: '#/components/schemas/EmailAlertReceiverCreationRequest'
+      - $ref: '#/components/schemas/WebhookAlertReceiverCreationRequest'
       title: AlertReceiverCreationRequest
       x-stoplight:
         id: q1oj36zhkhmvp
@@ -58092,10 +58101,32 @@ components:
         - to
         type: object
       title: EmailAlertReceiverCreationRequest
+    WebhookAlertReceiverCreationRequest:
+      allOf:
+      - $ref: '#/components/schemas/AlertReceiverCreationRequestBase'
+      - properties:
+          webhook_url:
+            description: "HTTPS URL on a public host. Stored as a secret and never\
+              \ returned by the API. The cluster's Alertmanager POSTs the Alertmanager\
+              \ webhook JSON (version 4) to it. Refused with a 400: an IP address\
+              \ as host, a host without a dot, a `localhost`, `*.localhost`, `*.local`,\
+              \ `*.internal`, `*.cluster.local` or `*.svc` host, userinfo, a fragment,\
+              \ a port other than 443 or 1024 to 65535, and more than 2048 characters\
+              \ or any character that isn't printable ASCII."
+            example: https://hooks.example.com/alerts
+            format: uri
+            maxLength: 2048
+            type: string
+            writeOnly: true
+        required:
+        - webhook_url
+        type: object
+      title: WebhookAlertReceiverCreationRequest
     AlertReceiverType:
       enum:
       - SLACK
       - EMAIL
+      - WEBHOOK
       title: AlertReceiverType
       type: string
       x-stoplight:
@@ -58105,10 +58136,12 @@ components:
         mapping:
           SLACK: '#/components/schemas/SlackAlertReceiverEditRequest'
           EMAIL: '#/components/schemas/EmailAlertReceiverEditRequest'
+          WEBHOOK: '#/components/schemas/WebhookAlertReceiverEditRequest'
         propertyName: type
       oneOf:
       - $ref: '#/components/schemas/SlackAlertReceiverEditRequest'
       - $ref: '#/components/schemas/EmailAlertReceiverEditRequest'
+      - $ref: '#/components/schemas/WebhookAlertReceiverEditRequest'
       title: AlertReceiverEditRequest
       x-stoplight:
         id: y2od6vkbmt7yr
@@ -58194,15 +58227,37 @@ components:
         - to
         type: object
       title: EmailAlertReceiverEditRequest
+    WebhookAlertReceiverEditRequest:
+      allOf:
+      - $ref: '#/components/schemas/AlertReceiverEditRequestBase'
+      - properties:
+          webhook_url:
+            description: "New HTTPS URL on a public host. Null or absent keeps the\
+              \ stored URL. Stored as a secret and never returned by the API. Refused\
+              \ with a 400: an IP address as host, a host without a dot, a `localhost`,\
+              \ `*.localhost`, `*.local`, `*.internal`, `*.cluster.local` or `*.svc`\
+              \ host, userinfo, a fragment, a port other than 443 or 1024 to 65535,\
+              \ and more than 2048 characters or any character that isn't printable\
+              \ ASCII."
+            example: https://hooks.example.com/alerts
+            format: uri
+            maxLength: 2048
+            nullable: true
+            type: string
+            writeOnly: true
+        type: object
+      title: WebhookAlertReceiverEditRequest
     AlertReceiverResponse:
       discriminator:
         mapping:
           SLACK: '#/components/schemas/SlackAlertReceiverResponse'
           EMAIL: '#/components/schemas/EmailAlertReceiverResponse'
+          WEBHOOK: '#/components/schemas/WebhookAlertReceiverResponse'
         propertyName: type
       oneOf:
       - $ref: '#/components/schemas/SlackAlertReceiverResponse'
       - $ref: '#/components/schemas/EmailAlertReceiverResponse'
+      - $ref: '#/components/schemas/WebhookAlertReceiverResponse'
       title: AlertReceiverResponse
       x-stoplight:
         id: qyrx61cvx84cz
@@ -58290,6 +58345,33 @@ components:
         - type
         type: object
       title: EmailAlertReceiverResponse
+    WebhookAlertReceiverResponse:
+      allOf:
+      - $ref: '#/components/schemas/Base'
+      - properties:
+          name:
+            type: string
+          description:
+            type: string
+          type:
+            $ref: '#/components/schemas/AlertReceiverType'
+          send_resolved:
+            type: boolean
+          owner:
+            nullable: true
+            type: string
+          severity:
+            nullable: true
+            type: string
+        required:
+        - description
+        - name
+        - send_resolved
+        - type
+        type: object
+      description: A webhook channel. The webhook URL is a secret and no part of it
+        is returned.
+      title: WebhookAlertReceiverResponse
     AlertReceiverList:
       example:
         results:

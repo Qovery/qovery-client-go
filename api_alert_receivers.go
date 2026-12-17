@@ -632,7 +632,7 @@ func (r ApiValidateExistingAlertReceiverRequest) Execute() (*http.Response, erro
 /*
 ValidateExistingAlertReceiver Validate Existing Alert Receiver
 
-Validate an existing alert receiver by sending a test message for example.
+Validate an existing alert receiver by sending a test message for example. Not available for `WEBHOOK` alert receivers, which answer 400.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param alertReceiverId Alert Receiver ID
@@ -745,7 +745,7 @@ func (r ApiValidateNewAlertReceiverRequest) Execute() (*http.Response, error) {
 /*
 ValidateNewAlertReceiver Validate New Alert Receiver
 
-Validate a future alert receiver by sending a test message.
+Validate a future alert receiver by sending a test message. Not available for `WEBHOOK` alert receivers, which answer 400.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiValidateNewAlertReceiverRequest

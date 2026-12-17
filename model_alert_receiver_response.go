@@ -18,8 +18,9 @@ import (
 
 // AlertReceiverResponse - struct for AlertReceiverResponse
 type AlertReceiverResponse struct {
-	EmailAlertReceiverResponse *EmailAlertReceiverResponse
-	SlackAlertReceiverResponse *SlackAlertReceiverResponse
+	EmailAlertReceiverResponse   *EmailAlertReceiverResponse
+	SlackAlertReceiverResponse   *SlackAlertReceiverResponse
+	WebhookAlertReceiverResponse *WebhookAlertReceiverResponse
 }
 
 // EmailAlertReceiverResponseAsAlertReceiverResponse is a convenience function that returns EmailAlertReceiverResponse wrapped in AlertReceiverResponse
@@ -33,6 +34,13 @@ func EmailAlertReceiverResponseAsAlertReceiverResponse(v *EmailAlertReceiverResp
 func SlackAlertReceiverResponseAsAlertReceiverResponse(v *SlackAlertReceiverResponse) AlertReceiverResponse {
 	return AlertReceiverResponse{
 		SlackAlertReceiverResponse: v,
+	}
+}
+
+// WebhookAlertReceiverResponseAsAlertReceiverResponse is a convenience function that returns WebhookAlertReceiverResponse wrapped in AlertReceiverResponse
+func WebhookAlertReceiverResponseAsAlertReceiverResponse(v *WebhookAlertReceiverResponse) AlertReceiverResponse {
+	return AlertReceiverResponse{
+		WebhookAlertReceiverResponse: v,
 	}
 }
 
@@ -70,6 +78,18 @@ func (dst *AlertReceiverResponse) UnmarshalJSON(data []byte) error {
 		}
 	}
 
+	// check if the discriminator value is 'WEBHOOK'
+	if jsonDict["type"] == "WEBHOOK" {
+		// try to unmarshal JSON data into WebhookAlertReceiverResponse
+		err = json.Unmarshal(data, &dst.WebhookAlertReceiverResponse)
+		if err == nil {
+			return nil // data stored in dst.WebhookAlertReceiverResponse, return on the first match
+		} else {
+			dst.WebhookAlertReceiverResponse = nil
+			return fmt.Errorf("failed to unmarshal AlertReceiverResponse as WebhookAlertReceiverResponse: %s", err.Error())
+		}
+	}
+
 	// check if the discriminator value is 'EmailAlertReceiverResponse'
 	if jsonDict["type"] == "EmailAlertReceiverResponse" {
 		// try to unmarshal JSON data into EmailAlertReceiverResponse
@@ -94,6 +114,18 @@ func (dst *AlertReceiverResponse) UnmarshalJSON(data []byte) error {
 		}
 	}
 
+	// check if the discriminator value is 'WebhookAlertReceiverResponse'
+	if jsonDict["type"] == "WebhookAlertReceiverResponse" {
+		// try to unmarshal JSON data into WebhookAlertReceiverResponse
+		err = json.Unmarshal(data, &dst.WebhookAlertReceiverResponse)
+		if err == nil {
+			return nil // data stored in dst.WebhookAlertReceiverResponse, return on the first match
+		} else {
+			dst.WebhookAlertReceiverResponse = nil
+			return fmt.Errorf("failed to unmarshal AlertReceiverResponse as WebhookAlertReceiverResponse: %s", err.Error())
+		}
+	}
+
 	return nil
 }
 
@@ -105,6 +137,10 @@ func (src AlertReceiverResponse) MarshalJSON() ([]byte, error) {
 
 	if src.SlackAlertReceiverResponse != nil {
 		return json.Marshal(&src.SlackAlertReceiverResponse)
+	}
+
+	if src.WebhookAlertReceiverResponse != nil {
+		return json.Marshal(&src.WebhookAlertReceiverResponse)
 	}
 
 	return nil, nil // no data in oneOf schemas
@@ -121,6 +157,10 @@ func (obj *AlertReceiverResponse) GetActualInstance() interface{} {
 
 	if obj.SlackAlertReceiverResponse != nil {
 		return obj.SlackAlertReceiverResponse
+	}
+
+	if obj.WebhookAlertReceiverResponse != nil {
+		return obj.WebhookAlertReceiverResponse
 	}
 
 	// all schemas are nil

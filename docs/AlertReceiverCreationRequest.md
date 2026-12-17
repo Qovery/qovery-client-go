@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 **SendResolved** | **bool** |  | 
 **Owner** | Pointer to **NullableString** |  | [optional] 
 **Severity** | Pointer to **NullableString** |  | [optional] 
-**WebhookUrl** | **string** |  | 
+**WebhookUrl** | **string** | HTTPS URL on a public host. Stored as a secret and never returned by the API. The cluster&#39;s Alertmanager POSTs the Alertmanager webhook JSON (version 4) to it. Refused with a 400: an IP address as host, a host without a dot, a &#x60;localhost&#x60;, &#x60;*.localhost&#x60;, &#x60;*.local&#x60;, &#x60;*.internal&#x60;, &#x60;*.cluster.local&#x60; or &#x60;*.svc&#x60; host, userinfo, a fragment, a port other than 443 or 1024 to 65535, and more than 2048 characters or any character that isn&#39;t printable ASCII. | 
 **To** | **string** | Recipient email address | 
 **From** | **string** | Sender email address | 
 **Smarthost** | **string** | SMTP server in format &#39;host:port&#39; | 

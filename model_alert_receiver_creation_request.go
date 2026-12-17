@@ -18,8 +18,9 @@ import (
 
 // AlertReceiverCreationRequest - struct for AlertReceiverCreationRequest
 type AlertReceiverCreationRequest struct {
-	EmailAlertReceiverCreationRequest *EmailAlertReceiverCreationRequest
-	SlackAlertReceiverCreationRequest *SlackAlertReceiverCreationRequest
+	EmailAlertReceiverCreationRequest   *EmailAlertReceiverCreationRequest
+	SlackAlertReceiverCreationRequest   *SlackAlertReceiverCreationRequest
+	WebhookAlertReceiverCreationRequest *WebhookAlertReceiverCreationRequest
 }
 
 // EmailAlertReceiverCreationRequestAsAlertReceiverCreationRequest is a convenience function that returns EmailAlertReceiverCreationRequest wrapped in AlertReceiverCreationRequest
@@ -33,6 +34,13 @@ func EmailAlertReceiverCreationRequestAsAlertReceiverCreationRequest(v *EmailAle
 func SlackAlertReceiverCreationRequestAsAlertReceiverCreationRequest(v *SlackAlertReceiverCreationRequest) AlertReceiverCreationRequest {
 	return AlertReceiverCreationRequest{
 		SlackAlertReceiverCreationRequest: v,
+	}
+}
+
+// WebhookAlertReceiverCreationRequestAsAlertReceiverCreationRequest is a convenience function that returns WebhookAlertReceiverCreationRequest wrapped in AlertReceiverCreationRequest
+func WebhookAlertReceiverCreationRequestAsAlertReceiverCreationRequest(v *WebhookAlertReceiverCreationRequest) AlertReceiverCreationRequest {
+	return AlertReceiverCreationRequest{
+		WebhookAlertReceiverCreationRequest: v,
 	}
 }
 
@@ -70,6 +78,18 @@ func (dst *AlertReceiverCreationRequest) UnmarshalJSON(data []byte) error {
 		}
 	}
 
+	// check if the discriminator value is 'WEBHOOK'
+	if jsonDict["type"] == "WEBHOOK" {
+		// try to unmarshal JSON data into WebhookAlertReceiverCreationRequest
+		err = json.Unmarshal(data, &dst.WebhookAlertReceiverCreationRequest)
+		if err == nil {
+			return nil // data stored in dst.WebhookAlertReceiverCreationRequest, return on the first match
+		} else {
+			dst.WebhookAlertReceiverCreationRequest = nil
+			return fmt.Errorf("failed to unmarshal AlertReceiverCreationRequest as WebhookAlertReceiverCreationRequest: %s", err.Error())
+		}
+	}
+
 	// check if the discriminator value is 'EmailAlertReceiverCreationRequest'
 	if jsonDict["type"] == "EmailAlertReceiverCreationRequest" {
 		// try to unmarshal JSON data into EmailAlertReceiverCreationRequest
@@ -94,6 +114,18 @@ func (dst *AlertReceiverCreationRequest) UnmarshalJSON(data []byte) error {
 		}
 	}
 
+	// check if the discriminator value is 'WebhookAlertReceiverCreationRequest'
+	if jsonDict["type"] == "WebhookAlertReceiverCreationRequest" {
+		// try to unmarshal JSON data into WebhookAlertReceiverCreationRequest
+		err = json.Unmarshal(data, &dst.WebhookAlertReceiverCreationRequest)
+		if err == nil {
+			return nil // data stored in dst.WebhookAlertReceiverCreationRequest, return on the first match
+		} else {
+			dst.WebhookAlertReceiverCreationRequest = nil
+			return fmt.Errorf("failed to unmarshal AlertReceiverCreationRequest as WebhookAlertReceiverCreationRequest: %s", err.Error())
+		}
+	}
+
 	return nil
 }
 
@@ -105,6 +137,10 @@ func (src AlertReceiverCreationRequest) MarshalJSON() ([]byte, error) {
 
 	if src.SlackAlertReceiverCreationRequest != nil {
 		return json.Marshal(&src.SlackAlertReceiverCreationRequest)
+	}
+
+	if src.WebhookAlertReceiverCreationRequest != nil {
+		return json.Marshal(&src.WebhookAlertReceiverCreationRequest)
 	}
 
 	return nil, nil // no data in oneOf schemas
@@ -121,6 +157,10 @@ func (obj *AlertReceiverCreationRequest) GetActualInstance() interface{} {
 
 	if obj.SlackAlertReceiverCreationRequest != nil {
 		return obj.SlackAlertReceiverCreationRequest
+	}
+
+	if obj.WebhookAlertReceiverCreationRequest != nil {
+		return obj.WebhookAlertReceiverCreationRequest
 	}
 
 	// all schemas are nil
