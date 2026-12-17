@@ -46,6 +46,8 @@ Name | Type | Description | Notes
 **DatabaseRedisAllowedCidrs** | Pointer to **[]string** | List of CIDRs allowed to access the Redis database | [optional] 
 **AwsIamAdminGroup** | Pointer to **string** | AWS IAM group name with cluster access | [optional] 
 **AwsEksEc2MetadataImds** | Pointer to **string** | Specify the [IMDS](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-metadata.html) version you want to use:   * &#x60;required&#x60;: IMDS V2 only   * &#x60;optional&#x60;: IMDS V1 + V2  | [optional] 
+**AwsEksVpcCniEnablePolicyEventLogs** | Pointer to **string** | AWS EKS only, Kubernetes 1.34 or later. Turns on the VPC CNI network policy agent&#39;s event logs, written on each node to &#x60;/var/log/aws-routed-eni/network-policy-agent.log&#x60; (not sent to CloudWatch). Send the value as a string (&#x60;\&quot;true\&quot;&#x60;, not &#x60;true&#x60;). Applied on the next cluster update, which restarts the &#x60;aws-node&#x60; pods on every node. &#x60;deny-only&#x60; is not available yet.  | [optional] [default to "false"]
+**AwsEksVpcCniNetworkPolicyLogLevel** | Pointer to **string** | AWS EKS only. Log level of the VPC CNI network policy agent, applied only when &#x60;aws.eks.vpc_cni.enable_policy_event_logs&#x60; is &#x60;\&quot;true\&quot;&#x60;. At &#x60;info&#x60; the agent logs denied connections; &#x60;debug&#x60; also logs accepted ones. While event logs are on, changing the level restarts the &#x60;aws-node&#x60; pods on every node at the next cluster update.  | [optional] [default to "info"]
 **AwsEksEc2Ami** | Pointer to **string** | Select the AMI to use for EKS worker nodes (Karpenter only):   * &#x60;AmazonLinux2&#x60;: Amazon Linux 2   * &#x60;AmazonLinux2023&#x60;: Amazon Linux 2023 (default)   * &#x60;Bottlerocket&#x60;: Bottlerocket OS   * &#x60;ami-xxx&#x60; or &#x60;my-custom-ami-*&#x60;: A custom AMI ID or name pattern (assumes AL2023-based)   * &#x60;al2:ami-xxx&#x60;: A custom AMI based on Amazon Linux 2   * &#x60;al2023:ami-xxx&#x60;: A custom AMI based on Amazon Linux 2023   * &#x60;bottlerocket:ami-xxx&#x60;: A custom AMI based on Bottlerocket  | [optional] [default to "AmazonLinux2023"]
 **AwsEksKarpenterPrivatePoolCpuManagerPolicyStatic** | Pointer to **bool** | Run the kubelet with &#x60;cpuManagerPolicy: static&#x60; on the private node pool (Karpenter only). Guaranteed pods with an integer CPU request get dedicated cores, so tools that size their worker count from the CPU affinity mask see the pod&#39;s CPUs instead of the whole host. Only has an effect on clusters where Qovery has enabled the private node pool, with AL2023 or Bottlerocket nodes. Ignored otherwise. Changing it replaces every node of that pool.  | [optional] [default to false]
 **PlecoResourcesTtl** | Pointer to **int32** |  | [optional] 
@@ -60,6 +62,7 @@ Name | Type | Description | Notes
 **EnvoyGatewayApiRetryRetryOn** | Pointer to **NullableString** | Default comma-separated retry triggers applied to Gateway API routes when the service does not override them. | [optional] 
 **EnvoyGatewayApiRetryHttpStatusCodes** | Pointer to **NullableString** | Default comma-separated HTTP status codes (100..599) retried when retry_on includes retriable-status-codes. | [optional] 
 **EnvoyGatewayApiRetryPerTryTimeoutSeconds** | Pointer to **NullableInt32** | Sets the default timeout (in seconds) applied to each retry attempt when the service does not override it. | [optional] 
+**EnvoyGatewayApiHttpMaxRequestHeadersCount** | Pointer to **NullableInt32** | Maximum number of request headers the cluster&#39;s public gateway accepts (Envoy &#x60;max_headers_count&#x60;). When null or absent, Envoy&#39;s default of 100 applies. A request with more headers gets a 431 response on HTTP/1.1 and a stream reset on HTTP/2. Applies on the next cluster deploy, not on an environment deploy. Setting or unsetting it drains the open connections on the cluster&#39;s public gateway. Only on managed AWS, GCP, Scaleway and Azure clusters with &#x60;k8s.deploy_api_gateway&#x60; set to true. Not available on catalog-managed clusters: the key is not returned and is not kept if sent. The total request header size limit (60 KiB) still applies.  | [optional] 
 **EnvoyEnablePostQuantumKeyExchange** | Pointer to **bool** | Offer the hybrid post-quantum TLS key exchange X25519MLKEM768 to clients on the cluster&#39;s Envoy Gateway listeners, before X25519 and P-256. When false or absent, only X25519 and P-256 are offered. Applies on cluster deploy; environments whose services have several custom domains, a wildcard domain, or more than one public HTTP/gRPC port, with a Qovery-generated certificate, need a redeploy. Changing it makes long-lived connections (WebSocket, gRPC, SSE) on the affected listeners reconnect once. Not available on catalog-managed clusters: the key is not returned and is not kept if sent.  | [optional] [default to false]
 **NginxHpaCpuUtilizationPercentageThreshold** | Pointer to **int32** | hpa cpu threshold in percentage | [optional] 
 **NginxHpaMinNumberInstances** | Pointer to **int32** | hpa minimum number of instances | [optional] 
@@ -1138,6 +1141,56 @@ SetAwsEksEc2MetadataImds sets AwsEksEc2MetadataImds field to given value.
 
 HasAwsEksEc2MetadataImds returns a boolean if a field has been set.
 
+### GetAwsEksVpcCniEnablePolicyEventLogs
+
+`func (o *ClusterAdvancedSettings) GetAwsEksVpcCniEnablePolicyEventLogs() string`
+
+GetAwsEksVpcCniEnablePolicyEventLogs returns the AwsEksVpcCniEnablePolicyEventLogs field if non-nil, zero value otherwise.
+
+### GetAwsEksVpcCniEnablePolicyEventLogsOk
+
+`func (o *ClusterAdvancedSettings) GetAwsEksVpcCniEnablePolicyEventLogsOk() (*string, bool)`
+
+GetAwsEksVpcCniEnablePolicyEventLogsOk returns a tuple with the AwsEksVpcCniEnablePolicyEventLogs field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetAwsEksVpcCniEnablePolicyEventLogs
+
+`func (o *ClusterAdvancedSettings) SetAwsEksVpcCniEnablePolicyEventLogs(v string)`
+
+SetAwsEksVpcCniEnablePolicyEventLogs sets AwsEksVpcCniEnablePolicyEventLogs field to given value.
+
+### HasAwsEksVpcCniEnablePolicyEventLogs
+
+`func (o *ClusterAdvancedSettings) HasAwsEksVpcCniEnablePolicyEventLogs() bool`
+
+HasAwsEksVpcCniEnablePolicyEventLogs returns a boolean if a field has been set.
+
+### GetAwsEksVpcCniNetworkPolicyLogLevel
+
+`func (o *ClusterAdvancedSettings) GetAwsEksVpcCniNetworkPolicyLogLevel() string`
+
+GetAwsEksVpcCniNetworkPolicyLogLevel returns the AwsEksVpcCniNetworkPolicyLogLevel field if non-nil, zero value otherwise.
+
+### GetAwsEksVpcCniNetworkPolicyLogLevelOk
+
+`func (o *ClusterAdvancedSettings) GetAwsEksVpcCniNetworkPolicyLogLevelOk() (*string, bool)`
+
+GetAwsEksVpcCniNetworkPolicyLogLevelOk returns a tuple with the AwsEksVpcCniNetworkPolicyLogLevel field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetAwsEksVpcCniNetworkPolicyLogLevel
+
+`func (o *ClusterAdvancedSettings) SetAwsEksVpcCniNetworkPolicyLogLevel(v string)`
+
+SetAwsEksVpcCniNetworkPolicyLogLevel sets AwsEksVpcCniNetworkPolicyLogLevel field to given value.
+
+### HasAwsEksVpcCniNetworkPolicyLogLevel
+
+`func (o *ClusterAdvancedSettings) HasAwsEksVpcCniNetworkPolicyLogLevel() bool`
+
+HasAwsEksVpcCniNetworkPolicyLogLevel returns a boolean if a field has been set.
+
 ### GetAwsEksEc2Ami
 
 `func (o *ClusterAdvancedSettings) GetAwsEksEc2Ami() string`
@@ -1548,6 +1601,41 @@ HasEnvoyGatewayApiRetryPerTryTimeoutSeconds returns a boolean if a field has bee
 `func (o *ClusterAdvancedSettings) UnsetEnvoyGatewayApiRetryPerTryTimeoutSeconds()`
 
 UnsetEnvoyGatewayApiRetryPerTryTimeoutSeconds ensures that no value is present for EnvoyGatewayApiRetryPerTryTimeoutSeconds, not even an explicit nil
+### GetEnvoyGatewayApiHttpMaxRequestHeadersCount
+
+`func (o *ClusterAdvancedSettings) GetEnvoyGatewayApiHttpMaxRequestHeadersCount() int32`
+
+GetEnvoyGatewayApiHttpMaxRequestHeadersCount returns the EnvoyGatewayApiHttpMaxRequestHeadersCount field if non-nil, zero value otherwise.
+
+### GetEnvoyGatewayApiHttpMaxRequestHeadersCountOk
+
+`func (o *ClusterAdvancedSettings) GetEnvoyGatewayApiHttpMaxRequestHeadersCountOk() (*int32, bool)`
+
+GetEnvoyGatewayApiHttpMaxRequestHeadersCountOk returns a tuple with the EnvoyGatewayApiHttpMaxRequestHeadersCount field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetEnvoyGatewayApiHttpMaxRequestHeadersCount
+
+`func (o *ClusterAdvancedSettings) SetEnvoyGatewayApiHttpMaxRequestHeadersCount(v int32)`
+
+SetEnvoyGatewayApiHttpMaxRequestHeadersCount sets EnvoyGatewayApiHttpMaxRequestHeadersCount field to given value.
+
+### HasEnvoyGatewayApiHttpMaxRequestHeadersCount
+
+`func (o *ClusterAdvancedSettings) HasEnvoyGatewayApiHttpMaxRequestHeadersCount() bool`
+
+HasEnvoyGatewayApiHttpMaxRequestHeadersCount returns a boolean if a field has been set.
+
+### SetEnvoyGatewayApiHttpMaxRequestHeadersCountNil
+
+`func (o *ClusterAdvancedSettings) SetEnvoyGatewayApiHttpMaxRequestHeadersCountNil(b bool)`
+
+ SetEnvoyGatewayApiHttpMaxRequestHeadersCountNil sets the value for EnvoyGatewayApiHttpMaxRequestHeadersCount to be an explicit nil
+
+### UnsetEnvoyGatewayApiHttpMaxRequestHeadersCount
+`func (o *ClusterAdvancedSettings) UnsetEnvoyGatewayApiHttpMaxRequestHeadersCount()`
+
+UnsetEnvoyGatewayApiHttpMaxRequestHeadersCount ensures that no value is present for EnvoyGatewayApiHttpMaxRequestHeadersCount, not even an explicit nil
 ### GetEnvoyEnablePostQuantumKeyExchange
 
 `func (o *ClusterAdvancedSettings) GetEnvoyEnablePostQuantumKeyExchange() bool`

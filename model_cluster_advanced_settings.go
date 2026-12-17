@@ -104,6 +104,10 @@ type ClusterAdvancedSettings struct {
 	AwsIamAdminGroup *string `json:"aws.iam.admin_group,omitempty"`
 	// Specify the [IMDS](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-metadata.html) version you want to use:   * `required`: IMDS V2 only   * `optional`: IMDS V1 + V2
 	AwsEksEc2MetadataImds *string `json:"aws.eks.ec2.metadata_imds,omitempty"`
+	// AWS EKS only, Kubernetes 1.34 or later. Turns on the VPC CNI network policy agent's event logs, written on each node to `/var/log/aws-routed-eni/network-policy-agent.log` (not sent to CloudWatch). Send the value as a string (`\"true\"`, not `true`). Applied on the next cluster update, which restarts the `aws-node` pods on every node. `deny-only` is not available yet.
+	AwsEksVpcCniEnablePolicyEventLogs *string `json:"aws.eks.vpc_cni.enable_policy_event_logs,omitempty"`
+	// AWS EKS only. Log level of the VPC CNI network policy agent, applied only when `aws.eks.vpc_cni.enable_policy_event_logs` is `\"true\"`. At `info` the agent logs denied connections; `debug` also logs accepted ones. While event logs are on, changing the level restarts the `aws-node` pods on every node at the next cluster update.
+	AwsEksVpcCniNetworkPolicyLogLevel *string `json:"aws.eks.vpc_cni.network_policy_log_level,omitempty"`
 	// Select the AMI to use for EKS worker nodes (Karpenter only):   * `AmazonLinux2`: Amazon Linux 2   * `AmazonLinux2023`: Amazon Linux 2023 (default)   * `Bottlerocket`: Bottlerocket OS   * `ami-xxx` or `my-custom-ami-*`: A custom AMI ID or name pattern (assumes AL2023-based)   * `al2:ami-xxx`: A custom AMI based on Amazon Linux 2   * `al2023:ami-xxx`: A custom AMI based on Amazon Linux 2023   * `bottlerocket:ami-xxx`: A custom AMI based on Bottlerocket
 	AwsEksEc2Ami *string `json:"aws.eks.ec2.ami,omitempty"`
 	// Run the kubelet with `cpuManagerPolicy: static` on the private node pool (Karpenter only). Guaranteed pods with an integer CPU request get dedicated cores, so tools that size their worker count from the CPU affinity mask see the pod's CPUs instead of the whole host. Only has an effect on clusters where Qovery has enabled the private node pool, with AL2023 or Bottlerocket nodes. Ignored otherwise. Changing it replaces every node of that pool.
@@ -131,6 +135,8 @@ type ClusterAdvancedSettings struct {
 	EnvoyGatewayApiRetryHttpStatusCodes NullableString `json:"envoy.gateway_api.retry.http_status_codes,omitempty"`
 	// Sets the default timeout (in seconds) applied to each retry attempt when the service does not override it.
 	EnvoyGatewayApiRetryPerTryTimeoutSeconds NullableInt32 `json:"envoy.gateway_api.retry.per_try_timeout_seconds,omitempty"`
+	// Maximum number of request headers the cluster's public gateway accepts (Envoy `max_headers_count`). When null or absent, Envoy's default of 100 applies. A request with more headers gets a 431 response on HTTP/1.1 and a stream reset on HTTP/2. Applies on the next cluster deploy, not on an environment deploy. Setting or unsetting it drains the open connections on the cluster's public gateway. Only on managed AWS, GCP, Scaleway and Azure clusters with `k8s.deploy_api_gateway` set to true. Not available on catalog-managed clusters: the key is not returned and is not kept if sent. The total request header size limit (60 KiB) still applies.
+	EnvoyGatewayApiHttpMaxRequestHeadersCount NullableInt32 `json:"envoy.gateway_api.http_max_request_headers_count,omitempty"`
 	// Offer the hybrid post-quantum TLS key exchange X25519MLKEM768 to clients on the cluster's Envoy Gateway listeners, before X25519 and P-256. When false or absent, only X25519 and P-256 are offered. Applies on cluster deploy; environments whose services have several custom domains, a wildcard domain, or more than one public HTTP/gRPC port, with a Qovery-generated certificate, need a redeploy. Changing it makes long-lived connections (WebSocket, gRPC, SSE) on the affected listeners reconnect once. Not available on catalog-managed clusters: the key is not returned and is not kept if sent.
 	EnvoyEnablePostQuantumKeyExchange *bool `json:"envoy.enable_post_quantum_key_exchange,omitempty"`
 	// hpa cpu threshold in percentage
@@ -170,6 +176,10 @@ func NewClusterAdvancedSettings() *ClusterAdvancedSettings {
 	this.AwsEksEfsTransitionToIa = &awsEksEfsTransitionToIa
 	var clusterZonesCount int32 = 3
 	this.ClusterZonesCount = &clusterZonesCount
+	var awsEksVpcCniEnablePolicyEventLogs string = "false"
+	this.AwsEksVpcCniEnablePolicyEventLogs = &awsEksVpcCniEnablePolicyEventLogs
+	var awsEksVpcCniNetworkPolicyLogLevel string = "info"
+	this.AwsEksVpcCniNetworkPolicyLogLevel = &awsEksVpcCniNetworkPolicyLogLevel
 	var awsEksEc2Ami string = "AmazonLinux2023"
 	this.AwsEksEc2Ami = &awsEksEc2Ami
 	var awsEksKarpenterPrivatePoolCpuManagerPolicyStatic bool = false
@@ -200,6 +210,10 @@ func NewClusterAdvancedSettingsWithDefaults() *ClusterAdvancedSettings {
 	this.AwsEksEfsTransitionToIa = &awsEksEfsTransitionToIa
 	var clusterZonesCount int32 = 3
 	this.ClusterZonesCount = &clusterZonesCount
+	var awsEksVpcCniEnablePolicyEventLogs string = "false"
+	this.AwsEksVpcCniEnablePolicyEventLogs = &awsEksVpcCniEnablePolicyEventLogs
+	var awsEksVpcCniNetworkPolicyLogLevel string = "info"
+	this.AwsEksVpcCniNetworkPolicyLogLevel = &awsEksVpcCniNetworkPolicyLogLevel
 	var awsEksEc2Ami string = "AmazonLinux2023"
 	this.AwsEksEc2Ami = &awsEksEc2Ami
 	var awsEksKarpenterPrivatePoolCpuManagerPolicyStatic bool = false
@@ -1557,6 +1571,70 @@ func (o *ClusterAdvancedSettings) SetAwsEksEc2MetadataImds(v string) {
 	o.AwsEksEc2MetadataImds = &v
 }
 
+// GetAwsEksVpcCniEnablePolicyEventLogs returns the AwsEksVpcCniEnablePolicyEventLogs field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetAwsEksVpcCniEnablePolicyEventLogs() string {
+	if o == nil || IsNil(o.AwsEksVpcCniEnablePolicyEventLogs) {
+		var ret string
+		return ret
+	}
+	return *o.AwsEksVpcCniEnablePolicyEventLogs
+}
+
+// GetAwsEksVpcCniEnablePolicyEventLogsOk returns a tuple with the AwsEksVpcCniEnablePolicyEventLogs field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetAwsEksVpcCniEnablePolicyEventLogsOk() (*string, bool) {
+	if o == nil || IsNil(o.AwsEksVpcCniEnablePolicyEventLogs) {
+		return nil, false
+	}
+	return o.AwsEksVpcCniEnablePolicyEventLogs, true
+}
+
+// HasAwsEksVpcCniEnablePolicyEventLogs returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasAwsEksVpcCniEnablePolicyEventLogs() bool {
+	if o != nil && !IsNil(o.AwsEksVpcCniEnablePolicyEventLogs) {
+		return true
+	}
+
+	return false
+}
+
+// SetAwsEksVpcCniEnablePolicyEventLogs gets a reference to the given string and assigns it to the AwsEksVpcCniEnablePolicyEventLogs field.
+func (o *ClusterAdvancedSettings) SetAwsEksVpcCniEnablePolicyEventLogs(v string) {
+	o.AwsEksVpcCniEnablePolicyEventLogs = &v
+}
+
+// GetAwsEksVpcCniNetworkPolicyLogLevel returns the AwsEksVpcCniNetworkPolicyLogLevel field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetAwsEksVpcCniNetworkPolicyLogLevel() string {
+	if o == nil || IsNil(o.AwsEksVpcCniNetworkPolicyLogLevel) {
+		var ret string
+		return ret
+	}
+	return *o.AwsEksVpcCniNetworkPolicyLogLevel
+}
+
+// GetAwsEksVpcCniNetworkPolicyLogLevelOk returns a tuple with the AwsEksVpcCniNetworkPolicyLogLevel field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetAwsEksVpcCniNetworkPolicyLogLevelOk() (*string, bool) {
+	if o == nil || IsNil(o.AwsEksVpcCniNetworkPolicyLogLevel) {
+		return nil, false
+	}
+	return o.AwsEksVpcCniNetworkPolicyLogLevel, true
+}
+
+// HasAwsEksVpcCniNetworkPolicyLogLevel returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasAwsEksVpcCniNetworkPolicyLogLevel() bool {
+	if o != nil && !IsNil(o.AwsEksVpcCniNetworkPolicyLogLevel) {
+		return true
+	}
+
+	return false
+}
+
+// SetAwsEksVpcCniNetworkPolicyLogLevel gets a reference to the given string and assigns it to the AwsEksVpcCniNetworkPolicyLogLevel field.
+func (o *ClusterAdvancedSettings) SetAwsEksVpcCniNetworkPolicyLogLevel(v string) {
+	o.AwsEksVpcCniNetworkPolicyLogLevel = &v
+}
+
 // GetAwsEksEc2Ami returns the AwsEksEc2Ami field value if set, zero value otherwise.
 func (o *ClusterAdvancedSettings) GetAwsEksEc2Ami() string {
 	if o == nil || IsNil(o.AwsEksEc2Ami) {
@@ -2074,6 +2152,49 @@ func (o *ClusterAdvancedSettings) UnsetEnvoyGatewayApiRetryPerTryTimeoutSeconds(
 	o.EnvoyGatewayApiRetryPerTryTimeoutSeconds.Unset()
 }
 
+// GetEnvoyGatewayApiHttpMaxRequestHeadersCount returns the EnvoyGatewayApiHttpMaxRequestHeadersCount field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ClusterAdvancedSettings) GetEnvoyGatewayApiHttpMaxRequestHeadersCount() int32 {
+	if o == nil || IsNil(o.EnvoyGatewayApiHttpMaxRequestHeadersCount.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.EnvoyGatewayApiHttpMaxRequestHeadersCount.Get()
+}
+
+// GetEnvoyGatewayApiHttpMaxRequestHeadersCountOk returns a tuple with the EnvoyGatewayApiHttpMaxRequestHeadersCount field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ClusterAdvancedSettings) GetEnvoyGatewayApiHttpMaxRequestHeadersCountOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.EnvoyGatewayApiHttpMaxRequestHeadersCount.Get(), o.EnvoyGatewayApiHttpMaxRequestHeadersCount.IsSet()
+}
+
+// HasEnvoyGatewayApiHttpMaxRequestHeadersCount returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasEnvoyGatewayApiHttpMaxRequestHeadersCount() bool {
+	if o != nil && o.EnvoyGatewayApiHttpMaxRequestHeadersCount.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvoyGatewayApiHttpMaxRequestHeadersCount gets a reference to the given NullableInt32 and assigns it to the EnvoyGatewayApiHttpMaxRequestHeadersCount field.
+func (o *ClusterAdvancedSettings) SetEnvoyGatewayApiHttpMaxRequestHeadersCount(v int32) {
+	o.EnvoyGatewayApiHttpMaxRequestHeadersCount.Set(&v)
+}
+
+// SetEnvoyGatewayApiHttpMaxRequestHeadersCountNil sets the value for EnvoyGatewayApiHttpMaxRequestHeadersCount to be an explicit nil
+func (o *ClusterAdvancedSettings) SetEnvoyGatewayApiHttpMaxRequestHeadersCountNil() {
+	o.EnvoyGatewayApiHttpMaxRequestHeadersCount.Set(nil)
+}
+
+// UnsetEnvoyGatewayApiHttpMaxRequestHeadersCount ensures that no value is present for EnvoyGatewayApiHttpMaxRequestHeadersCount, not even an explicit nil
+func (o *ClusterAdvancedSettings) UnsetEnvoyGatewayApiHttpMaxRequestHeadersCount() {
+	o.EnvoyGatewayApiHttpMaxRequestHeadersCount.Unset()
+}
+
 // GetEnvoyEnablePostQuantumKeyExchange returns the EnvoyEnablePostQuantumKeyExchange field value if set, zero value otherwise.
 func (o *ClusterAdvancedSettings) GetEnvoyEnablePostQuantumKeyExchange() bool {
 	if o == nil || IsNil(o.EnvoyEnablePostQuantumKeyExchange) {
@@ -2466,6 +2587,12 @@ func (o ClusterAdvancedSettings) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AwsEksEc2MetadataImds) {
 		toSerialize["aws.eks.ec2.metadata_imds"] = o.AwsEksEc2MetadataImds
 	}
+	if !IsNil(o.AwsEksVpcCniEnablePolicyEventLogs) {
+		toSerialize["aws.eks.vpc_cni.enable_policy_event_logs"] = o.AwsEksVpcCniEnablePolicyEventLogs
+	}
+	if !IsNil(o.AwsEksVpcCniNetworkPolicyLogLevel) {
+		toSerialize["aws.eks.vpc_cni.network_policy_log_level"] = o.AwsEksVpcCniNetworkPolicyLogLevel
+	}
 	if !IsNil(o.AwsEksEc2Ami) {
 		toSerialize["aws.eks.ec2.ami"] = o.AwsEksEc2Ami
 	}
@@ -2507,6 +2634,9 @@ func (o ClusterAdvancedSettings) ToMap() (map[string]interface{}, error) {
 	}
 	if o.EnvoyGatewayApiRetryPerTryTimeoutSeconds.IsSet() {
 		toSerialize["envoy.gateway_api.retry.per_try_timeout_seconds"] = o.EnvoyGatewayApiRetryPerTryTimeoutSeconds.Get()
+	}
+	if o.EnvoyGatewayApiHttpMaxRequestHeadersCount.IsSet() {
+		toSerialize["envoy.gateway_api.http_max_request_headers_count"] = o.EnvoyGatewayApiHttpMaxRequestHeadersCount.Get()
 	}
 	if !IsNil(o.EnvoyEnablePostQuantumKeyExchange) {
 		toSerialize["envoy.enable_post_quantum_key_exchange"] = o.EnvoyEnablePostQuantumKeyExchange
@@ -2596,6 +2726,8 @@ func (o *ClusterAdvancedSettings) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "database.redis.allowed_cidrs")
 		delete(additionalProperties, "aws.iam.admin_group")
 		delete(additionalProperties, "aws.eks.ec2.metadata_imds")
+		delete(additionalProperties, "aws.eks.vpc_cni.enable_policy_event_logs")
+		delete(additionalProperties, "aws.eks.vpc_cni.network_policy_log_level")
 		delete(additionalProperties, "aws.eks.ec2.ami")
 		delete(additionalProperties, "aws.eks.karpenter.private_pool.cpu_manager_policy_static")
 		delete(additionalProperties, "pleco.resources_ttl")
@@ -2610,6 +2742,7 @@ func (o *ClusterAdvancedSettings) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "envoy.gateway_api.retry.retry_on")
 		delete(additionalProperties, "envoy.gateway_api.retry.http_status_codes")
 		delete(additionalProperties, "envoy.gateway_api.retry.per_try_timeout_seconds")
+		delete(additionalProperties, "envoy.gateway_api.http_max_request_headers_count")
 		delete(additionalProperties, "envoy.enable_post_quantum_key_exchange")
 		delete(additionalProperties, "nginx.hpa.cpu_utilization_percentage_threshold")
 		delete(additionalProperties, "nginx.hpa.min_number_instances")

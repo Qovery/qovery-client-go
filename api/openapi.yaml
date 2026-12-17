@@ -34284,7 +34284,7 @@ components:
         aws.eks.enable_efs_addon: false
         nginx.memory.limit_in_mib: 6
         envoy.gateway_api.retry.per_try_timeout_seconds: 1
-        nginx.hpa.max_number_instances: 5
+        nginx.hpa.max_number_instances: 6
         nginx.vcpu.limit_in_milli_cpu: 8
         envoy.gateway_api.http_request_timeout_seconds: 0
         loki.write.cpu_request_m: 9
@@ -34331,6 +34331,7 @@ components:
         loki.read.cpu_request_m: 7
         registry.image_retention_time: 5
         loki.write.memory_limit_mib: 4
+        envoy.gateway_api.http_max_request_headers_count: 371
         nginx.memory.request_in_mib: 9
         aws.vpc.enable_nat_gateway_secondary_eip: true
         database.mongodb.deny_any_access: true
@@ -34340,6 +34341,7 @@ components:
         aws.cloudwatch.eks_logs_types:
         - api
         - api
+        aws.eks.vpc_cni.network_policy_log_level: info
         nginx.vcpu.request_in_milli_cpu: 6
         k8s.api.allowed_public_access_cidrs:
         - k8s.api.allowed_public_access_cidrs
@@ -34352,8 +34354,9 @@ components:
         database.postgresql.deny_any_access: true
         envoy.gateway_api.http_connection_idle_timeout_seconds: 0
         envoy.gateway_api.retry.retry_on: envoy.gateway_api.retry.retry_on
-        nginx.hpa.min_number_instances: 6
+        nginx.hpa.min_number_instances: 5
         loki.single_binary.memory_limit_mib: 7
+        aws.eks.vpc_cni.enable_policy_event_logs: "false"
         loki.write.memory_request_mib: 2
         aws.eks.efs.throughput_mode: elastic
       properties:
@@ -34591,6 +34594,31 @@ components:
           - optional
           - required
           type: string
+        aws.eks.vpc_cni.enable_policy_event_logs:
+          default: "false"
+          description: |
+            AWS EKS only, Kubernetes 1.34 or later. Turns on the VPC CNI network policy agent's
+            event logs, written on each node to `/var/log/aws-routed-eni/network-policy-agent.log`
+            (not sent to CloudWatch). Send the value as a string (`"true"`, not `true`).
+            Applied on the next cluster update, which restarts the `aws-node` pods on every node.
+            `deny-only` is not available yet.
+          enum:
+          - "false"
+          - "true"
+          type: string
+        aws.eks.vpc_cni.network_policy_log_level:
+          default: info
+          description: |
+            AWS EKS only. Log level of the VPC CNI network policy agent, applied only when
+            `aws.eks.vpc_cni.enable_policy_event_logs` is `"true"`. At `info` the agent logs
+            denied connections; `debug` also logs accepted ones. While event logs are on, changing
+            the level restarts the `aws-node` pods on every node at the next cluster update.
+          enum:
+          - info
+          - debug
+          - warn
+          - error
+          type: string
         aws.eks.ec2.ami:
           default: AmazonLinux2023
           description: |
@@ -34658,6 +34686,19 @@ components:
           description: Sets the default timeout (in seconds) applied to each retry
             attempt when the service does not override it.
           minimum: 1
+          nullable: true
+          type: integer
+        envoy.gateway_api.http_max_request_headers_count:
+          description: |
+            Maximum number of request headers the cluster's public gateway accepts (Envoy `max_headers_count`).
+            When null or absent, Envoy's default of 100 applies.
+            A request with more headers gets a 431 response on HTTP/1.1 and a stream reset on HTTP/2.
+            Applies on the next cluster deploy, not on an environment deploy. Setting or unsetting it drains the open connections on the cluster's public gateway.
+            Only on managed AWS, GCP, Scaleway and Azure clusters with `k8s.deploy_api_gateway` set to true.
+            Not available on catalog-managed clusters: the key is not returned and is not kept if sent.
+            The total request header size limit (60 KiB) still applies.
+          maximum: 500
+          minimum: 100
           nullable: true
           type: integer
         envoy.enable_post_quantum_key_exchange:
