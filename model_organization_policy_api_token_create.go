@@ -31,10 +31,12 @@ type OrganizationPolicyApiTokenCreate struct {
 	// The organization role this token acts as once its policy has allowed a request. Effective access is the intersection of this role and its policy. Fixed at creation.
 	RoleId *string `json:"role_id,omitempty"`
 	// the generated token to send in 'Authorization' header prefixed by 'Token '. It is returned only here and cannot be retrieved afterwards.
-	Token                *string        `json:"token,omitempty"`
-	CreatorName          NullableString `json:"creator_name,omitempty"`
-	UserSub              *string        `json:"user_sub,omitempty"`
-	ExpiresAt            NullableTime   `json:"expires_at,omitempty"`
+	Token       *string        `json:"token,omitempty"`
+	CreatorName NullableString `json:"creator_name,omitempty"`
+	UserSub     *string        `json:"user_sub,omitempty"`
+	ExpiresAt   NullableTime   `json:"expires_at,omitempty"`
+	// The client IP ranges the token works from, as sent at creation except that a bare address is returned as a /32 or /128 and an IPv6 range in its canonical form (RFC 5952). Fixed at creation. Empty when the token works from any address; treat an absent field the same way.
+	AllowedCidrs         []string `json:"allowed_cidrs,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -417,6 +419,38 @@ func (o *OrganizationPolicyApiTokenCreate) UnsetExpiresAt() {
 	o.ExpiresAt.Unset()
 }
 
+// GetAllowedCidrs returns the AllowedCidrs field value if set, zero value otherwise.
+func (o *OrganizationPolicyApiTokenCreate) GetAllowedCidrs() []string {
+	if o == nil || IsNil(o.AllowedCidrs) {
+		var ret []string
+		return ret
+	}
+	return o.AllowedCidrs
+}
+
+// GetAllowedCidrsOk returns a tuple with the AllowedCidrs field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *OrganizationPolicyApiTokenCreate) GetAllowedCidrsOk() ([]string, bool) {
+	if o == nil || IsNil(o.AllowedCidrs) {
+		return nil, false
+	}
+	return o.AllowedCidrs, true
+}
+
+// HasAllowedCidrs returns a boolean if a field has been set.
+func (o *OrganizationPolicyApiTokenCreate) HasAllowedCidrs() bool {
+	if o != nil && !IsNil(o.AllowedCidrs) {
+		return true
+	}
+
+	return false
+}
+
+// SetAllowedCidrs gets a reference to the given []string and assigns it to the AllowedCidrs field.
+func (o *OrganizationPolicyApiTokenCreate) SetAllowedCidrs(v []string) {
+	o.AllowedCidrs = v
+}
+
 func (o OrganizationPolicyApiTokenCreate) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -455,6 +489,9 @@ func (o OrganizationPolicyApiTokenCreate) ToMap() (map[string]interface{}, error
 	}
 	if o.ExpiresAt.IsSet() {
 		toSerialize["expires_at"] = o.ExpiresAt.Get()
+	}
+	if !IsNil(o.AllowedCidrs) {
+		toSerialize["allowed_cidrs"] = o.AllowedCidrs
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -511,6 +548,7 @@ func (o *OrganizationPolicyApiTokenCreate) UnmarshalJSON(data []byte) (err error
 		delete(additionalProperties, "creator_name")
 		delete(additionalProperties, "user_sub")
 		delete(additionalProperties, "expires_at")
+		delete(additionalProperties, "allowed_cidrs")
 		o.AdditionalProperties = additionalProperties
 	}
 

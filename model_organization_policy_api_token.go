@@ -35,7 +35,9 @@ type OrganizationPolicyApiToken struct {
 	CreatorName NullableString `json:"creator_name,omitempty"`
 	ExpiresAt   NullableTime   `json:"expires_at,omitempty"`
 	// Time when token usage was last recorded. Updated periodically, so recent usage may not appear immediately. Null when no usage has been recorded.
-	LastUsedAt           NullableTime `json:"last_used_at,omitempty"`
+	LastUsedAt NullableTime `json:"last_used_at,omitempty"`
+	// The client IP ranges the token works from, as sent at creation except that a bare address is returned as a /32 or /128 and an IPv6 range in its canonical form (RFC 5952). Fixed at creation. Empty when the token works from any address; treat an absent field the same way.
+	AllowedCidrs         []string `json:"allowed_cidrs,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -429,6 +431,38 @@ func (o *OrganizationPolicyApiToken) UnsetLastUsedAt() {
 	o.LastUsedAt.Unset()
 }
 
+// GetAllowedCidrs returns the AllowedCidrs field value if set, zero value otherwise.
+func (o *OrganizationPolicyApiToken) GetAllowedCidrs() []string {
+	if o == nil || IsNil(o.AllowedCidrs) {
+		var ret []string
+		return ret
+	}
+	return o.AllowedCidrs
+}
+
+// GetAllowedCidrsOk returns a tuple with the AllowedCidrs field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *OrganizationPolicyApiToken) GetAllowedCidrsOk() ([]string, bool) {
+	if o == nil || IsNil(o.AllowedCidrs) {
+		return nil, false
+	}
+	return o.AllowedCidrs, true
+}
+
+// HasAllowedCidrs returns a boolean if a field has been set.
+func (o *OrganizationPolicyApiToken) HasAllowedCidrs() bool {
+	if o != nil && !IsNil(o.AllowedCidrs) {
+		return true
+	}
+
+	return false
+}
+
+// SetAllowedCidrs gets a reference to the given []string and assigns it to the AllowedCidrs field.
+func (o *OrganizationPolicyApiToken) SetAllowedCidrs(v []string) {
+	o.AllowedCidrs = v
+}
+
 func (o OrganizationPolicyApiToken) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -467,6 +501,9 @@ func (o OrganizationPolicyApiToken) ToMap() (map[string]interface{}, error) {
 	}
 	if o.LastUsedAt.IsSet() {
 		toSerialize["last_used_at"] = o.LastUsedAt.Get()
+	}
+	if !IsNil(o.AllowedCidrs) {
+		toSerialize["allowed_cidrs"] = o.AllowedCidrs
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -523,6 +560,7 @@ func (o *OrganizationPolicyApiToken) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "creator_name")
 		delete(additionalProperties, "expires_at")
 		delete(additionalProperties, "last_used_at")
+		delete(additionalProperties, "allowed_cidrs")
 		o.AdditionalProperties = additionalProperties
 	}
 

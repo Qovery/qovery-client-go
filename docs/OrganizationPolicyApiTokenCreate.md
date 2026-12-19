@@ -15,6 +15,7 @@ Name | Type | Description | Notes
 **CreatorName** | Pointer to **NullableString** |  | [optional] 
 **UserSub** | Pointer to **string** |  | [optional] 
 **ExpiresAt** | Pointer to **NullableTime** |  | [optional] 
+**AllowedCidrs** | Pointer to **[]string** | The client IP ranges the token works from, as sent at creation except that a bare address is returned as a /32 or /128 and an IPv6 range in its canonical form (RFC 5952). Fixed at creation. Empty when the token works from any address; treat an absent field the same way. | [optional] [readonly] 
 
 ## Methods
 
@@ -320,6 +321,31 @@ HasExpiresAt returns a boolean if a field has been set.
 `func (o *OrganizationPolicyApiTokenCreate) UnsetExpiresAt()`
 
 UnsetExpiresAt ensures that no value is present for ExpiresAt, not even an explicit nil
+### GetAllowedCidrs
+
+`func (o *OrganizationPolicyApiTokenCreate) GetAllowedCidrs() []string`
+
+GetAllowedCidrs returns the AllowedCidrs field if non-nil, zero value otherwise.
+
+### GetAllowedCidrsOk
+
+`func (o *OrganizationPolicyApiTokenCreate) GetAllowedCidrsOk() (*[]string, bool)`
+
+GetAllowedCidrsOk returns a tuple with the AllowedCidrs field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetAllowedCidrs
+
+`func (o *OrganizationPolicyApiTokenCreate) SetAllowedCidrs(v []string)`
+
+SetAllowedCidrs sets AllowedCidrs field to given value.
+
+### HasAllowedCidrs
+
+`func (o *OrganizationPolicyApiTokenCreate) HasAllowedCidrs() bool`
+
+HasAllowedCidrs returns a boolean if a field has been set.
+
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

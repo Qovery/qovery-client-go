@@ -8,6 +8,7 @@ Name | Type | Description | Notes
 **Description** | Pointer to **string** |  | [optional] 
 **Scope** | Pointer to [**NullableOrganizationApiTokenScope**](OrganizationApiTokenScope.md) |  | [optional] 
 **RoleId** | **NullableString** | the roleId provided by the \&quot;List organization custom roles\&quot; endpoint. | 
+**AllowedCidrs** | Pointer to **[]string** | The client IP ranges the token works from, one IPv4 or IPv6 address or CIDR per entry. A request with the token from any other address is refused with 403 and the error code &#x60;IP_NOT_ALLOWED&#x60;. Empty or absent: the token works from any address. Qovery&#39;s API is reached over IPv4 only today, so an IPv6 range matches no request yet.  Set at creation only: no route changes them. To change them, create a new token and delete the old one.  The server keeps each entry as sent, with two exceptions: a bare address becomes a /32 or /128, and an IPv6 range is written in its canonical form (RFC 5952). It never masks a range: one with host bits set, such as &#x60;203.0.113.7/24&#x60;, is refused, and so is an entry that repeats an earlier one. It also refuses a &#x60;/0&#x60;; private, loopback, link-local, shared (CGNAT), unique local (ULA) and multicast ranges; and any range that holds one of Qovery&#39;s own egress addresses (&#x60;GET /api/ips&#x60;). A refused entry makes the request fail with 400, which lists every refused entry, and nothing is created.  When the request itself is made with a token that has ranges, every range must sit inside that token&#39;s ranges, and the new token gets that token&#39;s ranges when the request gives none.  Once organizations can set an IP allowlist of their own, a request with the token must come from an address both allow. | [optional] 
 
 ## Methods
 
@@ -138,6 +139,31 @@ SetRoleId sets RoleId field to given value.
 `func (o *OrganizationApiTokenCreateRequest) UnsetRoleId()`
 
 UnsetRoleId ensures that no value is present for RoleId, not even an explicit nil
+### GetAllowedCidrs
+
+`func (o *OrganizationApiTokenCreateRequest) GetAllowedCidrs() []string`
+
+GetAllowedCidrs returns the AllowedCidrs field if non-nil, zero value otherwise.
+
+### GetAllowedCidrsOk
+
+`func (o *OrganizationApiTokenCreateRequest) GetAllowedCidrsOk() (*[]string, bool)`
+
+GetAllowedCidrsOk returns a tuple with the AllowedCidrs field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetAllowedCidrs
+
+`func (o *OrganizationApiTokenCreateRequest) SetAllowedCidrs(v []string)`
+
+SetAllowedCidrs sets AllowedCidrs field to given value.
+
+### HasAllowedCidrs
+
+`func (o *OrganizationApiTokenCreateRequest) HasAllowedCidrs() bool`
+
+HasAllowedCidrs returns a boolean if a field has been set.
+
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

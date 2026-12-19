@@ -27,8 +27,10 @@ type OrganizationPolicyApiTokenCreateRequest struct {
 	// Open Policy Agent (rego) rule definitions, without a `package` declaration: Qovery prepends a per-token package so that one token's rules cannot authorize another's. The policy must define an `allow` rule, and the request is denied unless it evaluates to true.
 	OpaPolicy string `json:"opa_policy"`
 	// The organization role the token acts as: a default role id or a custom role id from the \"List organization custom roles\" endpoint. The role bounds what the token may do once its policy has allowed a request, so effective access is the intersection of the two, and a request the role does not permit is refused with 403. Omit it, or send null, for the organization admin role. The Owner role is refused. The role cannot be changed after creation.
-	RoleId               NullableString `json:"role_id,omitempty"`
-	ExpiresAt            NullableTime   `json:"expires_at,omitempty"`
+	RoleId    NullableString `json:"role_id,omitempty"`
+	ExpiresAt NullableTime   `json:"expires_at,omitempty"`
+	// The client IP ranges the token works from, one IPv4 or IPv6 address or CIDR per entry. A request with the token from any other address is refused with 403 and the error code `IP_NOT_ALLOWED`. Empty or absent: the token works from any address. Qovery's API is reached over IPv4 only today, so an IPv6 range matches no request yet.  Set at creation only: no route changes them. To change them, create a new token and delete the old one.  The server keeps each entry as sent, with two exceptions: a bare address becomes a /32 or /128, and an IPv6 range is written in its canonical form (RFC 5952). It never masks a range: one with host bits set, such as `203.0.113.7/24`, is refused, and so is an entry that repeats an earlier one. It also refuses a `/0`; private, loopback, link-local, shared (CGNAT), unique local (ULA) and multicast ranges; and any range that holds one of Qovery's own egress addresses (`GET /api/ips`). A refused entry makes the request fail with 400, which lists every refused entry, and nothing is created.  When the request itself is made with a token that has ranges, every range must sit inside that token's ranges, and the new token gets that token's ranges when the request gives none.  Once organizations can set an IP allowlist of their own, a request with the token must come from an address both allow.
+	AllowedCidrs         []string `json:"allowed_cidrs,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -219,6 +221,38 @@ func (o *OrganizationPolicyApiTokenCreateRequest) UnsetExpiresAt() {
 	o.ExpiresAt.Unset()
 }
 
+// GetAllowedCidrs returns the AllowedCidrs field value if set, zero value otherwise.
+func (o *OrganizationPolicyApiTokenCreateRequest) GetAllowedCidrs() []string {
+	if o == nil || IsNil(o.AllowedCidrs) {
+		var ret []string
+		return ret
+	}
+	return o.AllowedCidrs
+}
+
+// GetAllowedCidrsOk returns a tuple with the AllowedCidrs field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *OrganizationPolicyApiTokenCreateRequest) GetAllowedCidrsOk() ([]string, bool) {
+	if o == nil || IsNil(o.AllowedCidrs) {
+		return nil, false
+	}
+	return o.AllowedCidrs, true
+}
+
+// HasAllowedCidrs returns a boolean if a field has been set.
+func (o *OrganizationPolicyApiTokenCreateRequest) HasAllowedCidrs() bool {
+	if o != nil && !IsNil(o.AllowedCidrs) {
+		return true
+	}
+
+	return false
+}
+
+// SetAllowedCidrs gets a reference to the given []string and assigns it to the AllowedCidrs field.
+func (o *OrganizationPolicyApiTokenCreateRequest) SetAllowedCidrs(v []string) {
+	o.AllowedCidrs = v
+}
+
 func (o OrganizationPolicyApiTokenCreateRequest) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -239,6 +273,9 @@ func (o OrganizationPolicyApiTokenCreateRequest) ToMap() (map[string]interface{}
 	}
 	if o.ExpiresAt.IsSet() {
 		toSerialize["expires_at"] = o.ExpiresAt.Get()
+	}
+	if !IsNil(o.AllowedCidrs) {
+		toSerialize["allowed_cidrs"] = o.AllowedCidrs
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -289,6 +326,7 @@ func (o *OrganizationPolicyApiTokenCreateRequest) UnmarshalJSON(data []byte) (er
 		delete(additionalProperties, "opa_policy")
 		delete(additionalProperties, "role_id")
 		delete(additionalProperties, "expires_at")
+		delete(additionalProperties, "allowed_cidrs")
 		o.AdditionalProperties = additionalProperties
 	}
 

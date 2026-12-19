@@ -28,9 +28,11 @@ type OrganizationApiTokenCreate struct {
 	Name        *string    `json:"name,omitempty"`
 	Description *string    `json:"description,omitempty"`
 	// the generated token to send in 'Authorization' header prefixed by 'Token '
-	Token                *string `json:"token,omitempty"`
-	RoleName             *string `json:"role_name,omitempty"`
-	RoleId               *string `json:"role_id,omitempty"`
+	Token    *string `json:"token,omitempty"`
+	RoleName *string `json:"role_name,omitempty"`
+	RoleId   *string `json:"role_id,omitempty"`
+	// The client IP ranges the token works from, as sent at creation except that a bare address is returned as a /32 or /128 and an IPv6 range in its canonical form (RFC 5952). Fixed at creation. Empty when the token works from any address; treat an absent field the same way.
+	AllowedCidrs         []string `json:"allowed_cidrs,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -295,6 +297,38 @@ func (o *OrganizationApiTokenCreate) SetRoleId(v string) {
 	o.RoleId = &v
 }
 
+// GetAllowedCidrs returns the AllowedCidrs field value if set, zero value otherwise.
+func (o *OrganizationApiTokenCreate) GetAllowedCidrs() []string {
+	if o == nil || IsNil(o.AllowedCidrs) {
+		var ret []string
+		return ret
+	}
+	return o.AllowedCidrs
+}
+
+// GetAllowedCidrsOk returns a tuple with the AllowedCidrs field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *OrganizationApiTokenCreate) GetAllowedCidrsOk() ([]string, bool) {
+	if o == nil || IsNil(o.AllowedCidrs) {
+		return nil, false
+	}
+	return o.AllowedCidrs, true
+}
+
+// HasAllowedCidrs returns a boolean if a field has been set.
+func (o *OrganizationApiTokenCreate) HasAllowedCidrs() bool {
+	if o != nil && !IsNil(o.AllowedCidrs) {
+		return true
+	}
+
+	return false
+}
+
+// SetAllowedCidrs gets a reference to the given []string and assigns it to the AllowedCidrs field.
+func (o *OrganizationApiTokenCreate) SetAllowedCidrs(v []string) {
+	o.AllowedCidrs = v
+}
+
 func (o OrganizationApiTokenCreate) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -324,6 +358,9 @@ func (o OrganizationApiTokenCreate) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.RoleId) {
 		toSerialize["role_id"] = o.RoleId
+	}
+	if !IsNil(o.AllowedCidrs) {
+		toSerialize["allowed_cidrs"] = o.AllowedCidrs
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -377,6 +414,7 @@ func (o *OrganizationApiTokenCreate) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "token")
 		delete(additionalProperties, "role_name")
 		delete(additionalProperties, "role_id")
+		delete(additionalProperties, "allowed_cidrs")
 		o.AdditionalProperties = additionalProperties
 	}
 

@@ -16,7 +16,7 @@ import (
 	"fmt"
 )
 
-// OrganizationEventType Type of the organization event
+// OrganizationEventType Type of the organization event. - `IP_ALLOWLIST_REFUSED`: requests refused because their API or policy token was used from an address outside its `allowed_cidrs`. - `IP_ALLOWLIST_WOULD_REFUSE`: requests from outside the token's `allowed_cidrs` that Qovery let through, while it runs the check in report-only mode.  Both are recorded at most once an hour for the same token, client address and type, with the number of requests.
 type OrganizationEventType string
 
 // List of OrganizationEventType
@@ -84,6 +84,8 @@ const (
 	ORGANIZATIONEVENTTYPE_SKILL_LOAD                        OrganizationEventType = "SKILL_LOAD"
 	ORGANIZATIONEVENTTYPE_SKILL_PRESET_REJECTED             OrganizationEventType = "SKILL_PRESET_REJECTED"
 	ORGANIZATIONEVENTTYPE_SKILL_VIEW                        OrganizationEventType = "SKILL_VIEW"
+	ORGANIZATIONEVENTTYPE_IP_ALLOWLIST_REFUSED              OrganizationEventType = "IP_ALLOWLIST_REFUSED"
+	ORGANIZATIONEVENTTYPE_IP_ALLOWLIST_WOULD_REFUSE         OrganizationEventType = "IP_ALLOWLIST_WOULD_REFUSE"
 )
 
 // All allowed values of OrganizationEventType enum
@@ -151,6 +153,8 @@ var AllowedOrganizationEventTypeEnumValues = []OrganizationEventType{
 	"SKILL_LOAD",
 	"SKILL_PRESET_REJECTED",
 	"SKILL_VIEW",
+	"IP_ALLOWLIST_REFUSED",
+	"IP_ALLOWLIST_WOULD_REFUSE",
 }
 
 func (v *OrganizationEventType) UnmarshalJSON(src []byte) error {

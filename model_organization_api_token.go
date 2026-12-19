@@ -30,7 +30,9 @@ type OrganizationApiToken struct {
 	RoleName    *string    `json:"role_name,omitempty"`
 	RoleId      *string    `json:"role_id,omitempty"`
 	// Time when token usage was last recorded. Updated periodically, so recent usage may not appear immediately. Null when no usage has been recorded.
-	LastUsedAt           NullableTime `json:"last_used_at,omitempty"`
+	LastUsedAt NullableTime `json:"last_used_at,omitempty"`
+	// The client IP ranges the token works from, as sent at creation except that a bare address is returned as a /32 or /128 and an IPv6 range in its canonical form (RFC 5952). Fixed at creation. Empty when the token works from any address; treat an absent field the same way.
+	AllowedCidrs         []string `json:"allowed_cidrs,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -306,6 +308,38 @@ func (o *OrganizationApiToken) UnsetLastUsedAt() {
 	o.LastUsedAt.Unset()
 }
 
+// GetAllowedCidrs returns the AllowedCidrs field value if set, zero value otherwise.
+func (o *OrganizationApiToken) GetAllowedCidrs() []string {
+	if o == nil || IsNil(o.AllowedCidrs) {
+		var ret []string
+		return ret
+	}
+	return o.AllowedCidrs
+}
+
+// GetAllowedCidrsOk returns a tuple with the AllowedCidrs field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *OrganizationApiToken) GetAllowedCidrsOk() ([]string, bool) {
+	if o == nil || IsNil(o.AllowedCidrs) {
+		return nil, false
+	}
+	return o.AllowedCidrs, true
+}
+
+// HasAllowedCidrs returns a boolean if a field has been set.
+func (o *OrganizationApiToken) HasAllowedCidrs() bool {
+	if o != nil && !IsNil(o.AllowedCidrs) {
+		return true
+	}
+
+	return false
+}
+
+// SetAllowedCidrs gets a reference to the given []string and assigns it to the AllowedCidrs field.
+func (o *OrganizationApiToken) SetAllowedCidrs(v []string) {
+	o.AllowedCidrs = v
+}
+
 func (o OrganizationApiToken) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -335,6 +369,9 @@ func (o OrganizationApiToken) ToMap() (map[string]interface{}, error) {
 	}
 	if o.LastUsedAt.IsSet() {
 		toSerialize["last_used_at"] = o.LastUsedAt.Get()
+	}
+	if !IsNil(o.AllowedCidrs) {
+		toSerialize["allowed_cidrs"] = o.AllowedCidrs
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -388,6 +425,7 @@ func (o *OrganizationApiToken) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "role_name")
 		delete(additionalProperties, "role_id")
 		delete(additionalProperties, "last_used_at")
+		delete(additionalProperties, "allowed_cidrs")
 		o.AdditionalProperties = additionalProperties
 	}
 

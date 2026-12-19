@@ -12,6 +12,7 @@ Name | Type | Description | Notes
 **Token** | Pointer to **string** | the generated token to send in &#39;Authorization&#39; header prefixed by &#39;Token &#39; | [optional] 
 **RoleName** | Pointer to **string** |  | [optional] 
 **RoleId** | Pointer to **string** |  | [optional] 
+**AllowedCidrs** | Pointer to **[]string** | The client IP ranges the token works from, as sent at creation except that a bare address is returned as a /32 or /128 and an IPv6 range in its canonical form (RFC 5952). Fixed at creation. Empty when the token works from any address; treat an absent field the same way. | [optional] [readonly] 
 
 ## Methods
 
@@ -221,6 +222,31 @@ SetRoleId sets RoleId field to given value.
 `func (o *OrganizationApiTokenCreate) HasRoleId() bool`
 
 HasRoleId returns a boolean if a field has been set.
+
+### GetAllowedCidrs
+
+`func (o *OrganizationApiTokenCreate) GetAllowedCidrs() []string`
+
+GetAllowedCidrs returns the AllowedCidrs field if non-nil, zero value otherwise.
+
+### GetAllowedCidrsOk
+
+`func (o *OrganizationApiTokenCreate) GetAllowedCidrsOk() (*[]string, bool)`
+
+GetAllowedCidrsOk returns a tuple with the AllowedCidrs field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetAllowedCidrs
+
+`func (o *OrganizationApiTokenCreate) SetAllowedCidrs(v []string)`
+
+SetAllowedCidrs sets AllowedCidrs field to given value.
+
+### HasAllowedCidrs
+
+`func (o *OrganizationApiTokenCreate) HasAllowedCidrs() bool`
+
+HasAllowedCidrs returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
