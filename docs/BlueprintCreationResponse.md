@@ -8,8 +8,9 @@ Name | Type | Description | Notes
 **CatalogUrl** | **string** | URL to the blueprint catalog entry | 
 **Tag** | **string** |  | 
 **EnvironmentId** | **string** |  | 
-**DeploymentId** | **string** | Identifier of the dispatch started by this creation. Resolve its status with GET /blueprint/{blueprintId}, and match it against &#x60;latest_deployment.id&#x60; there to confirm that dispatch is this one rather than a later re-dispatch. | 
-**ExecutionId** | **string** | Engine execution identifier for this dispatch | 
+**DeploymentId** | **string** | Identifier of the dispatch started by this creation. Resolve its status with GET /blueprint/{blueprintId}, and match it against &#x60;latest_deployment.id&#x60; there to confirm that dispatch is this one rather than a later re-dispatch. For a stack: the stack deployment. It covers member creation and the deployment of every stage, and &#x60;latest_deployment.id&#x60; matches it. | 
+**ExecutionId** | **string** | Engine execution identifier for this dispatch. For a stack: the first member&#39;s dispatch. Follow the stack with GET /blueprint/{blueprintId}, whose &#x60;latest_deployment.execution_id&#x60; is the execution running now. | 
+**Kind** | Pointer to **string** | The kind the blueprint&#39;s manifest declares. Absent on API servers older than stacks: read it as &#x60;ServiceBlueprint&#x60;. | [optional] 
 
 ## Methods
 
@@ -149,6 +150,31 @@ and a boolean to check if the value has been set.
 
 SetExecutionId sets ExecutionId field to given value.
 
+
+### GetKind
+
+`func (o *BlueprintCreationResponse) GetKind() string`
+
+GetKind returns the Kind field if non-nil, zero value otherwise.
+
+### GetKindOk
+
+`func (o *BlueprintCreationResponse) GetKindOk() (*string, bool)`
+
+GetKindOk returns a tuple with the Kind field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetKind
+
+`func (o *BlueprintCreationResponse) SetKind(v string)`
+
+SetKind sets Kind field to given value.
+
+### HasKind
+
+`func (o *BlueprintCreationResponse) HasKind() bool`
+
+HasKind returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

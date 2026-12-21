@@ -23,9 +23,11 @@ var _ MappedNullable = &BlueprintResponse{}
 type BlueprintResponse struct {
 	Id string `json:"id"`
 	// URL to the blueprint catalog entry
-	CatalogUrl           string `json:"catalog_url"`
-	Tag                  string `json:"tag"`
-	EnvironmentId        string `json:"environment_id"`
+	CatalogUrl    string `json:"catalog_url"`
+	Tag           string `json:"tag"`
+	EnvironmentId string `json:"environment_id"`
+	// The kind the blueprint's manifest declares. Absent on API servers older than stacks: read it as `ServiceBlueprint`.
+	Kind                 *string `json:"kind,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -148,6 +150,38 @@ func (o *BlueprintResponse) SetEnvironmentId(v string) {
 	o.EnvironmentId = v
 }
 
+// GetKind returns the Kind field value if set, zero value otherwise.
+func (o *BlueprintResponse) GetKind() string {
+	if o == nil || IsNil(o.Kind) {
+		var ret string
+		return ret
+	}
+	return *o.Kind
+}
+
+// GetKindOk returns a tuple with the Kind field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *BlueprintResponse) GetKindOk() (*string, bool) {
+	if o == nil || IsNil(o.Kind) {
+		return nil, false
+	}
+	return o.Kind, true
+}
+
+// HasKind returns a boolean if a field has been set.
+func (o *BlueprintResponse) HasKind() bool {
+	if o != nil && !IsNil(o.Kind) {
+		return true
+	}
+
+	return false
+}
+
+// SetKind gets a reference to the given string and assigns it to the Kind field.
+func (o *BlueprintResponse) SetKind(v string) {
+	o.Kind = &v
+}
+
 func (o BlueprintResponse) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -162,6 +196,9 @@ func (o BlueprintResponse) ToMap() (map[string]interface{}, error) {
 	toSerialize["catalog_url"] = o.CatalogUrl
 	toSerialize["tag"] = o.Tag
 	toSerialize["environment_id"] = o.EnvironmentId
+	if !IsNil(o.Kind) {
+		toSerialize["kind"] = o.Kind
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -212,6 +249,7 @@ func (o *BlueprintResponse) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "catalog_url")
 		delete(additionalProperties, "tag")
 		delete(additionalProperties, "environment_id")
+		delete(additionalProperties, "kind")
 		o.AdditionalProperties = additionalProperties
 	}
 

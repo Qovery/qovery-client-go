@@ -23,15 +23,19 @@ var _ MappedNullable = &BlueprintDeploymentStatusResponse{}
 // BlueprintDeploymentStatusResponse struct for BlueprintDeploymentStatusResponse
 type BlueprintDeploymentStatusResponse struct {
 	Id string `json:"id"`
-	// Engine execution identifier for this dispatch
+	// Engine execution identifier for this dispatch. For a stack: the execution running now, a member's dispatch while `phase` is `CREATING_MEMBERS`, then the stages' deployment. Once the stack deployment ends, the last one that ran. On a redeploy with no member left to create, it holds the deployment request id until the first engine execution starts.
 	ExecutionId string `json:"execution_id"`
-	// Status of the dispatch. Only the states a blueprint dispatch can reach, which is a subset of the deployment statuses used elsewhere in the API.
+	// Status of the dispatch. Only the states a blueprint dispatch can reach, which is a subset of the deployment statuses used elsewhere in the API. For a stack, only three of these values are sent: `DEPLOYING` while any phase runs (`CREATING_MEMBERS`, `DEPLOYING_STAGES` or `DELETING`); `RUNNING` once every stage is deployed (with `deploy=false`, once every member exists); `FAILED` when a phase fails, with `phase` and `failed_member` saying where. A stack never shows another value. A finished deletion leaves no stack: GET /blueprint/{blueprintId} returns 404.
 	Status    string    `json:"status"`
 	StartedAt time.Time `json:"started_at"`
 	// When the dispatch reached a terminal state. Null while it is still running.
 	TerminatedAt NullableTime `json:"terminated_at"`
-	// The engine's failure message. Null unless the dispatch failed.
-	ErrorMessage         NullableString `json:"error_message"`
+	// The engine's failure message. Null unless the dispatch failed. For a stack, the engine's message, or Qovery's own when the failure isn't the engine's.
+	ErrorMessage NullableString `json:"error_message"`
+	// For a stack, the step the stack deployment is in, or the step it ended in. `CREATING_MEMBERS` dispatches the members. `DEPLOYING_STAGES` runs one deployment over the stages the stack owns, in order. `DELETING` deletes them in reverse order. Null for a `ServiceBlueprint`, absent on API servers older than stacks.
+	Phase NullableString `json:"phase,omitempty"`
+	// The `stage` of the member that failed, as in `members[].stage`. Null unless a stack deployment failed.
+	FailedMember         NullableString `json:"failed_member,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -208,6 +212,92 @@ func (o *BlueprintDeploymentStatusResponse) SetErrorMessage(v string) {
 	o.ErrorMessage.Set(&v)
 }
 
+// GetPhase returns the Phase field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *BlueprintDeploymentStatusResponse) GetPhase() string {
+	if o == nil || IsNil(o.Phase.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.Phase.Get()
+}
+
+// GetPhaseOk returns a tuple with the Phase field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *BlueprintDeploymentStatusResponse) GetPhaseOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Phase.Get(), o.Phase.IsSet()
+}
+
+// HasPhase returns a boolean if a field has been set.
+func (o *BlueprintDeploymentStatusResponse) HasPhase() bool {
+	if o != nil && o.Phase.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetPhase gets a reference to the given NullableString and assigns it to the Phase field.
+func (o *BlueprintDeploymentStatusResponse) SetPhase(v string) {
+	o.Phase.Set(&v)
+}
+
+// SetPhaseNil sets the value for Phase to be an explicit nil
+func (o *BlueprintDeploymentStatusResponse) SetPhaseNil() {
+	o.Phase.Set(nil)
+}
+
+// UnsetPhase ensures that no value is present for Phase, not even an explicit nil
+func (o *BlueprintDeploymentStatusResponse) UnsetPhase() {
+	o.Phase.Unset()
+}
+
+// GetFailedMember returns the FailedMember field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *BlueprintDeploymentStatusResponse) GetFailedMember() string {
+	if o == nil || IsNil(o.FailedMember.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.FailedMember.Get()
+}
+
+// GetFailedMemberOk returns a tuple with the FailedMember field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *BlueprintDeploymentStatusResponse) GetFailedMemberOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.FailedMember.Get(), o.FailedMember.IsSet()
+}
+
+// HasFailedMember returns a boolean if a field has been set.
+func (o *BlueprintDeploymentStatusResponse) HasFailedMember() bool {
+	if o != nil && o.FailedMember.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetFailedMember gets a reference to the given NullableString and assigns it to the FailedMember field.
+func (o *BlueprintDeploymentStatusResponse) SetFailedMember(v string) {
+	o.FailedMember.Set(&v)
+}
+
+// SetFailedMemberNil sets the value for FailedMember to be an explicit nil
+func (o *BlueprintDeploymentStatusResponse) SetFailedMemberNil() {
+	o.FailedMember.Set(nil)
+}
+
+// UnsetFailedMember ensures that no value is present for FailedMember, not even an explicit nil
+func (o *BlueprintDeploymentStatusResponse) UnsetFailedMember() {
+	o.FailedMember.Unset()
+}
+
 func (o BlueprintDeploymentStatusResponse) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -224,6 +314,12 @@ func (o BlueprintDeploymentStatusResponse) ToMap() (map[string]interface{}, erro
 	toSerialize["started_at"] = o.StartedAt
 	toSerialize["terminated_at"] = o.TerminatedAt.Get()
 	toSerialize["error_message"] = o.ErrorMessage.Get()
+	if o.Phase.IsSet() {
+		toSerialize["phase"] = o.Phase.Get()
+	}
+	if o.FailedMember.IsSet() {
+		toSerialize["failed_member"] = o.FailedMember.Get()
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -278,6 +374,8 @@ func (o *BlueprintDeploymentStatusResponse) UnmarshalJSON(data []byte) (err erro
 		delete(additionalProperties, "started_at")
 		delete(additionalProperties, "terminated_at")
 		delete(additionalProperties, "error_message")
+		delete(additionalProperties, "phase")
+		delete(additionalProperties, "failed_member")
 		o.AdditionalProperties = additionalProperties
 	}
 

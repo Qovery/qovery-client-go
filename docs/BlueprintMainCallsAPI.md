@@ -7,6 +7,7 @@ Method | HTTP request | Description
 [**CheckBlueprintUpdate**](BlueprintMainCallsAPI.md#CheckBlueprintUpdate) | **Get** /blueprint/{blueprintId}/update | Check if a blueprint service has an available update
 [**CreateBlueprint**](BlueprintMainCallsAPI.md#CreateBlueprint) | **Post** /environment/{environmentId}/blueprint | Create a blueprint service in an environment
 [**CreateBlueprintDeployment**](BlueprintMainCallsAPI.md#CreateBlueprintDeployment) | **Post** /environment/{environmentId}/blueprintDeployment | Create a blueprint service and report the dispatch it started
+[**DeleteBlueprint**](BlueprintMainCallsAPI.md#DeleteBlueprint) | **Delete** /blueprint/{blueprintId} | Delete a blueprint and the services it created
 [**DeployBlueprint**](BlueprintMainCallsAPI.md#DeployBlueprint) | **Post** /blueprint/{blueprintId}/deploy | Deploy (apply) the current blueprint spec
 [**GetBlueprint**](BlueprintMainCallsAPI.md#GetBlueprint) | **Get** /blueprint/{blueprintId} | Get a blueprint service and the status of its latest dispatch
 [**GetBlueprintCatalog**](BlueprintMainCallsAPI.md#GetBlueprintCatalog) | **Get** /organization/{organizationId}/blueprint/catalog | Get the blueprint service catalog
@@ -229,6 +230,74 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
 - **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## DeleteBlueprint
+
+> DeleteBlueprint(ctx, blueprintId).Execute()
+
+Delete a blueprint and the services it created
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/qovery/qovery-client-go"
+)
+
+func main() {
+	blueprintId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Blueprint ID
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	r, err := apiClient.BlueprintMainCallsAPI.DeleteBlueprint(context.Background(), blueprintId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `BlueprintMainCallsAPI.DeleteBlueprint``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**blueprintId** | **string** | Blueprint ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiDeleteBlueprintRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+ (empty response body)
+
+### Authorization
+
+[ApiKeyAuth](../README.md#ApiKeyAuth), [bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
 - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)

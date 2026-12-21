@@ -186,6 +186,7 @@ Class | Method | HTTP request | Description
 *BlueprintMainCallsAPI* | [**CheckBlueprintUpdate**](docs/BlueprintMainCallsAPI.md#checkblueprintupdate) | **Get** /blueprint/{blueprintId}/update | Check if a blueprint service has an available update
 *BlueprintMainCallsAPI* | [**CreateBlueprint**](docs/BlueprintMainCallsAPI.md#createblueprint) | **Post** /environment/{environmentId}/blueprint | Create a blueprint service in an environment
 *BlueprintMainCallsAPI* | [**CreateBlueprintDeployment**](docs/BlueprintMainCallsAPI.md#createblueprintdeployment) | **Post** /environment/{environmentId}/blueprintDeployment | Create a blueprint service and report the dispatch it started
+*BlueprintMainCallsAPI* | [**DeleteBlueprint**](docs/BlueprintMainCallsAPI.md#deleteblueprint) | **Delete** /blueprint/{blueprintId} | Delete a blueprint and the services it created
 *BlueprintMainCallsAPI* | [**DeployBlueprint**](docs/BlueprintMainCallsAPI.md#deployblueprint) | **Post** /blueprint/{blueprintId}/deploy | Deploy (apply) the current blueprint spec
 *BlueprintMainCallsAPI* | [**GetBlueprint**](docs/BlueprintMainCallsAPI.md#getblueprint) | **Get** /blueprint/{blueprintId} | Get a blueprint service and the status of its latest dispatch
 *BlueprintMainCallsAPI* | [**GetBlueprintCatalog**](docs/BlueprintMainCallsAPI.md#getblueprintcatalog) | **Get** /organization/{organizationId}/blueprint/catalog | Get the blueprint service catalog
@@ -865,6 +866,8 @@ Class | Method | HTTP request | Description
  - [BlueprintReadmeResponse](docs/BlueprintReadmeResponse.md)
  - [BlueprintResponse](docs/BlueprintResponse.md)
  - [BlueprintSpecOverrides](docs/BlueprintSpecOverrides.md)
+ - [BlueprintStackMemberResponse](docs/BlueprintStackMemberResponse.md)
+ - [BlueprintStageSourceRequest](docs/BlueprintStageSourceRequest.md)
  - [BlueprintUpdateEngineDiff](docs/BlueprintUpdateEngineDiff.md)
  - [BlueprintUpdateEngineFieldChange](docs/BlueprintUpdateEngineFieldChange.md)
  - [BlueprintUpdateNewMajorVersion](docs/BlueprintUpdateNewMajorVersion.md)

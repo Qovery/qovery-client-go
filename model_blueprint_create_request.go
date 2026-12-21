@@ -28,8 +28,12 @@ type BlueprintCreateRequest struct {
 	// Icon URL for the service
 	Icon string `json:"icon"`
 	// Variable overrides for the blueprint
-	Variables            []BlueprintVariableRequest     `json:"variables,omitempty"`
-	SpecOverrides        NullableBlueprintSpecOverrides `json:"spec_overrides,omitempty"`
+	Variables     []BlueprintVariableRequest     `json:"variables,omitempty"`
+	SpecOverrides NullableBlueprintSpecOverrides `json:"spec_overrides,omitempty"`
+	// The kind of blueprint the caller expects at `tag`. It is an acknowledgement and never trusted: the API reads the kind from the manifest it fetches for `tag`, and a different value returns 400 before anything is written. Absent means `ServiceBlueprint`, so a stack tag sent without `kind` returns 400: a client that doesn't know stacks can't create one. For a `StackBlueprint`, `variables` holds the stack's inputs only: an input the stack wires from an earlier stage returns 400, and so does a non-null `spec_overrides`. Stacks are enabled per organization: elsewhere a stack tag returns 403.
+	Kind *string `json:"kind,omitempty"`
+	// The Build of each stage of the stack whose manifest says `source: Build`, exactly one entry per such stage. An unknown stage, a stage that isn't a Build stage, a duplicate or a missing entry returns 400, and so does a non-empty list on a `ServiceBlueprint`.
+	StageSources         []BlueprintStageSourceRequest `json:"stage_sources,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -202,6 +206,70 @@ func (o *BlueprintCreateRequest) UnsetSpecOverrides() {
 	o.SpecOverrides.Unset()
 }
 
+// GetKind returns the Kind field value if set, zero value otherwise.
+func (o *BlueprintCreateRequest) GetKind() string {
+	if o == nil || IsNil(o.Kind) {
+		var ret string
+		return ret
+	}
+	return *o.Kind
+}
+
+// GetKindOk returns a tuple with the Kind field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *BlueprintCreateRequest) GetKindOk() (*string, bool) {
+	if o == nil || IsNil(o.Kind) {
+		return nil, false
+	}
+	return o.Kind, true
+}
+
+// HasKind returns a boolean if a field has been set.
+func (o *BlueprintCreateRequest) HasKind() bool {
+	if o != nil && !IsNil(o.Kind) {
+		return true
+	}
+
+	return false
+}
+
+// SetKind gets a reference to the given string and assigns it to the Kind field.
+func (o *BlueprintCreateRequest) SetKind(v string) {
+	o.Kind = &v
+}
+
+// GetStageSources returns the StageSources field value if set, zero value otherwise.
+func (o *BlueprintCreateRequest) GetStageSources() []BlueprintStageSourceRequest {
+	if o == nil || IsNil(o.StageSources) {
+		var ret []BlueprintStageSourceRequest
+		return ret
+	}
+	return o.StageSources
+}
+
+// GetStageSourcesOk returns a tuple with the StageSources field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *BlueprintCreateRequest) GetStageSourcesOk() ([]BlueprintStageSourceRequest, bool) {
+	if o == nil || IsNil(o.StageSources) {
+		return nil, false
+	}
+	return o.StageSources, true
+}
+
+// HasStageSources returns a boolean if a field has been set.
+func (o *BlueprintCreateRequest) HasStageSources() bool {
+	if o != nil && !IsNil(o.StageSources) {
+		return true
+	}
+
+	return false
+}
+
+// SetStageSources gets a reference to the given []BlueprintStageSourceRequest and assigns it to the StageSources field.
+func (o *BlueprintCreateRequest) SetStageSources(v []BlueprintStageSourceRequest) {
+	o.StageSources = v
+}
+
 func (o BlueprintCreateRequest) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -220,6 +288,12 @@ func (o BlueprintCreateRequest) ToMap() (map[string]interface{}, error) {
 	}
 	if o.SpecOverrides.IsSet() {
 		toSerialize["spec_overrides"] = o.SpecOverrides.Get()
+	}
+	if !IsNil(o.Kind) {
+		toSerialize["kind"] = o.Kind
+	}
+	if !IsNil(o.StageSources) {
+		toSerialize["stage_sources"] = o.StageSources
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -271,6 +345,8 @@ func (o *BlueprintCreateRequest) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "icon")
 		delete(additionalProperties, "variables")
 		delete(additionalProperties, "spec_overrides")
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "stage_sources")
 		o.AdditionalProperties = additionalProperties
 	}
 

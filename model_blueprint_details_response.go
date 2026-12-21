@@ -27,11 +27,15 @@ type BlueprintDetailsResponse struct {
 	CatalogUrl    string `json:"catalog_url"`
 	Tag           string `json:"tag"`
 	EnvironmentId string `json:"environment_id"`
-	// Type of the underlying service backing this blueprint
+	// Type of the underlying service backing this blueprint. `STACK` for a stack: its services are in `members`.
 	ServiceType string `json:"service_type"`
-	// The service the dispatch produced. Null while the dispatch is still running, and null if it failed.
-	ServiceId            NullableString                                   `json:"service_id"`
-	LatestDeployment     NullableBlueprintDetailsResponseLatestDeployment `json:"latest_deployment"`
+	// The service the dispatch produced. Null while the dispatch is still running, and null if it failed. Always null for a stack.
+	ServiceId        NullableString                                   `json:"service_id"`
+	LatestDeployment NullableBlueprintDetailsResponseLatestDeployment `json:"latest_deployment"`
+	// The kind the blueprint's manifest declares. Absent on API servers older than stacks: read it as `ServiceBlueprint`.
+	Kind *string `json:"kind,omitempty"`
+	// A stack's members in stage order, the order they deploy in. Empty for a `ServiceBlueprint`, absent on API servers older than stacks.
+	Members              []BlueprintStackMemberResponse `json:"members,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -258,6 +262,70 @@ func (o *BlueprintDetailsResponse) SetLatestDeployment(v BlueprintDetailsRespons
 	o.LatestDeployment.Set(&v)
 }
 
+// GetKind returns the Kind field value if set, zero value otherwise.
+func (o *BlueprintDetailsResponse) GetKind() string {
+	if o == nil || IsNil(o.Kind) {
+		var ret string
+		return ret
+	}
+	return *o.Kind
+}
+
+// GetKindOk returns a tuple with the Kind field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *BlueprintDetailsResponse) GetKindOk() (*string, bool) {
+	if o == nil || IsNil(o.Kind) {
+		return nil, false
+	}
+	return o.Kind, true
+}
+
+// HasKind returns a boolean if a field has been set.
+func (o *BlueprintDetailsResponse) HasKind() bool {
+	if o != nil && !IsNil(o.Kind) {
+		return true
+	}
+
+	return false
+}
+
+// SetKind gets a reference to the given string and assigns it to the Kind field.
+func (o *BlueprintDetailsResponse) SetKind(v string) {
+	o.Kind = &v
+}
+
+// GetMembers returns the Members field value if set, zero value otherwise.
+func (o *BlueprintDetailsResponse) GetMembers() []BlueprintStackMemberResponse {
+	if o == nil || IsNil(o.Members) {
+		var ret []BlueprintStackMemberResponse
+		return ret
+	}
+	return o.Members
+}
+
+// GetMembersOk returns a tuple with the Members field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *BlueprintDetailsResponse) GetMembersOk() ([]BlueprintStackMemberResponse, bool) {
+	if o == nil || IsNil(o.Members) {
+		return nil, false
+	}
+	return o.Members, true
+}
+
+// HasMembers returns a boolean if a field has been set.
+func (o *BlueprintDetailsResponse) HasMembers() bool {
+	if o != nil && !IsNil(o.Members) {
+		return true
+	}
+
+	return false
+}
+
+// SetMembers gets a reference to the given []BlueprintStackMemberResponse and assigns it to the Members field.
+func (o *BlueprintDetailsResponse) SetMembers(v []BlueprintStackMemberResponse) {
+	o.Members = v
+}
+
 func (o BlueprintDetailsResponse) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -276,6 +344,12 @@ func (o BlueprintDetailsResponse) ToMap() (map[string]interface{}, error) {
 	toSerialize["service_type"] = o.ServiceType
 	toSerialize["service_id"] = o.ServiceId.Get()
 	toSerialize["latest_deployment"] = o.LatestDeployment.Get()
+	if !IsNil(o.Kind) {
+		toSerialize["kind"] = o.Kind
+	}
+	if !IsNil(o.Members) {
+		toSerialize["members"] = o.Members
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -334,6 +408,8 @@ func (o *BlueprintDetailsResponse) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "service_type")
 		delete(additionalProperties, "service_id")
 		delete(additionalProperties, "latest_deployment")
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "members")
 		o.AdditionalProperties = additionalProperties
 	}
 

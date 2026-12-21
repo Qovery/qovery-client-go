@@ -64,6 +64,19 @@ func Test_qovery_BlueprintMainCallsAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test BlueprintMainCallsAPIService DeleteBlueprint", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		var blueprintId string
+
+		httpRes, err := apiClient.BlueprintMainCallsAPI.DeleteBlueprint(context.Background(), blueprintId).Execute()
+
+		require.Nil(t, err)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test BlueprintMainCallsAPIService DeployBlueprint", func(t *testing.T) {
 
 		t.Skip("skip test") // remove to run test

@@ -8,6 +8,7 @@ Name | Type | Description | Notes
 **CatalogUrl** | **string** | URL to the blueprint catalog entry | 
 **Tag** | **string** |  | 
 **EnvironmentId** | **string** |  | 
+**Kind** | Pointer to **string** | The kind the blueprint&#39;s manifest declares. Absent on API servers older than stacks: read it as &#x60;ServiceBlueprint&#x60;. | [optional] 
 
 ## Methods
 
@@ -107,6 +108,31 @@ and a boolean to check if the value has been set.
 
 SetEnvironmentId sets EnvironmentId field to given value.
 
+
+### GetKind
+
+`func (o *BlueprintResponse) GetKind() string`
+
+GetKind returns the Kind field if non-nil, zero value otherwise.
+
+### GetKindOk
+
+`func (o *BlueprintResponse) GetKindOk() (*string, bool)`
+
+GetKindOk returns a tuple with the Kind field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetKind
+
+`func (o *BlueprintResponse) SetKind(v string)`
+
+SetKind sets Kind field to given value.
+
+### HasKind
+
+`func (o *BlueprintResponse) HasKind() bool`
+
+HasKind returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

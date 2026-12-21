@@ -179,6 +179,7 @@ func (r ApiCreateBlueprintRequest) Execute() (*BlueprintResponse, *http.Response
 CreateBlueprint Create a blueprint service in an environment
 
 Instantiates a blueprint from the service catalog into the given environment. Pass `deploy=true` to trigger an immediate deployment after creation.
+The tag can name a stack: see `kind` in `BlueprintCreateRequest`. For a stack, the dispatch creates its members, and `deploy=true` then deploys its stages in one deployment. With `deploy=false` the stack deployment ends once the members exist.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param environmentId Environment ID
@@ -333,6 +334,7 @@ CreateBlueprintDeployment Create a blueprint service and report the dispatch it 
 
 Instantiates a blueprint from the service catalog into the given environment and returns the ids of the engine dispatch it started. Pass `deploy=true` to trigger an immediate deployment after creation.
 Takes the same request as POST /environment/{environmentId}/blueprint. That endpoint answers 201, which claims a service that does not exist yet: the dispatch creating the underlying Helm/Terraform service runs on a background executor after the transaction commits. This one always answers 202 and hands back `deployment_id` and `execution_id`, which GET /blueprint/{blueprintId} resolves.
+The tag can name a stack: see `kind` in `BlueprintCreateRequest`. For a stack, the dispatch creates its members, and `deploy=true` then deploys its stages in one deployment. With `deploy=false` the stack deployment ends once the members exist.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param environmentId Environment ID
@@ -459,6 +461,131 @@ func (a *BlueprintMainCallsAPIService) CreateBlueprintDeploymentExecute(r ApiCre
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+type ApiDeleteBlueprintRequest struct {
+	ctx         context.Context
+	ApiService  *BlueprintMainCallsAPIService
+	blueprintId string
+}
+
+func (r ApiDeleteBlueprintRequest) Execute() (*http.Response, error) {
+	return r.ApiService.DeleteBlueprintExecute(r)
+}
+
+/*
+DeleteBlueprint Delete a blueprint and the services it created
+
+Deletes a blueprint and the services it created.
+- A `ServiceBlueprint`: deletes its Helm or Terraform service, as the service's own delete does. The blueprint goes once the engine has deleted the service, or at once when it has no service (a failed dispatch).
+- A stack: one deletion over its members, in reverse stage order. Each stage is deleted only once every later stage is gone. A failed step stops the deletion and keeps every member not yet deleted: `latest_deployment` then shows `phase` `DELETING`, `status` `FAILED` and `failed_member`, and calling this again retries.
+- A stack whose members are being created or whose stages are being deployed returns 409: call this again once that deployment ends.
+- A `ServiceBlueprint` whose service is still being created returns 409: call this again once that dispatch ends. A creation older than 45 minutes no longer blocks the delete.
+- Allowed even when stacks are not enabled for the organization. On the blueprint of a stack member it returns 400, naming the stack.
+- Needs the same permission as deleting the services the blueprint created.
+
+A call while the deletion runs returns 202 again, so the call can be retried safely.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param blueprintId Blueprint ID
+	@return ApiDeleteBlueprintRequest
+*/
+func (a *BlueprintMainCallsAPIService) DeleteBlueprint(ctx context.Context, blueprintId string) ApiDeleteBlueprintRequest {
+	return ApiDeleteBlueprintRequest{
+		ApiService:  a,
+		ctx:         ctx,
+		blueprintId: blueprintId,
+	}
+}
+
+// Execute executes the request
+func (a *BlueprintMainCallsAPIService) DeleteBlueprintExecute(r ApiDeleteBlueprintRequest) (*http.Response, error) {
+	var (
+		localVarHTTPMethod = http.MethodDelete
+		localVarPostBody   interface{}
+		formFiles          []formFile
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "BlueprintMainCallsAPIService.DeleteBlueprint")
+	if err != nil {
+		return nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/blueprint/{blueprintId}"
+	localVarPath = strings.Replace(localVarPath, "{"+"blueprintId"+"}", url.PathEscape(parameterValueToString(r.blueprintId, "blueprintId")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["ApiKeyAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Authorization"] = key
+			}
+		}
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v ForbiddenErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
+		return localVarHTTPResponse, newErr
+	}
+
+	return localVarHTTPResponse, nil
+}
+
 type ApiDeployBlueprintRequest struct {
 	ctx         context.Context
 	ApiService  *BlueprintMainCallsAPIService
@@ -473,6 +600,7 @@ func (r ApiDeployBlueprintRequest) Execute() (*BlueprintDeploymentAckResponse, *
 DeployBlueprint Deploy (apply) the current blueprint spec
 
 Deploys the blueprint's currently saved settings to its service. Call this after saving changes with PATCH /blueprint/{blueprintId} (and, optionally, previewing them) to roll them out. No request body: it deploys whatever is currently saved on the blueprint.
+On a stack it redeploys every stage, in order. On a member of a stack, it returns 400, naming the stack.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param blueprintId Blueprint ID
@@ -1254,6 +1382,7 @@ func (r ApiPreviewBlueprintUpdateRequest) Execute() (*BlueprintUpdatePreviewResp
 PreviewBlueprintUpdate Preview a blueprint update
 
 Dry-runs a blueprint update without persisting any changes. Returns a preview ID and the resolved service type. Both `variables` and `spec_overrides` follow RFC 7396 patch semantics.
+On a stack, or on a member of a stack, it returns 400.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param blueprintId Blueprint ID
@@ -1396,6 +1525,7 @@ UpdateBlueprint Update a blueprint service
 Persists new values for a deployed blueprint service. Intended to be called after reviewing the diff returned by GET /blueprint/{blueprintId}/update.
 `variables` and `spec_overrides` follow JSON Merge Patch (RFC 7396) semantics: non-null value on a key upserts it, null value removes it, absent keys are left untouched, and passing null for the whole field leaves all existing values unchanged.
 **Note:** `name`, `tag`, and `icon` are required on every call.
+On a stack, or on a member of a stack, it returns 400.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param blueprintId Blueprint ID

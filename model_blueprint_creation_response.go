@@ -26,10 +26,12 @@ type BlueprintCreationResponse struct {
 	CatalogUrl    string `json:"catalog_url"`
 	Tag           string `json:"tag"`
 	EnvironmentId string `json:"environment_id"`
-	// Identifier of the dispatch started by this creation. Resolve its status with GET /blueprint/{blueprintId}, and match it against `latest_deployment.id` there to confirm that dispatch is this one rather than a later re-dispatch.
+	// Identifier of the dispatch started by this creation. Resolve its status with GET /blueprint/{blueprintId}, and match it against `latest_deployment.id` there to confirm that dispatch is this one rather than a later re-dispatch. For a stack: the stack deployment. It covers member creation and the deployment of every stage, and `latest_deployment.id` matches it.
 	DeploymentId string `json:"deployment_id"`
-	// Engine execution identifier for this dispatch
-	ExecutionId          string `json:"execution_id"`
+	// Engine execution identifier for this dispatch. For a stack: the first member's dispatch. Follow the stack with GET /blueprint/{blueprintId}, whose `latest_deployment.execution_id` is the execution running now.
+	ExecutionId string `json:"execution_id"`
+	// The kind the blueprint's manifest declares. Absent on API servers older than stacks: read it as `ServiceBlueprint`.
+	Kind                 *string `json:"kind,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -202,6 +204,38 @@ func (o *BlueprintCreationResponse) SetExecutionId(v string) {
 	o.ExecutionId = v
 }
 
+// GetKind returns the Kind field value if set, zero value otherwise.
+func (o *BlueprintCreationResponse) GetKind() string {
+	if o == nil || IsNil(o.Kind) {
+		var ret string
+		return ret
+	}
+	return *o.Kind
+}
+
+// GetKindOk returns a tuple with the Kind field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *BlueprintCreationResponse) GetKindOk() (*string, bool) {
+	if o == nil || IsNil(o.Kind) {
+		return nil, false
+	}
+	return o.Kind, true
+}
+
+// HasKind returns a boolean if a field has been set.
+func (o *BlueprintCreationResponse) HasKind() bool {
+	if o != nil && !IsNil(o.Kind) {
+		return true
+	}
+
+	return false
+}
+
+// SetKind gets a reference to the given string and assigns it to the Kind field.
+func (o *BlueprintCreationResponse) SetKind(v string) {
+	o.Kind = &v
+}
+
 func (o BlueprintCreationResponse) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -218,6 +252,9 @@ func (o BlueprintCreationResponse) ToMap() (map[string]interface{}, error) {
 	toSerialize["environment_id"] = o.EnvironmentId
 	toSerialize["deployment_id"] = o.DeploymentId
 	toSerialize["execution_id"] = o.ExecutionId
+	if !IsNil(o.Kind) {
+		toSerialize["kind"] = o.Kind
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -272,6 +309,7 @@ func (o *BlueprintCreationResponse) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "environment_id")
 		delete(additionalProperties, "deployment_id")
 		delete(additionalProperties, "execution_id")
+		delete(additionalProperties, "kind")
 		o.AdditionalProperties = additionalProperties
 	}
 
