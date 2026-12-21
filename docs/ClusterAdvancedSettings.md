@@ -71,6 +71,10 @@ Name | Type | Description | Notes
 **QoveryStaticIpMode** | Pointer to **bool** | To limit public access from the internet to your Kubernetes cluster endpoint. You can define whitelisted CIDR in k8s.api.allowed_public_access_cidrs. | [optional] 
 **K8sApiAllowedPublicAccessCidrs** | Pointer to **[]string** | Set custom sources to public access endpoint. Use CIDR notation to specify an IP address range  (for example, [&#39;203.0.113.5/32&#39;,&#39;203.0.100/32&#39;]) | [optional] 
 **K8sApiPodAccessEnabled** | Pointer to **bool** | Lets members with the shell or port-forward right on an environment open a shell or a port-forward to one of its pods through the cluster&#39;s Kubernetes API, instead of the Qovery relay (&#x60;qovery shell --direct&#x60;, &#x60;qovery port-forward --direct&#x60;). Takes effect after a cluster update, then one redeploy of each environment. Direct pod access must also be turned on for the organization. Only managed AWS EKS clusters, not catalog-managed, on Kubernetes 1.30 or later use it: other clusters ignore it and stay on the relay. Laptops must reach the cluster&#39;s API endpoint: see &#x60;qovery.static_ip_mode&#x60; and &#x60;k8s.api.allowed_public_access_cidrs&#x60;. When false or absent, &#x60;POST /service/{serviceId}/podAccessCredential&#x60; answers 409 with reason &#x60;setting_off&#x60; (&#x60;flag_off&#x60; first, when the organization doesn&#39;t have direct pod access), and every shell and port-forward goes through the relay.  | [optional] [default to false]
+**NetworkIsolationNewEnvironmentsIsolated** | Pointer to **bool** | Whether environments created on this cluster start with &#x60;isolated: true&#x60;. Read only when an environment is created: changing it never changes existing environments. Clones and preview environments copy their source instead, and environments discovered by ArgoCD start with &#x60;false&#x60;. Saving &#x60;true&#x60; answers 400 on cluster kinds that don&#39;t support isolation (supported: managed AWS EKS, Azure AKS, GCP GKE and Scaleway Kapsule). Turning it on (from &#x60;false&#x60; to &#x60;true&#x60;) also answers 400 while the cluster&#39;s engine doesn&#39;t apply isolation yet; saving &#x60;true&#x60; again is accepted. Not used on catalog-managed clusters.  | [optional] [default to false]
+**NetworkIsolationDisableAllPolicies** | Pointer to **bool** | The cluster-wide off switch for environment network isolation. When true, Qovery removes every isolation NetworkPolicy it created on the cluster at the next cluster deploy, and at each environment&#39;s next deploy or restart, whatever the environment&#39;s &#x60;isolated&#x60; says. Also available on catalog-managed clusters.  | [optional] [default to false]
+**NetworkIsolationAllowedNamespaces** | Pointer to **[]string** | Namespaces whose pods may open connections to isolated environments, for example the namespace of a monitoring agent. Not used on catalog-managed clusters. Saving the list answers 400 when it has: * more than 50 entries, or the same name twice; * a name that isn&#39;t a DNS-1123 label: at most 63 lowercase letters, digits and &#x60;-&#x60;, starting and ending with a letter or a digit; * a system namespace, since Qovery&#39;s own components are already allowed: &#x60;qovery&#x60;, &#x60;kube-system&#x60;, &#x60;kube-public&#x60;, &#x60;kube-node-lease&#x60;, &#x60;prometheus&#x60;, &#x60;logging&#x60;, &#x60;cert-manager&#x60;, &#x60;nginx-ingress&#x60;, and the other namespaces Qovery installs its components in; * a name in the form of a Qovery environment namespace: starting with &#x60;z&#x60;, 8 hexadecimal characters and &#x60;-&#x60;, with or without an &#x60;env-&#x60; prefix.  | [optional] [default to []]
+**NetworkIsolationAllowedCidrs** | Pointer to **[]string** | IP ranges allowed to open connections to isolated environments, IPv4 or IPv6 in CIDR notation. Not used on catalog-managed clusters. Saving the list answers 400 when it has: * more than 50 entries, or the same range twice; * a range that isn&#39;t in CIDR notation, or isn&#39;t in canonical form: no host bits set (&#x60;10.0.0.0/8&#x60;, not &#x60;10.1.2.3/8&#x60;), no leading zeros, and IPv6 in its shortest lowercase form; * a &#x60;/0&#x60; range, which holds every address; * an IPv6 range that overlaps the IPv4-mapped range &#x60;::ffff:0:0/96&#x60;: list IPv4 ranges in IPv4 notation; * on EKS, a range that overlaps the cluster&#39;s VPC range, in either direction: the cluster&#39;s nodes and pods take their addresses there.  On other providers, and on a cluster in your own VPC, Qovery doesn&#39;t know every range the cluster uses: don&#39;t list a range that holds the cluster&#39;s nodes, pods or services. On AWS, the engine checks the VPC overlap again, and an isolated deploy fails on an entry it refuses.  | [optional] [default to []]
 
 ## Methods
 
@@ -1835,6 +1839,106 @@ SetK8sApiPodAccessEnabled sets K8sApiPodAccessEnabled field to given value.
 `func (o *ClusterAdvancedSettings) HasK8sApiPodAccessEnabled() bool`
 
 HasK8sApiPodAccessEnabled returns a boolean if a field has been set.
+
+### GetNetworkIsolationNewEnvironmentsIsolated
+
+`func (o *ClusterAdvancedSettings) GetNetworkIsolationNewEnvironmentsIsolated() bool`
+
+GetNetworkIsolationNewEnvironmentsIsolated returns the NetworkIsolationNewEnvironmentsIsolated field if non-nil, zero value otherwise.
+
+### GetNetworkIsolationNewEnvironmentsIsolatedOk
+
+`func (o *ClusterAdvancedSettings) GetNetworkIsolationNewEnvironmentsIsolatedOk() (*bool, bool)`
+
+GetNetworkIsolationNewEnvironmentsIsolatedOk returns a tuple with the NetworkIsolationNewEnvironmentsIsolated field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkIsolationNewEnvironmentsIsolated
+
+`func (o *ClusterAdvancedSettings) SetNetworkIsolationNewEnvironmentsIsolated(v bool)`
+
+SetNetworkIsolationNewEnvironmentsIsolated sets NetworkIsolationNewEnvironmentsIsolated field to given value.
+
+### HasNetworkIsolationNewEnvironmentsIsolated
+
+`func (o *ClusterAdvancedSettings) HasNetworkIsolationNewEnvironmentsIsolated() bool`
+
+HasNetworkIsolationNewEnvironmentsIsolated returns a boolean if a field has been set.
+
+### GetNetworkIsolationDisableAllPolicies
+
+`func (o *ClusterAdvancedSettings) GetNetworkIsolationDisableAllPolicies() bool`
+
+GetNetworkIsolationDisableAllPolicies returns the NetworkIsolationDisableAllPolicies field if non-nil, zero value otherwise.
+
+### GetNetworkIsolationDisableAllPoliciesOk
+
+`func (o *ClusterAdvancedSettings) GetNetworkIsolationDisableAllPoliciesOk() (*bool, bool)`
+
+GetNetworkIsolationDisableAllPoliciesOk returns a tuple with the NetworkIsolationDisableAllPolicies field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkIsolationDisableAllPolicies
+
+`func (o *ClusterAdvancedSettings) SetNetworkIsolationDisableAllPolicies(v bool)`
+
+SetNetworkIsolationDisableAllPolicies sets NetworkIsolationDisableAllPolicies field to given value.
+
+### HasNetworkIsolationDisableAllPolicies
+
+`func (o *ClusterAdvancedSettings) HasNetworkIsolationDisableAllPolicies() bool`
+
+HasNetworkIsolationDisableAllPolicies returns a boolean if a field has been set.
+
+### GetNetworkIsolationAllowedNamespaces
+
+`func (o *ClusterAdvancedSettings) GetNetworkIsolationAllowedNamespaces() []string`
+
+GetNetworkIsolationAllowedNamespaces returns the NetworkIsolationAllowedNamespaces field if non-nil, zero value otherwise.
+
+### GetNetworkIsolationAllowedNamespacesOk
+
+`func (o *ClusterAdvancedSettings) GetNetworkIsolationAllowedNamespacesOk() (*[]string, bool)`
+
+GetNetworkIsolationAllowedNamespacesOk returns a tuple with the NetworkIsolationAllowedNamespaces field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkIsolationAllowedNamespaces
+
+`func (o *ClusterAdvancedSettings) SetNetworkIsolationAllowedNamespaces(v []string)`
+
+SetNetworkIsolationAllowedNamespaces sets NetworkIsolationAllowedNamespaces field to given value.
+
+### HasNetworkIsolationAllowedNamespaces
+
+`func (o *ClusterAdvancedSettings) HasNetworkIsolationAllowedNamespaces() bool`
+
+HasNetworkIsolationAllowedNamespaces returns a boolean if a field has been set.
+
+### GetNetworkIsolationAllowedCidrs
+
+`func (o *ClusterAdvancedSettings) GetNetworkIsolationAllowedCidrs() []string`
+
+GetNetworkIsolationAllowedCidrs returns the NetworkIsolationAllowedCidrs field if non-nil, zero value otherwise.
+
+### GetNetworkIsolationAllowedCidrsOk
+
+`func (o *ClusterAdvancedSettings) GetNetworkIsolationAllowedCidrsOk() (*[]string, bool)`
+
+GetNetworkIsolationAllowedCidrsOk returns a tuple with the NetworkIsolationAllowedCidrs field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkIsolationAllowedCidrs
+
+`func (o *ClusterAdvancedSettings) SetNetworkIsolationAllowedCidrs(v []string)`
+
+SetNetworkIsolationAllowedCidrs sets NetworkIsolationAllowedCidrs field to given value.
+
+### HasNetworkIsolationAllowedCidrs
+
+`func (o *ClusterAdvancedSettings) HasNetworkIsolationAllowedCidrs() bool`
+
+HasNetworkIsolationAllowedCidrs returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

@@ -153,7 +153,15 @@ type ClusterAdvancedSettings struct {
 	K8sApiAllowedPublicAccessCidrs []string `json:"k8s.api.allowed_public_access_cidrs,omitempty"`
 	// Lets members with the shell or port-forward right on an environment open a shell or a port-forward to one of its pods through the cluster's Kubernetes API, instead of the Qovery relay (`qovery shell --direct`, `qovery port-forward --direct`). Takes effect after a cluster update, then one redeploy of each environment. Direct pod access must also be turned on for the organization. Only managed AWS EKS clusters, not catalog-managed, on Kubernetes 1.30 or later use it: other clusters ignore it and stay on the relay. Laptops must reach the cluster's API endpoint: see `qovery.static_ip_mode` and `k8s.api.allowed_public_access_cidrs`. When false or absent, `POST /service/{serviceId}/podAccessCredential` answers 409 with reason `setting_off` (`flag_off` first, when the organization doesn't have direct pod access), and every shell and port-forward goes through the relay.
 	K8sApiPodAccessEnabled *bool `json:"k8s.api.pod_access.enabled,omitempty"`
-	AdditionalProperties   map[string]interface{}
+	// Whether environments created on this cluster start with `isolated: true`. Read only when an environment is created: changing it never changes existing environments. Clones and preview environments copy their source instead, and environments discovered by ArgoCD start with `false`. Saving `true` answers 400 on cluster kinds that don't support isolation (supported: managed AWS EKS, Azure AKS, GCP GKE and Scaleway Kapsule). Turning it on (from `false` to `true`) also answers 400 while the cluster's engine doesn't apply isolation yet; saving `true` again is accepted. Not used on catalog-managed clusters.
+	NetworkIsolationNewEnvironmentsIsolated *bool `json:"network.isolation.new_environments_isolated,omitempty"`
+	// The cluster-wide off switch for environment network isolation. When true, Qovery removes every isolation NetworkPolicy it created on the cluster at the next cluster deploy, and at each environment's next deploy or restart, whatever the environment's `isolated` says. Also available on catalog-managed clusters.
+	NetworkIsolationDisableAllPolicies *bool `json:"network.isolation.disable_all_policies,omitempty"`
+	// Namespaces whose pods may open connections to isolated environments, for example the namespace of a monitoring agent. Not used on catalog-managed clusters. Saving the list answers 400 when it has: * more than 50 entries, or the same name twice; * a name that isn't a DNS-1123 label: at most 63 lowercase letters, digits and `-`, starting and ending with a letter or a digit; * a system namespace, since Qovery's own components are already allowed: `qovery`, `kube-system`, `kube-public`, `kube-node-lease`, `prometheus`, `logging`, `cert-manager`, `nginx-ingress`, and the other namespaces Qovery installs its components in; * a name in the form of a Qovery environment namespace: starting with `z`, 8 hexadecimal characters and `-`, with or without an `env-` prefix.
+	NetworkIsolationAllowedNamespaces []string `json:"network.isolation.allowed_namespaces,omitempty"`
+	// IP ranges allowed to open connections to isolated environments, IPv4 or IPv6 in CIDR notation. Not used on catalog-managed clusters. Saving the list answers 400 when it has: * more than 50 entries, or the same range twice; * a range that isn't in CIDR notation, or isn't in canonical form: no host bits set (`10.0.0.0/8`, not `10.1.2.3/8`), no leading zeros, and IPv6 in its shortest lowercase form; * a `/0` range, which holds every address; * an IPv6 range that overlaps the IPv4-mapped range `::ffff:0:0/96`: list IPv4 ranges in IPv4 notation; * on EKS, a range that overlaps the cluster's VPC range, in either direction: the cluster's nodes and pods take their addresses there.  On other providers, and on a cluster in your own VPC, Qovery doesn't know every range the cluster uses: don't list a range that holds the cluster's nodes, pods or services. On AWS, the engine checks the VPC overlap again, and an isolated deploy fails on an entry it refuses.
+	NetworkIsolationAllowedCidrs []string `json:"network.isolation.allowed_cidrs,omitempty"`
+	AdditionalProperties         map[string]interface{}
 }
 
 type _ClusterAdvancedSettings ClusterAdvancedSettings
@@ -190,6 +198,10 @@ func NewClusterAdvancedSettings() *ClusterAdvancedSettings {
 	this.EnvoyEnablePostQuantumKeyExchange = &envoyEnablePostQuantumKeyExchange
 	var k8sApiPodAccessEnabled bool = false
 	this.K8sApiPodAccessEnabled = &k8sApiPodAccessEnabled
+	var networkIsolationNewEnvironmentsIsolated bool = false
+	this.NetworkIsolationNewEnvironmentsIsolated = &networkIsolationNewEnvironmentsIsolated
+	var networkIsolationDisableAllPolicies bool = false
+	this.NetworkIsolationDisableAllPolicies = &networkIsolationDisableAllPolicies
 	return &this
 }
 
@@ -224,6 +236,10 @@ func NewClusterAdvancedSettingsWithDefaults() *ClusterAdvancedSettings {
 	this.EnvoyEnablePostQuantumKeyExchange = &envoyEnablePostQuantumKeyExchange
 	var k8sApiPodAccessEnabled bool = false
 	this.K8sApiPodAccessEnabled = &k8sApiPodAccessEnabled
+	var networkIsolationNewEnvironmentsIsolated bool = false
+	this.NetworkIsolationNewEnvironmentsIsolated = &networkIsolationNewEnvironmentsIsolated
+	var networkIsolationDisableAllPolicies bool = false
+	this.NetworkIsolationDisableAllPolicies = &networkIsolationDisableAllPolicies
 	return &this
 }
 
@@ -2451,6 +2467,134 @@ func (o *ClusterAdvancedSettings) SetK8sApiPodAccessEnabled(v bool) {
 	o.K8sApiPodAccessEnabled = &v
 }
 
+// GetNetworkIsolationNewEnvironmentsIsolated returns the NetworkIsolationNewEnvironmentsIsolated field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetNetworkIsolationNewEnvironmentsIsolated() bool {
+	if o == nil || IsNil(o.NetworkIsolationNewEnvironmentsIsolated) {
+		var ret bool
+		return ret
+	}
+	return *o.NetworkIsolationNewEnvironmentsIsolated
+}
+
+// GetNetworkIsolationNewEnvironmentsIsolatedOk returns a tuple with the NetworkIsolationNewEnvironmentsIsolated field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetNetworkIsolationNewEnvironmentsIsolatedOk() (*bool, bool) {
+	if o == nil || IsNil(o.NetworkIsolationNewEnvironmentsIsolated) {
+		return nil, false
+	}
+	return o.NetworkIsolationNewEnvironmentsIsolated, true
+}
+
+// HasNetworkIsolationNewEnvironmentsIsolated returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasNetworkIsolationNewEnvironmentsIsolated() bool {
+	if o != nil && !IsNil(o.NetworkIsolationNewEnvironmentsIsolated) {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkIsolationNewEnvironmentsIsolated gets a reference to the given bool and assigns it to the NetworkIsolationNewEnvironmentsIsolated field.
+func (o *ClusterAdvancedSettings) SetNetworkIsolationNewEnvironmentsIsolated(v bool) {
+	o.NetworkIsolationNewEnvironmentsIsolated = &v
+}
+
+// GetNetworkIsolationDisableAllPolicies returns the NetworkIsolationDisableAllPolicies field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetNetworkIsolationDisableAllPolicies() bool {
+	if o == nil || IsNil(o.NetworkIsolationDisableAllPolicies) {
+		var ret bool
+		return ret
+	}
+	return *o.NetworkIsolationDisableAllPolicies
+}
+
+// GetNetworkIsolationDisableAllPoliciesOk returns a tuple with the NetworkIsolationDisableAllPolicies field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetNetworkIsolationDisableAllPoliciesOk() (*bool, bool) {
+	if o == nil || IsNil(o.NetworkIsolationDisableAllPolicies) {
+		return nil, false
+	}
+	return o.NetworkIsolationDisableAllPolicies, true
+}
+
+// HasNetworkIsolationDisableAllPolicies returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasNetworkIsolationDisableAllPolicies() bool {
+	if o != nil && !IsNil(o.NetworkIsolationDisableAllPolicies) {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkIsolationDisableAllPolicies gets a reference to the given bool and assigns it to the NetworkIsolationDisableAllPolicies field.
+func (o *ClusterAdvancedSettings) SetNetworkIsolationDisableAllPolicies(v bool) {
+	o.NetworkIsolationDisableAllPolicies = &v
+}
+
+// GetNetworkIsolationAllowedNamespaces returns the NetworkIsolationAllowedNamespaces field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetNetworkIsolationAllowedNamespaces() []string {
+	if o == nil || IsNil(o.NetworkIsolationAllowedNamespaces) {
+		var ret []string
+		return ret
+	}
+	return o.NetworkIsolationAllowedNamespaces
+}
+
+// GetNetworkIsolationAllowedNamespacesOk returns a tuple with the NetworkIsolationAllowedNamespaces field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetNetworkIsolationAllowedNamespacesOk() ([]string, bool) {
+	if o == nil || IsNil(o.NetworkIsolationAllowedNamespaces) {
+		return nil, false
+	}
+	return o.NetworkIsolationAllowedNamespaces, true
+}
+
+// HasNetworkIsolationAllowedNamespaces returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasNetworkIsolationAllowedNamespaces() bool {
+	if o != nil && !IsNil(o.NetworkIsolationAllowedNamespaces) {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkIsolationAllowedNamespaces gets a reference to the given []string and assigns it to the NetworkIsolationAllowedNamespaces field.
+func (o *ClusterAdvancedSettings) SetNetworkIsolationAllowedNamespaces(v []string) {
+	o.NetworkIsolationAllowedNamespaces = v
+}
+
+// GetNetworkIsolationAllowedCidrs returns the NetworkIsolationAllowedCidrs field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetNetworkIsolationAllowedCidrs() []string {
+	if o == nil || IsNil(o.NetworkIsolationAllowedCidrs) {
+		var ret []string
+		return ret
+	}
+	return o.NetworkIsolationAllowedCidrs
+}
+
+// GetNetworkIsolationAllowedCidrsOk returns a tuple with the NetworkIsolationAllowedCidrs field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetNetworkIsolationAllowedCidrsOk() ([]string, bool) {
+	if o == nil || IsNil(o.NetworkIsolationAllowedCidrs) {
+		return nil, false
+	}
+	return o.NetworkIsolationAllowedCidrs, true
+}
+
+// HasNetworkIsolationAllowedCidrs returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasNetworkIsolationAllowedCidrs() bool {
+	if o != nil && !IsNil(o.NetworkIsolationAllowedCidrs) {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkIsolationAllowedCidrs gets a reference to the given []string and assigns it to the NetworkIsolationAllowedCidrs field.
+func (o *ClusterAdvancedSettings) SetNetworkIsolationAllowedCidrs(v []string) {
+	o.NetworkIsolationAllowedCidrs = v
+}
+
 func (o ClusterAdvancedSettings) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -2662,6 +2806,18 @@ func (o ClusterAdvancedSettings) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.K8sApiPodAccessEnabled) {
 		toSerialize["k8s.api.pod_access.enabled"] = o.K8sApiPodAccessEnabled
 	}
+	if !IsNil(o.NetworkIsolationNewEnvironmentsIsolated) {
+		toSerialize["network.isolation.new_environments_isolated"] = o.NetworkIsolationNewEnvironmentsIsolated
+	}
+	if !IsNil(o.NetworkIsolationDisableAllPolicies) {
+		toSerialize["network.isolation.disable_all_policies"] = o.NetworkIsolationDisableAllPolicies
+	}
+	if !IsNil(o.NetworkIsolationAllowedNamespaces) {
+		toSerialize["network.isolation.allowed_namespaces"] = o.NetworkIsolationAllowedNamespaces
+	}
+	if !IsNil(o.NetworkIsolationAllowedCidrs) {
+		toSerialize["network.isolation.allowed_cidrs"] = o.NetworkIsolationAllowedCidrs
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -2751,6 +2907,10 @@ func (o *ClusterAdvancedSettings) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "qovery.static_ip_mode")
 		delete(additionalProperties, "k8s.api.allowed_public_access_cidrs")
 		delete(additionalProperties, "k8s.api.pod_access.enabled")
+		delete(additionalProperties, "network.isolation.new_environments_isolated")
+		delete(additionalProperties, "network.isolation.disable_all_policies")
+		delete(additionalProperties, "network.isolation.allowed_namespaces")
+		delete(additionalProperties, "network.isolation.allowed_cidrs")
 		o.AdditionalProperties = additionalProperties
 	}
 

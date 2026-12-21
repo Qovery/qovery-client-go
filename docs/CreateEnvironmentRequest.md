@@ -7,6 +7,7 @@ Name | Type | Description | Notes
 **Name** | **string** | name is case insensitive | 
 **Cluster** | Pointer to **string** |  | [optional] 
 **Mode** | Pointer to [**CreateEnvironmentModeEnum**](CreateEnvironmentModeEnum.md) |  | [optional] 
+**Isolated** | Pointer to **bool** | When true, Qovery applies an ingress NetworkPolicy to the environment&#39;s namespace that blocks new connections from other environments. Its own services and Qovery&#39;s gateway and metrics still reach it. When absent, the value comes from the cluster&#39;s advanced setting &#x60;network.isolation.new_environments_isolated&#x60;, read once at creation. Takes effect at the first deployment. &#x60;true&#x60; answers 400 while the cluster&#39;s engine doesn&#39;t apply isolation yet. On a cluster kind that doesn&#39;t support isolation, &#x60;true&#x60; is stored and &#x60;getEnvironmentNetworkIsolationStatus&#x60; returns the reason &#x60;CLUSTER_NOT_SUPPORTED&#x60;.  | [optional] 
 
 ## Methods
 
@@ -96,6 +97,31 @@ SetMode sets Mode field to given value.
 `func (o *CreateEnvironmentRequest) HasMode() bool`
 
 HasMode returns a boolean if a field has been set.
+
+### GetIsolated
+
+`func (o *CreateEnvironmentRequest) GetIsolated() bool`
+
+GetIsolated returns the Isolated field if non-nil, zero value otherwise.
+
+### GetIsolatedOk
+
+`func (o *CreateEnvironmentRequest) GetIsolatedOk() (*bool, bool)`
+
+GetIsolatedOk returns a tuple with the Isolated field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetIsolated
+
+`func (o *CreateEnvironmentRequest) SetIsolated(v bool)`
+
+SetIsolated sets Isolated field to given value.
+
+### HasIsolated
+
+`func (o *CreateEnvironmentRequest) HasIsolated() bool`
+
+HasIsolated returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

@@ -36,8 +36,12 @@ type Environment struct {
 	ClusterId     string                        `json:"cluster_id"`
 	ClusterName   *string                       `json:"cluster_name,omitempty"`
 	// Date after which the environment is automatically deleted. Null when the environment never expires, which is the case for every environment except the throwaway ones created for a single agentic workflow run.
-	ExpiresAt            NullableTime                 `json:"expires_at,omitempty"`
-	RoutingCapabilities  *RoutingCapabilitiesResponse `json:"routing_capabilities,omitempty"`
+	ExpiresAt           NullableTime                 `json:"expires_at,omitempty"`
+	RoutingCapabilities *RoutingCapabilitiesResponse `json:"routing_capabilities,omitempty"`
+	// Whether the environment asks for network isolation: an ingress NetworkPolicy that blocks new connections from other environments. Clones and preview environments copy it from their source. It says what is asked, not what the cluster has now: see `getEnvironmentNetworkIsolationStatus`.
+	Isolated *bool `json:"isolated,omitempty"`
+	// The ports opened to every source, per service, as set with `editEnvironment`. Empty when none. Clones keep the entries of the services they copy, with the clone's service ids.
+	IsolationOpenPorts   []EnvironmentNetworkIsolationOpenPort `json:"isolation_open_ports,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -431,6 +435,70 @@ func (o *Environment) SetRoutingCapabilities(v RoutingCapabilitiesResponse) {
 	o.RoutingCapabilities = &v
 }
 
+// GetIsolated returns the Isolated field value if set, zero value otherwise.
+func (o *Environment) GetIsolated() bool {
+	if o == nil || IsNil(o.Isolated) {
+		var ret bool
+		return ret
+	}
+	return *o.Isolated
+}
+
+// GetIsolatedOk returns a tuple with the Isolated field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *Environment) GetIsolatedOk() (*bool, bool) {
+	if o == nil || IsNil(o.Isolated) {
+		return nil, false
+	}
+	return o.Isolated, true
+}
+
+// HasIsolated returns a boolean if a field has been set.
+func (o *Environment) HasIsolated() bool {
+	if o != nil && !IsNil(o.Isolated) {
+		return true
+	}
+
+	return false
+}
+
+// SetIsolated gets a reference to the given bool and assigns it to the Isolated field.
+func (o *Environment) SetIsolated(v bool) {
+	o.Isolated = &v
+}
+
+// GetIsolationOpenPorts returns the IsolationOpenPorts field value if set, zero value otherwise.
+func (o *Environment) GetIsolationOpenPorts() []EnvironmentNetworkIsolationOpenPort {
+	if o == nil || IsNil(o.IsolationOpenPorts) {
+		var ret []EnvironmentNetworkIsolationOpenPort
+		return ret
+	}
+	return o.IsolationOpenPorts
+}
+
+// GetIsolationOpenPortsOk returns a tuple with the IsolationOpenPorts field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *Environment) GetIsolationOpenPortsOk() ([]EnvironmentNetworkIsolationOpenPort, bool) {
+	if o == nil || IsNil(o.IsolationOpenPorts) {
+		return nil, false
+	}
+	return o.IsolationOpenPorts, true
+}
+
+// HasIsolationOpenPorts returns a boolean if a field has been set.
+func (o *Environment) HasIsolationOpenPorts() bool {
+	if o != nil && !IsNil(o.IsolationOpenPorts) {
+		return true
+	}
+
+	return false
+}
+
+// SetIsolationOpenPorts gets a reference to the given []EnvironmentNetworkIsolationOpenPort and assigns it to the IsolationOpenPorts field.
+func (o *Environment) SetIsolationOpenPorts(v []EnvironmentNetworkIsolationOpenPort) {
+	o.IsolationOpenPorts = v
+}
+
 func (o Environment) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -463,6 +531,12 @@ func (o Environment) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.RoutingCapabilities) {
 		toSerialize["routing_capabilities"] = o.RoutingCapabilities
+	}
+	if !IsNil(o.Isolated) {
+		toSerialize["isolated"] = o.Isolated
+	}
+	if !IsNil(o.IsolationOpenPorts) {
+		toSerialize["isolation_open_ports"] = o.IsolationOpenPorts
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -527,6 +601,8 @@ func (o *Environment) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "cluster_name")
 		delete(additionalProperties, "expires_at")
 		delete(additionalProperties, "routing_capabilities")
+		delete(additionalProperties, "isolated")
+		delete(additionalProperties, "isolation_open_ports")
 		o.AdditionalProperties = additionalProperties
 	}
 

@@ -20,8 +20,12 @@ var _ MappedNullable = &EnvironmentEditRequest{}
 
 // EnvironmentEditRequest struct for EnvironmentEditRequest
 type EnvironmentEditRequest struct {
-	Name                 *string                    `json:"name,omitempty"`
-	Mode                 *CreateEnvironmentModeEnum `json:"mode,omitempty"`
+	Name *string                    `json:"name,omitempty"`
+	Mode *CreateEnvironmentModeEnum `json:"mode,omitempty"`
+	// When true, Qovery applies an ingress NetworkPolicy to the environment's namespace that blocks new connections from other environments. Its own services and Qovery's gateway and metrics still reach it. When absent, the current value is kept. A change takes effect at the next deploy or restart. Turning it on (`true` while the environment isn't isolated) answers 400 while the cluster's engine doesn't apply isolation yet, and on an environment with apps discovered by ArgoCD. Sending `true` again on an isolated environment is accepted, so a client can send its full state on every edit. On an environment with apps discovered by ArgoCD, the status never says `APPLIED`: see the reason `ARGOCD_DISCOVERED`.
+	Isolated *bool `json:"isolated,omitempty"`
+	// Ports of this environment's services that take new connections from outside the environment while it is isolated, at most 10. When absent, the current list is kept; `[]` clears it. Each entry opens one port of one service of this environment to every source that can reach that service's pods: other pods of the cluster and any address that can reach the pods. The other services of the environment don't get it. A service's public TCP and UDP ports are already open: list only the ports that must take connections from outside the environment without being public. For an agent that runs on the cluster, such as a monitoring or logging agent, add its namespace to the cluster's advanced setting `network.isolation.allowed_namespaces` instead. Used only while the environment is isolated. A change takes effect at the next deploy or restart. Answers 400 on a port outside 1-65535, a protocol other than TCP or UDP, more than 10 entries, or a `service_id` that isn't a service of this environment. A repeated entry is kept once. A service whose public and listed ports reach more than 24 port and protocol pairs fails its isolated deploy.
+	IsolationOpenPorts   []EnvironmentNetworkIsolationOpenPort `json:"isolation_open_ports,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -108,6 +112,70 @@ func (o *EnvironmentEditRequest) SetMode(v CreateEnvironmentModeEnum) {
 	o.Mode = &v
 }
 
+// GetIsolated returns the Isolated field value if set, zero value otherwise.
+func (o *EnvironmentEditRequest) GetIsolated() bool {
+	if o == nil || IsNil(o.Isolated) {
+		var ret bool
+		return ret
+	}
+	return *o.Isolated
+}
+
+// GetIsolatedOk returns a tuple with the Isolated field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EnvironmentEditRequest) GetIsolatedOk() (*bool, bool) {
+	if o == nil || IsNil(o.Isolated) {
+		return nil, false
+	}
+	return o.Isolated, true
+}
+
+// HasIsolated returns a boolean if a field has been set.
+func (o *EnvironmentEditRequest) HasIsolated() bool {
+	if o != nil && !IsNil(o.Isolated) {
+		return true
+	}
+
+	return false
+}
+
+// SetIsolated gets a reference to the given bool and assigns it to the Isolated field.
+func (o *EnvironmentEditRequest) SetIsolated(v bool) {
+	o.Isolated = &v
+}
+
+// GetIsolationOpenPorts returns the IsolationOpenPorts field value if set, zero value otherwise.
+func (o *EnvironmentEditRequest) GetIsolationOpenPorts() []EnvironmentNetworkIsolationOpenPort {
+	if o == nil || IsNil(o.IsolationOpenPorts) {
+		var ret []EnvironmentNetworkIsolationOpenPort
+		return ret
+	}
+	return o.IsolationOpenPorts
+}
+
+// GetIsolationOpenPortsOk returns a tuple with the IsolationOpenPorts field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EnvironmentEditRequest) GetIsolationOpenPortsOk() ([]EnvironmentNetworkIsolationOpenPort, bool) {
+	if o == nil || IsNil(o.IsolationOpenPorts) {
+		return nil, false
+	}
+	return o.IsolationOpenPorts, true
+}
+
+// HasIsolationOpenPorts returns a boolean if a field has been set.
+func (o *EnvironmentEditRequest) HasIsolationOpenPorts() bool {
+	if o != nil && !IsNil(o.IsolationOpenPorts) {
+		return true
+	}
+
+	return false
+}
+
+// SetIsolationOpenPorts gets a reference to the given []EnvironmentNetworkIsolationOpenPort and assigns it to the IsolationOpenPorts field.
+func (o *EnvironmentEditRequest) SetIsolationOpenPorts(v []EnvironmentNetworkIsolationOpenPort) {
+	o.IsolationOpenPorts = v
+}
+
 func (o EnvironmentEditRequest) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -123,6 +191,12 @@ func (o EnvironmentEditRequest) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Mode) {
 		toSerialize["mode"] = o.Mode
+	}
+	if !IsNil(o.Isolated) {
+		toSerialize["isolated"] = o.Isolated
+	}
+	if !IsNil(o.IsolationOpenPorts) {
+		toSerialize["isolation_open_ports"] = o.IsolationOpenPorts
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -148,6 +222,8 @@ func (o *EnvironmentEditRequest) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "name")
 		delete(additionalProperties, "mode")
+		delete(additionalProperties, "isolated")
+		delete(additionalProperties, "isolation_open_ports")
 		o.AdditionalProperties = additionalProperties
 	}
 

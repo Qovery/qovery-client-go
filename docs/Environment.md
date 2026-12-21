@@ -17,6 +17,8 @@ Name | Type | Description | Notes
 **ClusterName** | Pointer to **string** |  | [optional] 
 **ExpiresAt** | Pointer to **NullableTime** | Date after which the environment is automatically deleted. Null when the environment never expires, which is the case for every environment except the throwaway ones created for a single agentic workflow run. | [optional] [readonly] 
 **RoutingCapabilities** | Pointer to [**RoutingCapabilitiesResponse**](RoutingCapabilitiesResponse.md) |  | [optional] 
+**Isolated** | Pointer to **bool** | Whether the environment asks for network isolation: an ingress NetworkPolicy that blocks new connections from other environments. Clones and preview environments copy it from their source. It says what is asked, not what the cluster has now: see &#x60;getEnvironmentNetworkIsolationStatus&#x60;. | [optional] [readonly] 
+**IsolationOpenPorts** | Pointer to [**[]EnvironmentNetworkIsolationOpenPort**](EnvironmentNetworkIsolationOpenPort.md) | The ports opened to every source, per service, as set with &#x60;editEnvironment&#x60;. Empty when none. Clones keep the entries of the services they copy, with the clone&#39;s service ids. | [optional] [readonly] 
 
 ## Methods
 
@@ -331,6 +333,56 @@ SetRoutingCapabilities sets RoutingCapabilities field to given value.
 `func (o *Environment) HasRoutingCapabilities() bool`
 
 HasRoutingCapabilities returns a boolean if a field has been set.
+
+### GetIsolated
+
+`func (o *Environment) GetIsolated() bool`
+
+GetIsolated returns the Isolated field if non-nil, zero value otherwise.
+
+### GetIsolatedOk
+
+`func (o *Environment) GetIsolatedOk() (*bool, bool)`
+
+GetIsolatedOk returns a tuple with the Isolated field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetIsolated
+
+`func (o *Environment) SetIsolated(v bool)`
+
+SetIsolated sets Isolated field to given value.
+
+### HasIsolated
+
+`func (o *Environment) HasIsolated() bool`
+
+HasIsolated returns a boolean if a field has been set.
+
+### GetIsolationOpenPorts
+
+`func (o *Environment) GetIsolationOpenPorts() []EnvironmentNetworkIsolationOpenPort`
+
+GetIsolationOpenPorts returns the IsolationOpenPorts field if non-nil, zero value otherwise.
+
+### GetIsolationOpenPortsOk
+
+`func (o *Environment) GetIsolationOpenPortsOk() (*[]EnvironmentNetworkIsolationOpenPort, bool)`
+
+GetIsolationOpenPortsOk returns a tuple with the IsolationOpenPorts field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetIsolationOpenPorts
+
+`func (o *Environment) SetIsolationOpenPorts(v []EnvironmentNetworkIsolationOpenPort)`
+
+SetIsolationOpenPorts sets IsolationOpenPorts field to given value.
+
+### HasIsolationOpenPorts
+
+`func (o *Environment) HasIsolationOpenPorts() bool`
+
+HasIsolationOpenPorts returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

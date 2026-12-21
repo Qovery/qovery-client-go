@@ -11807,6 +11807,44 @@ paths:
       summary: Get environment status
       tags:
       - Environment Main Calls
+  /environment/{environmentId}/networkIsolationStatus:
+    get:
+      description: |
+        Whether Qovery applies the environment's network isolation now and, when it doesn't, why. One environment per call; needs read access to its project.
+        It under-reports: it says `APPLIED` only when the last successful deploy or restart applied the current rules.
+      operationId: getEnvironmentNetworkIsolationStatus
+      parameters:
+      - description: Environment ID
+        explode: false
+        in: path
+        name: environmentId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentNetworkIsolationStatusResponse'
+          description: Get network isolation status
+        "401":
+          description: Access token is missing or invalid
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenErrorResponse'
+          description: Access forbidden. The body is optional. A request made with
+            an API or policy token from an address outside the token's `allowed_cidrs`
+            gets a JSON body with `error` set to `IP_NOT_ALLOWED`.
+        "404":
+          description: Resource not found
+      summary: Get environment network isolation status
+      tags:
+      - Environment Main Calls
   /environment/{environmentId}/statuses:
     get:
       operationId: getEnvironmentStatuses
@@ -37737,6 +37775,7 @@ components:
         aws.vpc.flow_logs_retention_days: 6
         loki.single_binary.memory_request_mib: 2
         loki.read.memory_request_mib: 1
+        network.isolation.disable_all_policies: false
         qovery.static_ip_mode: true
         load_balancer.size: load_balancer.size
         loki.single_binary.cpu_request_m: 5
@@ -37746,6 +37785,13 @@ components:
         loki.backend.memory_request_mib: 1
         registry.mirroring_mode: Service
         aws.eks.enable_alb_controller: true
+        network.isolation.new_environments_isolated: false
+        network.isolation.allowed_cidrs:
+        - network.isolation.allowed_cidrs
+        - network.isolation.allowed_cidrs
+        - network.isolation.allowed_cidrs
+        - network.isolation.allowed_cidrs
+        - network.isolation.allowed_cidrs
         cluster.zones_count: 2
         database.postgresql.allowed_cidrs:
         - database.postgresql.allowed_cidrs
@@ -37755,6 +37801,12 @@ components:
         envoy.gateway_api.retry.num_retries: 0
         loki.single_binary.cpu_limit_m: 5
         aws.eks.efs.transition_to_ia: AFTER_30_DAYS
+        network.isolation.allowed_namespaces:
+        - network.isolation.allowed_namespaces
+        - network.isolation.allowed_namespaces
+        - network.isolation.allowed_namespaces
+        - network.isolation.allowed_namespaces
+        - network.isolation.allowed_namespaces
         loki.log_retention_in_week: 1
         loki.read.memory_limit_mib: 1
         loki.backend.cpu_limit_m: 7
@@ -38188,6 +38240,53 @@ components:
             Laptops must reach the cluster's API endpoint: see `qovery.static_ip_mode` and `k8s.api.allowed_public_access_cidrs`.
             When false or absent, `POST /service/{serviceId}/podAccessCredential` answers 409 with reason `setting_off` (`flag_off` first, when the organization doesn't have direct pod access), and every shell and port-forward goes through the relay.
           type: boolean
+        network.isolation.new_environments_isolated:
+          default: false
+          description: |
+            Whether environments created on this cluster start with `isolated: true`.
+            Read only when an environment is created: changing it never changes existing environments. Clones and preview environments copy their source instead, and environments discovered by ArgoCD start with `false`.
+            Saving `true` answers 400 on cluster kinds that don't support isolation (supported: managed AWS EKS, Azure AKS, GCP GKE and Scaleway Kapsule).
+            Turning it on (from `false` to `true`) also answers 400 while the cluster's engine doesn't apply isolation yet; saving `true` again is accepted.
+            Not used on catalog-managed clusters.
+          type: boolean
+        network.isolation.disable_all_policies:
+          default: false
+          description: |
+            The cluster-wide off switch for environment network isolation.
+            When true, Qovery removes every isolation NetworkPolicy it created on the cluster at the next cluster deploy, and at each environment's next deploy or restart, whatever the environment's `isolated` says.
+            Also available on catalog-managed clusters.
+          type: boolean
+        network.isolation.allowed_namespaces:
+          default: []
+          description: |
+            Namespaces whose pods may open connections to isolated environments, for example the namespace of a monitoring agent.
+            Not used on catalog-managed clusters.
+            Saving the list answers 400 when it has:
+            * more than 50 entries, or the same name twice;
+            * a name that isn't a DNS-1123 label: at most 63 lowercase letters, digits and `-`, starting and ending with a letter or a digit;
+            * a system namespace, since Qovery's own components are already allowed: `qovery`, `kube-system`, `kube-public`, `kube-node-lease`, `prometheus`, `logging`, `cert-manager`, `nginx-ingress`, and the other namespaces Qovery installs its components in;
+            * a name in the form of a Qovery environment namespace: starting with `z`, 8 hexadecimal characters and `-`, with or without an `env-` prefix.
+          items:
+            type: string
+          maxItems: 50
+          type: array
+        network.isolation.allowed_cidrs:
+          default: []
+          description: |
+            IP ranges allowed to open connections to isolated environments, IPv4 or IPv6 in CIDR notation.
+            Not used on catalog-managed clusters.
+            Saving the list answers 400 when it has:
+            * more than 50 entries, or the same range twice;
+            * a range that isn't in CIDR notation, or isn't in canonical form: no host bits set (`10.0.0.0/8`, not `10.1.2.3/8`), no leading zeros, and IPv6 in its shortest lowercase form;
+            * a `/0` range, which holds every address;
+            * an IPv6 range that overlaps the IPv4-mapped range `::ffff:0:0/96`: list IPv4 ranges in IPv4 notation;
+            * on EKS, a range that overlaps the cluster's VPC range, in either direction: the cluster's nodes and pods take their addresses there.
+
+            On other providers, and on a cluster in your own VPC, Qovery doesn't know every range the cluster uses: don't list a range that holds the cluster's nodes, pods or services. On AWS, the engine checks the VPC overlap again, and an isolated deploy fails on an entry it refuses.
+          items:
+            type: string
+          maxItems: 50
+          type: array
       type: object
     Commit:
       example:
@@ -45507,6 +45606,21 @@ components:
             type: string
           routing_capabilities:
             $ref: '#/components/schemas/RoutingCapabilitiesResponse'
+          isolated:
+            description: "Whether the environment asks for network isolation: an ingress\
+              \ NetworkPolicy that blocks new connections from other environments.\
+              \ Clones and preview environments copy it from their source. It says\
+              \ what is asked, not what the cluster has now: see `getEnvironmentNetworkIsolationStatus`."
+            readOnly: true
+            type: boolean
+          isolation_open_ports:
+            description: "The ports opened to every source, per service, as set with\
+              \ `editEnvironment`. Empty when none. Clones keep the entries of the\
+              \ services they copy, with the clone's service ids."
+            items:
+              $ref: '#/components/schemas/EnvironmentNetworkIsolationOpenPort'
+            readOnly: true
+            type: array
         required:
         - cloud_provider
         - cluster_id
@@ -45517,6 +45631,14 @@ components:
         type: object
       example:
         cluster_name: cluster_name
+        isolation_open_ports:
+        - protocol: TCP
+          port: 5249
+          service_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - protocol: TCP
+          port: 5249
+          service_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        isolated: true
         created_at: 2000-01-23T04:56:07.000+00:00
         project:
           id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -45538,6 +45660,14 @@ components:
       example:
         results:
         - cluster_name: cluster_name
+          isolation_open_ports:
+          - protocol: TCP
+            port: 5249
+            service_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          - protocol: TCP
+            port: 5249
+            service_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          isolated: true
           created_at: 2000-01-23T04:56:07.000+00:00
           project:
             id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -45556,6 +45686,14 @@ components:
           name: name
           id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         - cluster_name: cluster_name
+          isolation_open_ports:
+          - protocol: TCP
+            port: 5249
+            service_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          - protocol: TCP
+            port: 5249
+            service_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          isolated: true
           created_at: 2000-01-23T04:56:07.000+00:00
           project:
             id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -45795,12 +45933,52 @@ components:
     EnvironmentEditRequest:
       example:
         mode: PRODUCTION
+        isolation_open_ports:
+        - protocol: TCP
+          port: 5249
+          service_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - protocol: TCP
+          port: 5249
+          service_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - protocol: TCP
+          port: 5249
+          service_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - protocol: TCP
+          port: 5249
+          service_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - protocol: TCP
+          port: 5249
+          service_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         name: name
+        isolated: true
       properties:
         name:
           type: string
         mode:
           $ref: '#/components/schemas/CreateEnvironmentModeEnum'
+        isolated:
+          description: |
+            When true, Qovery applies an ingress NetworkPolicy to the environment's namespace that blocks new connections from other environments. Its own services and Qovery's gateway and metrics still reach it.
+            When absent, the current value is kept.
+            A change takes effect at the next deploy or restart.
+            Turning it on (`true` while the environment isn't isolated) answers 400 while the cluster's engine doesn't apply isolation yet, and on an environment with apps discovered by ArgoCD.
+            Sending `true` again on an isolated environment is accepted, so a client can send its full state on every edit.
+            On an environment with apps discovered by ArgoCD, the status never says `APPLIED`: see the reason `ARGOCD_DISCOVERED`.
+          type: boolean
+        isolation_open_ports:
+          description: |
+            Ports of this environment's services that take new connections from outside the environment while it is isolated, at most 10.
+            When absent, the current list is kept; `[]` clears it.
+            Each entry opens one port of one service of this environment to every source that can reach that service's pods: other pods of the cluster and any address that can reach the pods. The other services of the environment don't get it.
+            A service's public TCP and UDP ports are already open: list only the ports that must take connections from outside the environment without being public.
+            For an agent that runs on the cluster, such as a monitoring or logging agent, add its namespace to the cluster's advanced setting `network.isolation.allowed_namespaces` instead.
+            Used only while the environment is isolated. A change takes effect at the next deploy or restart.
+            Answers 400 on a port outside 1-65535, a protocol other than TCP or UDP, more than 10 entries, or a `service_id` that isn't a service of this environment. A repeated entry is kept once.
+            A service whose public and listed ports reach more than 24 port and protocol pairs fails its isolated deploy.
+          items:
+            $ref: '#/components/schemas/EnvironmentNetworkIsolationOpenPort'
+          maxItems: 10
+          type: array
       type: object
     EnvironmentLog:
       properties:
@@ -46192,6 +46370,7 @@ components:
         mode: PRODUCTION
         cluster: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         name: name
+        isolated: true
       properties:
         name:
           description: name is case insensitive
@@ -46201,6 +46380,14 @@ components:
           type: string
         mode:
           $ref: '#/components/schemas/CreateEnvironmentModeEnum'
+        isolated:
+          description: |
+            When true, Qovery applies an ingress NetworkPolicy to the environment's namespace that blocks new connections from other environments. Its own services and Qovery's gateway and metrics still reach it.
+            When absent, the value comes from the cluster's advanced setting `network.isolation.new_environments_isolated`, read once at creation.
+            Takes effect at the first deployment.
+            `true` answers 400 while the cluster's engine doesn't apply isolation yet.
+            On a cluster kind that doesn't support isolation, `true` is stored and `getEnvironmentNetworkIsolationStatus` returns the reason `CLUSTER_NOT_SUPPORTED`.
+          type: boolean
       required:
       - name
       type: object
@@ -46289,6 +46476,100 @@ components:
       - last_deployment_state
       - state
       type: object
+    EnvironmentNetworkIsolationOpenPort:
+      description: "One port of one service of the environment, open to every source\
+        \ that can reach that service's pods while the environment is isolated."
+      example:
+        protocol: TCP
+        port: 5249
+        service_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+      properties:
+        service_id:
+          description: A service of this environment.
+          format: uuid
+          type: string
+        port:
+          description: The port the service's pods listen on.
+          maximum: 65535
+          minimum: 1
+          type: integer
+        protocol:
+          $ref: '#/components/schemas/EnvironmentNetworkIsolationPortProtocolEnum'
+      required:
+      - port
+      - protocol
+      - service_id
+      type: object
+    EnvironmentNetworkIsolationPortProtocolEnum:
+      description: The transport protocol of a port opened while the environment is
+        isolated.
+      enum:
+      - TCP
+      - UDP
+      type: string
+    EnvironmentNetworkIsolationStatusResponse:
+      description: "What the environment asks for in network isolation, and whether\
+        \ Qovery applies it."
+      example:
+        reason: ""
+        isolated: true
+        state: APPLIED
+      properties:
+        isolated:
+          description: "Whether the environment asks for network isolation, the requested\
+            \ value of the environment's `isolated`."
+          type: boolean
+        state:
+          $ref: '#/components/schemas/EnvironmentNetworkIsolationStateEnum'
+        reason:
+          allOf:
+          - $ref: '#/components/schemas/EnvironmentNetworkIsolationReasonEnum'
+          description: Why the state is what it is. Null only with `APPLIED` when
+            every rule is applied.
+          nullable: true
+      required:
+      - isolated
+      - reason
+      - state
+      type: object
+    EnvironmentNetworkIsolationStateEnum:
+      description: |
+        Whether the environment's network isolation is applied.
+        * `APPLIED`: the last successful deploy or restart applied the current rules, with an engine that applies them.
+        * `PENDING_REDEPLOY`: what was last applied differs from what is asked now; a deploy or restart is needed.
+        * `NOT_APPLIED`: no isolation policy is asked for or possible, or, with `ARGOCD_DISCOVERED`, the environment's policy doesn't reach all its workloads.
+        * `UNKNOWN`: Qovery can't tell.
+      enum:
+      - APPLIED
+      - PENDING_REDEPLOY
+      - NOT_APPLIED
+      - UNKNOWN
+      type: string
+    EnvironmentNetworkIsolationReasonEnum:
+      description: |
+        Why the network isolation state is what it is, with the state each reason comes with.
+        * `BASE_POLICY_ONLY` (`APPLIED`): catalog-managed cluster. The environment's rules and open ports are applied; the cluster's `network.isolation.allowed_namespaces` and `network.isolation.allowed_cidrs` are not.
+        * `ISOLATION_OFF` (`NOT_APPLIED`): `isolated` is false and nothing is left to remove.
+        * `KILL_SWITCH_ON` (`NOT_APPLIED`, or `PENDING_REDEPLOY` until the policies are removed): the cluster's `network.isolation.disable_all_policies` is on.
+        * `CLUSTER_NOT_SUPPORTED` (`NOT_APPLIED`): the cluster kind doesn't support isolation, such as a self-managed or an EKS Anywhere cluster.
+        * `ARGOCD_DISCOVERED` (`NOT_APPLIED`): the environment has apps discovered by ArgoCD. Their workloads can run outside the environment's namespace, where isolation doesn't reach, so the status never says `APPLIED` there. It comes when `isolated` is true on a cluster that supports isolation, and then wins over every other reason, such as `KILL_SWITCH_ON` or `SETTINGS_CHANGED`. With `isolated` false, ArgoCD apps don't change the reason, for example `ISOLATION_OFF`.
+        * `NEVER_DEPLOYED` (`PENDING_REDEPLOY`): no deploy or restart since the environment was created.
+        * `SETTINGS_CHANGED` (`PENDING_REDEPLOY`): the flag, the open ports or the cluster's isolation settings changed since the last deploy or restart.
+        * `LAST_DEPLOYMENT_FAILED` (`PENDING_REDEPLOY`): the last deploy or restart failed.
+        * `ENGINE_OUTDATED` (`PENDING_REDEPLOY`): the last deploy or restart ran on an engine that doesn't apply isolation. The engine must be updated, then the environment redeployed; how depends on where the engine runs, and that deployment's log says which.
+        * `ENGINE_VERSION_UNKNOWN` (`UNKNOWN`): the engine version of the last deploy can't be compared.
+      enum:
+      - BASE_POLICY_ONLY
+      - ISOLATION_OFF
+      - KILL_SWITCH_ON
+      - CLUSTER_NOT_SUPPORTED
+      - ARGOCD_DISCOVERED
+      - NEVER_DEPLOYED
+      - SETTINGS_CHANGED
+      - LAST_DEPLOYMENT_FAILED
+      - ENGINE_OUTDATED
+      - ENGINE_VERSION_UNKNOWN
+      type: string
     EnvironmentStatsResponseList:
       example:
         results:

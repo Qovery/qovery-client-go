@@ -22,9 +22,11 @@ var _ MappedNullable = &CreateEnvironmentRequest{}
 // CreateEnvironmentRequest struct for CreateEnvironmentRequest
 type CreateEnvironmentRequest struct {
 	// name is case insensitive
-	Name                 string                     `json:"name"`
-	Cluster              *string                    `json:"cluster,omitempty"`
-	Mode                 *CreateEnvironmentModeEnum `json:"mode,omitempty"`
+	Name    string                     `json:"name"`
+	Cluster *string                    `json:"cluster,omitempty"`
+	Mode    *CreateEnvironmentModeEnum `json:"mode,omitempty"`
+	// When true, Qovery applies an ingress NetworkPolicy to the environment's namespace that blocks new connections from other environments. Its own services and Qovery's gateway and metrics still reach it. When absent, the value comes from the cluster's advanced setting `network.isolation.new_environments_isolated`, read once at creation. Takes effect at the first deployment. `true` answers 400 while the cluster's engine doesn't apply isolation yet. On a cluster kind that doesn't support isolation, `true` is stored and `getEnvironmentNetworkIsolationStatus` returns the reason `CLUSTER_NOT_SUPPORTED`.
+	Isolated             *bool `json:"isolated,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -136,6 +138,38 @@ func (o *CreateEnvironmentRequest) SetMode(v CreateEnvironmentModeEnum) {
 	o.Mode = &v
 }
 
+// GetIsolated returns the Isolated field value if set, zero value otherwise.
+func (o *CreateEnvironmentRequest) GetIsolated() bool {
+	if o == nil || IsNil(o.Isolated) {
+		var ret bool
+		return ret
+	}
+	return *o.Isolated
+}
+
+// GetIsolatedOk returns a tuple with the Isolated field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateEnvironmentRequest) GetIsolatedOk() (*bool, bool) {
+	if o == nil || IsNil(o.Isolated) {
+		return nil, false
+	}
+	return o.Isolated, true
+}
+
+// HasIsolated returns a boolean if a field has been set.
+func (o *CreateEnvironmentRequest) HasIsolated() bool {
+	if o != nil && !IsNil(o.Isolated) {
+		return true
+	}
+
+	return false
+}
+
+// SetIsolated gets a reference to the given bool and assigns it to the Isolated field.
+func (o *CreateEnvironmentRequest) SetIsolated(v bool) {
+	o.Isolated = &v
+}
+
 func (o CreateEnvironmentRequest) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -152,6 +186,9 @@ func (o CreateEnvironmentRequest) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Mode) {
 		toSerialize["mode"] = o.Mode
+	}
+	if !IsNil(o.Isolated) {
+		toSerialize["isolated"] = o.Isolated
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -199,6 +236,7 @@ func (o *CreateEnvironmentRequest) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "name")
 		delete(additionalProperties, "cluster")
 		delete(additionalProperties, "mode")
+		delete(additionalProperties, "isolated")
 		o.AdditionalProperties = additionalProperties
 	}
 
