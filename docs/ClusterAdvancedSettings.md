@@ -50,6 +50,7 @@ Name | Type | Description | Notes
 **AwsEksVpcCniNetworkPolicyLogLevel** | Pointer to **string** | AWS EKS only. Log level of the VPC CNI network policy agent, applied only when &#x60;aws.eks.vpc_cni.enable_policy_event_logs&#x60; is &#x60;\&quot;true\&quot;&#x60;. At &#x60;info&#x60; the agent logs denied connections; &#x60;debug&#x60; also logs accepted ones. While event logs are on, changing the level restarts the &#x60;aws-node&#x60; pods on every node at the next cluster update.  | [optional] [default to "info"]
 **AwsEksEc2Ami** | Pointer to **string** | Select the AMI to use for EKS worker nodes (Karpenter only):   * &#x60;AmazonLinux2&#x60;: Amazon Linux 2   * &#x60;AmazonLinux2023&#x60;: Amazon Linux 2023 (default)   * &#x60;Bottlerocket&#x60;: Bottlerocket OS   * &#x60;ami-xxx&#x60; or &#x60;my-custom-ami-*&#x60;: A custom AMI ID or name pattern (assumes AL2023-based)   * &#x60;al2:ami-xxx&#x60;: A custom AMI based on Amazon Linux 2   * &#x60;al2023:ami-xxx&#x60;: A custom AMI based on Amazon Linux 2023   * &#x60;bottlerocket:ami-xxx&#x60;: A custom AMI based on Bottlerocket  | [optional] [default to "AmazonLinux2023"]
 **AwsEksKarpenterPrivatePoolCpuManagerPolicyStatic** | Pointer to **bool** | Run the kubelet with &#x60;cpuManagerPolicy: static&#x60; on the private node pool (Karpenter only). Guaranteed pods with an integer CPU request get dedicated cores, so tools that size their worker count from the CPU affinity mask see the pod&#39;s CPUs instead of the whole host. Only has an effect on clusters where Qovery has enabled the private node pool, with AL2023 or Bottlerocket nodes. Ignored otherwise. Changing it replaces every node of that pool.  | [optional] [default to false]
+**AwsEksKarpenterPreferencePolicy** | Pointer to **string** | AWS EKS with Karpenter only. How Karpenter treats soft scheduling preferences (preferred node and pod affinities and anti-affinities, &#x60;ScheduleAnyway&#x60; topology spread constraints) when it provisions and consolidates nodes. &#x60;Respect&#x60; (default) treats them as requirements, relaxed only when a pod can&#39;t be scheduled otherwise; &#x60;Ignore&#x60; lets Karpenter pack pods onto fewer nodes, the way kube-scheduler would place them. Cluster-wide: it also applies to Qovery&#39;s own components (Envoy, nginx, CoreDNS), whose replicas can end up on one node or in one zone. Applied on the next cluster deploy, which restarts the Karpenter controller. Not available on catalog-managed clusters: the key is not returned and is not kept if sent.  | [optional] [default to "Respect"]
 **PlecoResourcesTtl** | Pointer to **int32** |  | [optional] 
 **RegistryMirroringMode** | Pointer to [**RegistryMirroringModeEnum**](RegistryMirroringModeEnum.md) |  | [optional] [default to REGISTRYMIRRORINGMODEENUM_SERVICE]
 **NginxVcpuRequestInMilliCpu** | Pointer to **int32** | vcpu request in millicores | [optional] 
@@ -1247,6 +1248,31 @@ SetAwsEksKarpenterPrivatePoolCpuManagerPolicyStatic sets AwsEksKarpenterPrivateP
 `func (o *ClusterAdvancedSettings) HasAwsEksKarpenterPrivatePoolCpuManagerPolicyStatic() bool`
 
 HasAwsEksKarpenterPrivatePoolCpuManagerPolicyStatic returns a boolean if a field has been set.
+
+### GetAwsEksKarpenterPreferencePolicy
+
+`func (o *ClusterAdvancedSettings) GetAwsEksKarpenterPreferencePolicy() string`
+
+GetAwsEksKarpenterPreferencePolicy returns the AwsEksKarpenterPreferencePolicy field if non-nil, zero value otherwise.
+
+### GetAwsEksKarpenterPreferencePolicyOk
+
+`func (o *ClusterAdvancedSettings) GetAwsEksKarpenterPreferencePolicyOk() (*string, bool)`
+
+GetAwsEksKarpenterPreferencePolicyOk returns a tuple with the AwsEksKarpenterPreferencePolicy field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetAwsEksKarpenterPreferencePolicy
+
+`func (o *ClusterAdvancedSettings) SetAwsEksKarpenterPreferencePolicy(v string)`
+
+SetAwsEksKarpenterPreferencePolicy sets AwsEksKarpenterPreferencePolicy field to given value.
+
+### HasAwsEksKarpenterPreferencePolicy
+
+`func (o *ClusterAdvancedSettings) HasAwsEksKarpenterPreferencePolicy() bool`
+
+HasAwsEksKarpenterPreferencePolicy returns a boolean if a field has been set.
 
 ### GetPlecoResourcesTtl
 

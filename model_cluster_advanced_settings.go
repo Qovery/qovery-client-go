@@ -112,6 +112,8 @@ type ClusterAdvancedSettings struct {
 	AwsEksEc2Ami *string `json:"aws.eks.ec2.ami,omitempty"`
 	// Run the kubelet with `cpuManagerPolicy: static` on the private node pool (Karpenter only). Guaranteed pods with an integer CPU request get dedicated cores, so tools that size their worker count from the CPU affinity mask see the pod's CPUs instead of the whole host. Only has an effect on clusters where Qovery has enabled the private node pool, with AL2023 or Bottlerocket nodes. Ignored otherwise. Changing it replaces every node of that pool.
 	AwsEksKarpenterPrivatePoolCpuManagerPolicyStatic *bool `json:"aws.eks.karpenter.private_pool.cpu_manager_policy_static,omitempty"`
+	// AWS EKS with Karpenter only. How Karpenter treats soft scheduling preferences (preferred node and pod affinities and anti-affinities, `ScheduleAnyway` topology spread constraints) when it provisions and consolidates nodes. `Respect` (default) treats them as requirements, relaxed only when a pod can't be scheduled otherwise; `Ignore` lets Karpenter pack pods onto fewer nodes, the way kube-scheduler would place them. Cluster-wide: it also applies to Qovery's own components (Envoy, nginx, CoreDNS), whose replicas can end up on one node or in one zone. Applied on the next cluster deploy, which restarts the Karpenter controller. Not available on catalog-managed clusters: the key is not returned and is not kept if sent.
+	AwsEksKarpenterPreferencePolicy *string `json:"aws.eks.karpenter.preference_policy,omitempty"`
 	// Deprecated
 	PlecoResourcesTtl     *int32                     `json:"pleco.resources_ttl,omitempty"`
 	RegistryMirroringMode *RegistryMirroringModeEnum `json:"registry.mirroring_mode,omitempty"`
@@ -198,6 +200,8 @@ func NewClusterAdvancedSettings() *ClusterAdvancedSettings {
 	this.AwsEksEc2Ami = &awsEksEc2Ami
 	var awsEksKarpenterPrivatePoolCpuManagerPolicyStatic bool = false
 	this.AwsEksKarpenterPrivatePoolCpuManagerPolicyStatic = &awsEksKarpenterPrivatePoolCpuManagerPolicyStatic
+	var awsEksKarpenterPreferencePolicy string = "Respect"
+	this.AwsEksKarpenterPreferencePolicy = &awsEksKarpenterPreferencePolicy
 	var registryMirroringMode RegistryMirroringModeEnum = REGISTRYMIRRORINGMODEENUM_SERVICE
 	this.RegistryMirroringMode = &registryMirroringMode
 	var envoyEnablePostQuantumKeyExchange bool = false
@@ -236,6 +240,8 @@ func NewClusterAdvancedSettingsWithDefaults() *ClusterAdvancedSettings {
 	this.AwsEksEc2Ami = &awsEksEc2Ami
 	var awsEksKarpenterPrivatePoolCpuManagerPolicyStatic bool = false
 	this.AwsEksKarpenterPrivatePoolCpuManagerPolicyStatic = &awsEksKarpenterPrivatePoolCpuManagerPolicyStatic
+	var awsEksKarpenterPreferencePolicy string = "Respect"
+	this.AwsEksKarpenterPreferencePolicy = &awsEksKarpenterPreferencePolicy
 	var registryMirroringMode RegistryMirroringModeEnum = REGISTRYMIRRORINGMODEENUM_SERVICE
 	this.RegistryMirroringMode = &registryMirroringMode
 	var envoyEnablePostQuantumKeyExchange bool = false
@@ -1721,6 +1727,38 @@ func (o *ClusterAdvancedSettings) SetAwsEksKarpenterPrivatePoolCpuManagerPolicyS
 	o.AwsEksKarpenterPrivatePoolCpuManagerPolicyStatic = &v
 }
 
+// GetAwsEksKarpenterPreferencePolicy returns the AwsEksKarpenterPreferencePolicy field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetAwsEksKarpenterPreferencePolicy() string {
+	if o == nil || IsNil(o.AwsEksKarpenterPreferencePolicy) {
+		var ret string
+		return ret
+	}
+	return *o.AwsEksKarpenterPreferencePolicy
+}
+
+// GetAwsEksKarpenterPreferencePolicyOk returns a tuple with the AwsEksKarpenterPreferencePolicy field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetAwsEksKarpenterPreferencePolicyOk() (*string, bool) {
+	if o == nil || IsNil(o.AwsEksKarpenterPreferencePolicy) {
+		return nil, false
+	}
+	return o.AwsEksKarpenterPreferencePolicy, true
+}
+
+// HasAwsEksKarpenterPreferencePolicy returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasAwsEksKarpenterPreferencePolicy() bool {
+	if o != nil && !IsNil(o.AwsEksKarpenterPreferencePolicy) {
+		return true
+	}
+
+	return false
+}
+
+// SetAwsEksKarpenterPreferencePolicy gets a reference to the given string and assigns it to the AwsEksKarpenterPreferencePolicy field.
+func (o *ClusterAdvancedSettings) SetAwsEksKarpenterPreferencePolicy(v string) {
+	o.AwsEksKarpenterPreferencePolicy = &v
+}
+
 // GetPlecoResourcesTtl returns the PlecoResourcesTtl field value if set, zero value otherwise.
 // Deprecated
 func (o *ClusterAdvancedSettings) GetPlecoResourcesTtl() int32 {
@@ -2878,6 +2916,9 @@ func (o ClusterAdvancedSettings) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AwsEksKarpenterPrivatePoolCpuManagerPolicyStatic) {
 		toSerialize["aws.eks.karpenter.private_pool.cpu_manager_policy_static"] = o.AwsEksKarpenterPrivatePoolCpuManagerPolicyStatic
 	}
+	if !IsNil(o.AwsEksKarpenterPreferencePolicy) {
+		toSerialize["aws.eks.karpenter.preference_policy"] = o.AwsEksKarpenterPreferencePolicy
+	}
 	if !IsNil(o.PlecoResourcesTtl) {
 		toSerialize["pleco.resources_ttl"] = o.PlecoResourcesTtl
 	}
@@ -3030,6 +3071,7 @@ func (o *ClusterAdvancedSettings) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "aws.eks.vpc_cni.network_policy_log_level")
 		delete(additionalProperties, "aws.eks.ec2.ami")
 		delete(additionalProperties, "aws.eks.karpenter.private_pool.cpu_manager_policy_static")
+		delete(additionalProperties, "aws.eks.karpenter.preference_policy")
 		delete(additionalProperties, "pleco.resources_ttl")
 		delete(additionalProperties, "registry.mirroring_mode")
 		delete(additionalProperties, "nginx.vcpu.request_in_milli_cpu")
