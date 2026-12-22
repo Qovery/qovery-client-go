@@ -120,6 +120,7 @@ tags:
 - name: Environment Deployment Rule
 - name: Environment Logs
 - name: Environment Main Calls
+- name: Environment Network
 - name: Environment Secret
 - name: Environment Variable
 - name: Environments
@@ -12320,6 +12321,149 @@ paths:
       summary: Edit an environment deployment rule
       tags:
       - Environment Deployment Rule
+  /environment/{environmentId}/allowedTrafficSources:
+    get:
+      description: |
+        The environments and projects whose services may open connections to this environment over the cluster network. The list is used only while the environment is isolated, and changes apply at its next deploy or restart.
+        It adds sources; it never narrows what isolation already opens: the services' public TCP and UDP ports and the ports listed in `isolation_open_ports` stay reachable from every pod of the cluster whatever this list says, and HTTP traffic through Qovery's gateway and ingress follows the isolation rules, not this list.
+        Needs VIEWER on the environment. A source's name and its project or cluster are returned only to a caller who can view that source.
+        A clone of this environment copies the list as it is: an entry that names this environment or its project keeps naming them.
+        * An environment with apps discovered by ArgoCD can be a source, but only the services Qovery deploys in its namespace are covered. Apps that ArgoCD deploys run in ArgoCD's own namespaces: add those to the cluster's `network.isolation.allowed_namespaces`. Isolation can't be turned on for such an environment; when one is isolated already, on a cluster that supports isolation, its status says `NOT_APPLIED` with reason `ARGOCD_DISCOVERED`, and each entry of its own list says `NOT_APPLIED`.
+        * On a cluster kind that doesn't support isolation the list is stored and has no effect: the status says `CLUSTER_NOT_SUPPORTED`.
+      operationId: getEnvironmentAllowedTrafficSources
+      parameters:
+      - description: Environment ID
+        explode: false
+        in: path
+        name: environmentId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentAllowedTrafficSourcesResponse'
+          description: Get allowed traffic sources
+        "401":
+          description: Access token is missing or invalid
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenErrorResponse'
+          description: Access forbidden. The body is optional. A request made with
+            an API or policy token from an address outside the token's `allowed_cidrs`
+            gets a JSON body with `error` set to `IP_NOT_ALLOWED`.
+        "404":
+          description: Resource not found
+      summary: Get the environment's allowed traffic sources
+      tags:
+      - Environment Network
+    put:
+      description: |
+        Replaces the whole list; an empty `sources` clears it. Saving never deploys anything: the change applies at the environment's next deploy or restart, and until then each entry's `state` and the response's `isolation` show what waits for it. On some clusters (EKS), connections already open when an entry is removed stay up until they close.
+        * Needs MANAGER on the environment, for its environment type. Only the `(kind, id)` pairs the request adds, those not on the list now, are checked for VIEWER on their source, and only they can answer 400 `SOURCE_NOT_FOUND`. A kept entry is not checked: one the caller can't view, read with `visible` false, can be sent back as is and stays.
+        * Adding an entry answers 400 `NOT_AVAILABLE_YET` while the environment's cluster runs an engine that doesn't apply allowed traffic sources yet. Keeping or removing entries is always accepted.
+        * An environment source must be on the same cluster as this environment. Only an entry the request adds is checked: an entry kept from before, for example one a clone copied from another cluster, stays and shows as `NOT_APPLIED` with reason `NOT_ON_CLUSTER`.
+        * A project source means the project's environments on this environment's cluster, preview environments excluded, as they stand when this environment deploys or restarts. An environment created in, cloned into or moved into that project later gets in after this environment's next deploy or restart. This environment's own project is accepted: it means every other environment of the project on the cluster.
+        * Duplicates are removed. At most 50 entries.
+        * Every change is recorded in the audit log, with the list before and after.
+      operationId: editEnvironmentAllowedTrafficSources
+      parameters:
+      - description: Environment ID
+        explode: false
+        in: path
+        name: environmentId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnvironmentAllowedTrafficSourcesRequest'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentAllowedTrafficSourcesResponse'
+          description: Edit allowed traffic sources
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/AllowedTrafficSourcesProblemResponse'
+          description: "Bad request. Nothing was saved. `errors` lists the errors\
+            \ that concern the whole request (`TOO_MANY_SOURCES`, `NOT_AVAILABLE_YET`),\
+            \ with a null `index`, and every refused entry among those checked: after\
+            \ `TOO_MANY_SOURCES` no entry is checked, and after `NOT_AVAILABLE_YET`\
+            \ no added entry is."
+        "401":
+          description: Access token is missing or invalid
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenErrorResponse'
+          description: "Access forbidden: the caller is not MANAGER of the environment\
+            \ for its type. A request made with a token from outside the token's `allowed_cidrs`\
+            \ gets a JSON body with `error` set to `IP_NOT_ALLOWED`. It never means\
+            \ anything about the sources: an added source the caller can't view, and\
+            \ an entry added before the cluster's engine applies allowed traffic sources,\
+            \ get a 400 (`SOURCE_NOT_FOUND`, `NOT_AVAILABLE_YET`)."
+        "404":
+          description: Resource not found
+      summary: Edit the environment's allowed traffic sources
+      tags:
+      - Environment Network
+  /environment/{environmentId}/allowedTrafficSourceCandidates:
+    get:
+      description: "What the source picker of this environment may offer: the environments\
+        \ on the same cluster, this environment excluded, and the projects of the\
+        \ organization, each limited to what the caller can view. Needs VIEWER on\
+        \ the environment. It does not say which candidates are already on the list:\
+        \ read the list for that."
+      operationId: listEnvironmentAllowedTrafficSourceCandidates
+      parameters:
+      - description: Environment ID
+        explode: false
+        in: path
+        name: environmentId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentAllowedTrafficSourceCandidatesResponse'
+          description: List allowed traffic source candidates
+        "401":
+          description: Access token is missing or invalid
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenErrorResponse'
+          description: Access forbidden. The body is optional. A request made with
+            an API or policy token from an address outside the token's `allowed_cidrs`
+            gets a JSON body with `error` set to `IP_NOT_ALLOWED`.
+        "404":
+          description: Resource not found
+      summary: List the environment's allowed traffic source candidates
+      tags:
+      - Environment Network
   /environment/{environmentId}/deploy:
     post:
       description: This will deploy all the services of this environment to their
@@ -27983,6 +28127,15 @@ components:
             $ref: '#/components/schemas/CustomDomainProblemResponse'
       description: "Bad request. When the custom domain conflicts with other domains,\
         \ `errors` lists every conflict."
+    AllowedTrafficSourcesRejected:
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/AllowedTrafficSourcesProblemResponse'
+      description: "Bad request. Nothing was saved. `errors` lists the errors that\
+        \ concern the whole request (`TOO_MANY_SOURCES`, `NOT_AVAILABLE_YET`), with\
+        \ a null `index`, and every refused entry among those checked: after `TOO_MANY_SOURCES`\
+        \ no entry is checked, and after `NOT_AVAILABLE_YET` no added entry is."
     PaymentRequired:
       content:
         application/problem+json:
@@ -46184,6 +46337,443 @@ components:
       - timezone
       - weekdays
       type: object
+    AllowedTrafficSourceKind:
+      description: |
+        What an allowed traffic source names.
+        * `ENVIRONMENT`: one environment. It applies only on the cluster of the environment whose list it is.
+        * `PROJECT`: a project, meaning its environments on the cluster of the environment whose list it is, preview environments excluded.
+      enum:
+      - ENVIRONMENT
+      - PROJECT
+      type: string
+    AllowedTrafficSourceReasonEnum:
+      description: |
+        Why an allowed traffic source's state is what it is, with the state each reason comes with.
+        * `NOT_ON_CLUSTER` (`NOT_APPLIED`): an environment source on another cluster, or a project source with no environment on this cluster once preview environments and this environment are left out. It allows nothing.
+        * `CHANGED_SINCE_LAST_DEPLOY` (`PENDING_REDEPLOY`): the entry was added, or what it resolves to changed, since the last deploy or restart that carried this environment's rules, or there was none. It applies at the next deploy or restart.
+        * `ENVIRONMENT_STATUS` (`NOT_APPLIED`, `PENDING_REDEPLOY` or `UNKNOWN`): the entry follows the environment's own status: see `isolation.reason`.
+      enum:
+      - NOT_ON_CLUSTER
+      - CHANGED_SINCE_LAST_DEPLOY
+      - ENVIRONMENT_STATUS
+      type: string
+    AllowedTrafficSourceErrorCode:
+      description: |
+        Why an allowed traffic sources request, or one of its entries, is refused.
+        * `SOURCE_NOT_FOUND`: for an entry the request adds, no such environment or project, or it is in another organization, or the caller can't view it. Kept entries never get it. These three get the same code on purpose, so the answer never tells whether an id exists.
+        * `DIFFERENT_CLUSTER`: an environment source the request adds is on another cluster.
+        * `SELF_REFERENCE`: an `ENVIRONMENT` entry names this environment, which can already reach itself.
+        * `TOO_MANY_SOURCES`: more than 50 entries in `sources`, counted as sent, before duplicates are removed. The entries are then not checked any further.
+        * `NOT_AVAILABLE_YET`: the request adds an entry while the cluster's engine doesn't apply allowed traffic sources yet. The added entries are then not checked any further. Keeping or removing entries never gets it.
+      enum:
+      - SOURCE_NOT_FOUND
+      - DIFFERENT_CLUSTER
+      - SELF_REFERENCE
+      - TOO_MANY_SOURCES
+      - NOT_AVAILABLE_YET
+      type: string
+    AllowedTrafficSourceRequest:
+      description: "One entry of an environment's allowed traffic sources, as sent."
+      properties:
+        kind:
+          $ref: '#/components/schemas/AllowedTrafficSourceKind'
+        id:
+          description: The environment's or the project's id.
+          format: uuid
+          type: string
+      required:
+      - id
+      - kind
+      type: object
+    EnvironmentAllowedTrafficSourcesRequest:
+      example:
+        sources:
+        - kind: ENVIRONMENT
+          id: 3f2c6e1a-8b4d-4c7e-9a15-2d6f0b8e4c31
+        - kind: PROJECT
+          id: 7a9e4b20-5c13-4f8a-b6d2-1e0c9f3a7d54
+      properties:
+        sources:
+          description: "The whole list. It replaces the current one. `[]` clears it.\
+            \ Duplicates are removed."
+          items:
+            $ref: '#/components/schemas/AllowedTrafficSourceRequest'
+          maxItems: 50
+          type: array
+      required:
+      - sources
+      type: object
+    AllowedTrafficSourceResponse:
+      description: "One entry of an environment's allowed traffic sources, resolved\
+        \ for display."
+      example:
+        cluster_name: cluster_name
+        reason: ""
+        cluster_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        visible: true
+        project_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        environment_count_on_cluster: 0
+        kind: ENVIRONMENT
+        name: name
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        state: ""
+        project_name: project_name
+      properties:
+        kind:
+          $ref: '#/components/schemas/AllowedTrafficSourceKind'
+        id:
+          description: The environment's or the project's id.
+          format: uuid
+          type: string
+        name:
+          description: The environment's or the project's name. Null when the caller
+            can't view the source.
+          nullable: true
+          type: string
+        visible:
+          description: "Whether the caller can view the source. When false, `name`,\
+            \ `project_id`, `project_name`, `cluster_id`, `cluster_name` and `environment_count_on_cluster`\
+            \ are still sent, as `null`; `kind`, `id`, `state` and `reason` keep their\
+            \ meaning."
+          type: boolean
+        project_id:
+          description: "For an environment source the caller can view, the id of its\
+            \ project. Null otherwise."
+          format: uuid
+          nullable: true
+          type: string
+        project_name:
+          description: "For an environment source the caller can view, the name of\
+            \ its project. Null otherwise."
+          nullable: true
+          type: string
+        cluster_id:
+          description: "For an environment source the caller can view, the id of its\
+            \ cluster, which differs from this environment's when `reason` is `NOT_ON_CLUSTER`.\
+            \ Null otherwise."
+          format: uuid
+          nullable: true
+          type: string
+        cluster_name:
+          description: "For an environment source the caller can view, the name of\
+            \ its cluster. Null otherwise."
+          nullable: true
+          type: string
+        environment_count_on_cluster:
+          description: "For a project source the caller can view, the number of its\
+            \ environments on this environment's cluster now, preview environments\
+            \ and this environment excluded. Null otherwise."
+          minimum: 0
+          nullable: true
+          type: integer
+        state:
+          allOf:
+          - $ref: '#/components/schemas/EnvironmentNetworkIsolationStateEnum'
+          description: |
+            Whether the entry is applied. The first rule that applies wins:
+            1. `NOT_APPLIED` with `NOT_ON_CLUSTER`: the source resolves to no namespace on this environment's cluster.
+            2. `NOT_APPLIED` with `ENVIRONMENT_STATUS`: the environment's status is `NOT_APPLIED` (isolation off, the cluster's off switch, a cluster kind that doesn't support isolation, apps discovered by ArgoCD).
+            3. `PENDING_REDEPLOY` with `CHANGED_SINCE_LAST_DEPLOY`, except while the sources are held back from the engine (the environment's reason is then `ENGINE_OUTDATED` or `ENGINE_VERSION_UNKNOWN`): every deploy or restart leaves them out, so rule 5 applies.
+            4. `APPLIED`, with a null `reason`: the environment's status is `APPLIED` (`BASE_POLICY_ONLY` included), so the last successful deploy or restart applied rules that hold this entry as it resolves now.
+            5. Otherwise the environment's state (`PENDING_REDEPLOY` or `UNKNOWN`), with `ENVIRONMENT_STATUS`.
+
+            The states under-report, never over-report: an entry says `APPLIED` only when the applied rules hold it.
+        reason:
+          allOf:
+          - $ref: '#/components/schemas/AllowedTrafficSourceReasonEnum'
+          description: Why the state is what it is. Null only with `APPLIED`.
+          nullable: true
+      required:
+      - cluster_id
+      - cluster_name
+      - environment_count_on_cluster
+      - id
+      - kind
+      - name
+      - project_id
+      - project_name
+      - reason
+      - state
+      - visible
+      type: object
+    AllowedTrafficSourceRemovedResponse:
+      description: "A source that the list, as it resolves now, no longer holds, and\
+        \ that a deploy or restart that carried this environment's rules sent: the\
+        \ last one that succeeded on an engine that applies them, or any later one.\
+        \ With no such success yet, all of them count. `name` is null and `visible`\
+        \ false when the source was deleted, since a deleted source leaves the list\
+        \ with it."
+      example:
+        visible: true
+        kind: null
+        name: name
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+      properties:
+        kind:
+          $ref: '#/components/schemas/AllowedTrafficSourceKind'
+        id:
+          description: The environment's or the project's id.
+          format: uuid
+          type: string
+        name:
+          description: The environment's or the project's name. Null when the caller
+            can't view the source.
+          nullable: true
+          type: string
+        visible:
+          description: "Whether the caller can view the source. When false, `name`\
+            \ is still sent, as `null`."
+          type: boolean
+      required:
+      - id
+      - kind
+      - name
+      - visible
+      type: object
+    EnvironmentAllowedTrafficSourcesResponse:
+      description: "An environment's allowed traffic sources, resolved for display,\
+        \ with the environment's network isolation status."
+      example:
+        cluster_name: cluster_name
+        cluster_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        sources:
+        - cluster_name: cluster_name
+          reason: ""
+          cluster_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          visible: true
+          project_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          environment_count_on_cluster: 0
+          kind: ENVIRONMENT
+          name: name
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          state: ""
+          project_name: project_name
+        - cluster_name: cluster_name
+          reason: ""
+          cluster_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          visible: true
+          project_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          environment_count_on_cluster: 0
+          kind: ENVIRONMENT
+          name: name
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          state: ""
+          project_name: project_name
+        isolation: ""
+        removed_since_last_deploy:
+        - visible: true
+          kind: null
+          name: name
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - visible: true
+          kind: null
+          name: name
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+      properties:
+        cluster_id:
+          description: The id of this environment's cluster.
+          format: uuid
+          type: string
+        cluster_name:
+          description: The name of this environment's cluster.
+          type: string
+        isolation:
+          allOf:
+          - $ref: '#/components/schemas/EnvironmentNetworkIsolationStatusResponse'
+          description: "This environment's network isolation status, as `getEnvironmentNetworkIsolationStatus`\
+            \ returns it. The list is used only while the environment is isolated.\
+            \ When an edit changes the sources the list resolves to and isolation\
+            \ is on, the status becomes `PENDING_REDEPLOY` with `SETTINGS_CHANGED`\
+            \ until the next deploy or restart, when the status precedence allows\
+            \ it: `CLUSTER_NOT_SUPPORTED`, `ARGOCD_DISCOVERED`, `KILL_SWITCH_ON`,\
+            \ `NEVER_DEPLOYED`, `LAST_DEPLOYMENT_FAILED`, then `ENGINE_OUTDATED` or\
+            \ `ENGINE_VERSION_UNKNOWN` while the sources are held back from the engine,\
+            \ still win, in that order. An edit that resolves to the same sources,\
+            \ such as adding a project with no eligible environment on the cluster,\
+            \ changes nothing."
+        sources:
+          description: This environment's own entries. Order is not significant.
+          items:
+            $ref: '#/components/schemas/AllowedTrafficSourceResponse'
+          type: array
+        removed_since_last_deploy:
+          description: "Sources that the list, as it resolves now, no longer holds,\
+            \ and that a deploy or restart that carried this environment's rules sent:\
+            \ the last one that succeeded on an engine that applies them, or any later\
+            \ one. With no such success yet, all of them count. A failed deploy or\
+            \ restart can apply its rules before it fails, so a source any of them\
+            \ sent may still connect: it is listed until the next deploy or restart\
+            \ that carried this environment's rules without it and succeeded on an\
+            \ engine that applies them. Listed whenever an isolation policy may still\
+            \ be in place, `ARGOCD_DISCOVERED` included. Empty while the status is\
+            \ `NOT_APPLIED` with `ISOLATION_OFF`, `KILL_SWITCH_ON` or `CLUSTER_NOT_SUPPORTED`,\
+            \ where no policy is left."
+          items:
+            $ref: '#/components/schemas/AllowedTrafficSourceRemovedResponse'
+          type: array
+      required:
+      - cluster_id
+      - cluster_name
+      - isolation
+      - removed_since_last_deploy
+      - sources
+      type: object
+    AllowedTrafficSourceEnvironmentCandidateResponse:
+      description: An environment the source picker may offer.
+      example:
+        project_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        name: name
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        project_name: project_name
+      properties:
+        id:
+          description: The environment's id.
+          format: uuid
+          type: string
+        name:
+          description: The environment's name.
+          type: string
+        project_id:
+          description: The id of the environment's project.
+          format: uuid
+          type: string
+        project_name:
+          description: The name of the environment's project.
+          type: string
+      required:
+      - id
+      - name
+      - project_id
+      - project_name
+      type: object
+    AllowedTrafficSourceProjectCandidateResponse:
+      description: A project the source picker may offer.
+      example:
+        environment_count_on_cluster: 0
+        name: name
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+      properties:
+        id:
+          description: The project's id.
+          format: uuid
+          type: string
+        name:
+          description: The project's name.
+          type: string
+        environment_count_on_cluster:
+          description: "The number of the project's environments on this environment's\
+            \ cluster now, preview environments and this environment excluded, as\
+            \ on `AllowedTrafficSourceResponse`. 0 is a valid candidate that allows\
+            \ nothing yet."
+          minimum: 0
+          type: integer
+      required:
+      - environment_count_on_cluster
+      - id
+      - name
+      type: object
+    EnvironmentAllowedTrafficSourceCandidatesResponse:
+      description: What the source picker of an environment may offer.
+      example:
+        projects:
+        - environment_count_on_cluster: 0
+          name: name
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - environment_count_on_cluster: 0
+          name: name
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        environments:
+        - project_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: name
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          project_name: project_name
+        - project_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: name
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          project_name: project_name
+      properties:
+        environments:
+          description: "Environments on this environment's cluster that the caller\
+            \ can view, this one excluded."
+          items:
+            $ref: '#/components/schemas/AllowedTrafficSourceEnvironmentCandidateResponse'
+          type: array
+        projects:
+          description: Projects of the organization that the caller can view.
+          items:
+            $ref: '#/components/schemas/AllowedTrafficSourceProjectCandidateResponse'
+          type: array
+      required:
+      - environments
+      - projects
+      type: object
+    AllowedTrafficSourceErrorResponse:
+      description: "One refused entry of an allowed traffic sources request, or an\
+        \ error that concerns the whole request."
+      properties:
+        code:
+          $ref: '#/components/schemas/AllowedTrafficSourceErrorCode'
+        index:
+          description: "Position of the entry in the request's `sources`, from 0.\
+            \ Null for `TOO_MANY_SOURCES` and `NOT_AVAILABLE_YET`, which concern the\
+            \ whole request."
+          example: 1
+          minimum: 0
+          nullable: true
+          type: integer
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/AllowedTrafficSourceKind'
+          description: The entry's `kind` as sent. Null when `index` is null.
+          nullable: true
+        id:
+          description: The entry's `id` as sent. Null when `index` is null.
+          format: uuid
+          nullable: true
+          type: string
+        message:
+          description: "Text to show beside the entry, or above the list when `index`\
+            \ is null."
+          example: This environment is on another cluster.
+          type: string
+      required:
+      - code
+      - id
+      - index
+      - kind
+      - message
+      type: object
+    AllowedTrafficSourcesProblemResponse:
+      description: A problem detail (RFC 9457). Nothing was saved.
+      properties:
+        type:
+          description: A URI that identifies the problem type.
+          type: string
+        title:
+          description: A short summary of the problem.
+          example: Bad Request
+          type: string
+        status:
+          description: The HTTP status code.
+          example: 400
+          type: integer
+        detail:
+          description: "All the error messages, joined."
+          type: string
+        instance:
+          description: The path of the request.
+          type: string
+        errors:
+          description: "The errors that concern the whole request, and every refused\
+            \ entry among those checked: after `TOO_MANY_SOURCES` no entry is checked,\
+            \ and after `NOT_AVAILABLE_YET` no added entry is, so fixing those can\
+            \ reveal more refused entries. Nothing was saved. Absent for a body that\
+            \ can't be read, for example an unknown `kind` or an id that is not a\
+            \ UUID."
+          items:
+            $ref: '#/components/schemas/AllowedTrafficSourceErrorResponse'
+          type: array
+      type: object
     EnvironmentEditRequest:
       example:
         mode: PRODUCTION
@@ -46802,16 +47392,18 @@ components:
     EnvironmentNetworkIsolationReasonEnum:
       description: |
         Why the network isolation state is what it is, with the state each reason comes with.
-        * `BASE_POLICY_ONLY` (`APPLIED`): catalog-managed cluster. The environment's rules and open ports are applied; the cluster's `network.isolation.allowed_namespaces` and `network.isolation.allowed_cidrs` are not.
+        * `BASE_POLICY_ONLY` (`APPLIED`): catalog-managed cluster. The environment's rules, open ports and allowed traffic sources are applied; the cluster's `network.isolation.allowed_namespaces` and `network.isolation.allowed_cidrs` are not.
         * `ISOLATION_OFF` (`NOT_APPLIED`): `isolated` is false and nothing is left to remove.
         * `KILL_SWITCH_ON` (`NOT_APPLIED`, or `PENDING_REDEPLOY` until the policies are removed): the cluster's `network.isolation.disable_all_policies` is on.
         * `CLUSTER_NOT_SUPPORTED` (`NOT_APPLIED`): the cluster kind doesn't support isolation, such as a self-managed or an EKS Anywhere cluster.
         * `ARGOCD_DISCOVERED` (`NOT_APPLIED`): the environment has apps discovered by ArgoCD. Their workloads can run outside the environment's namespace, where isolation doesn't reach, so the status never says `APPLIED` there. It comes when `isolated` is true on a cluster that supports isolation, and then wins over every other reason, such as `KILL_SWITCH_ON` or `SETTINGS_CHANGED`. With `isolated` false, ArgoCD apps don't change the reason, for example `ISOLATION_OFF`.
         * `NEVER_DEPLOYED` (`PENDING_REDEPLOY`): no deploy or restart since the environment was created.
-        * `SETTINGS_CHANGED` (`PENDING_REDEPLOY`): the flag, the open ports or the cluster's isolation settings changed since the last deploy or restart.
+        * `SETTINGS_CHANGED` (`PENDING_REDEPLOY`): the flag, the open ports, the cluster's isolation settings or what the allowed traffic sources resolve to changed since the last deploy or restart.
         * `LAST_DEPLOYMENT_FAILED` (`PENDING_REDEPLOY`): the last deploy or restart failed.
         * `ENGINE_OUTDATED` (`PENDING_REDEPLOY`): the last deploy or restart ran on an engine that doesn't apply isolation. The engine must be updated, then the environment redeployed; how depends on where the engine runs, and that deployment's log says which.
         * `ENGINE_VERSION_UNKNOWN` (`UNKNOWN`): the engine version of the last deploy can't be compared.
+
+        Both also come when the environment's allowed traffic sources resolve to at least one namespace and the engine that deploys the cluster's environments now is older than the first version that applies them (`ENGINE_OUTDATED`), or its version or that first version can't be compared (`ENGINE_VERSION_UNKNOWN`): every deploy or restart then leaves the sources out, so these reasons win over `SETTINGS_CHANGED`.
       enum:
       - BASE_POLICY_ONLY
       - ISOLATION_OFF
@@ -55038,6 +55630,7 @@ components:
       - ADVANCED_SETTINGS
       - ALERT_RECEIVER
       - ALERT_RULE
+      - ALLOWED_TRAFFIC_SOURCES
       - ANNOTATIONS_GROUP
       - API_TOKEN
       - ARGOCD_CLUSTER_MAPPING
@@ -69635,6 +70228,7 @@ x-tagGroups:
   - Environment Logs
   - Environment Deployment History
   - Environment Deployment Rule
+  - Environment Network
   - Environment Variable
   - Environment Secret
   - Environment Export

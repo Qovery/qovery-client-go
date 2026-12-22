@@ -52,6 +52,7 @@ api_environment_deployment_rule.go
 api_environment_export.go
 api_environment_logs.go
 api_environment_main_calls.go
+api_environment_network.go
 api_environment_secret.go
 api_environment_variable.go
 api_environments.go
@@ -190,6 +191,16 @@ docs/AlertSeverity.md
 docs/AlertTarget.md
 docs/AlertTargetType.md
 docs/AlertingConfig.md
+docs/AllowedTrafficSourceEnvironmentCandidateResponse.md
+docs/AllowedTrafficSourceErrorCode.md
+docs/AllowedTrafficSourceErrorResponse.md
+docs/AllowedTrafficSourceKind.md
+docs/AllowedTrafficSourceProjectCandidateResponse.md
+docs/AllowedTrafficSourceReasonEnum.md
+docs/AllowedTrafficSourceRemovedResponse.md
+docs/AllowedTrafficSourceRequest.md
+docs/AllowedTrafficSourceResponse.md
+docs/AllowedTrafficSourcesProblemResponse.md
 docs/Annotation.md
 docs/AnnotationsGroupAssociatedItemType.md
 docs/ApiTokenAllowedCidrErrorResponse.md
@@ -632,6 +643,9 @@ docs/Environment.md
 docs/EnvironmentAPI.md
 docs/EnvironmentActionsAPI.md
 docs/EnvironmentAllOfCloudProvider.md
+docs/EnvironmentAllowedTrafficSourceCandidatesResponse.md
+docs/EnvironmentAllowedTrafficSourcesRequest.md
+docs/EnvironmentAllowedTrafficSourcesResponse.md
 docs/EnvironmentCnameTargetResponse.md
 docs/EnvironmentCustomDomainAPI.md
 docs/EnvironmentCustomDomainRequest.md
@@ -657,6 +671,7 @@ docs/EnvironmentLogsErrorUnderlyingError.md
 docs/EnvironmentLogsMessage.md
 docs/EnvironmentMainCallsAPI.md
 docs/EnvironmentModeEnum.md
+docs/EnvironmentNetworkAPI.md
 docs/EnvironmentNetworkIsolationOpenPort.md
 docs/EnvironmentNetworkIsolationPortProtocolEnum.md
 docs/EnvironmentNetworkIsolationReasonEnum.md
@@ -1385,6 +1400,16 @@ model_alert_severity.go
 model_alert_target.go
 model_alert_target_type.go
 model_alerting_config.go
+model_allowed_traffic_source_environment_candidate_response.go
+model_allowed_traffic_source_error_code.go
+model_allowed_traffic_source_error_response.go
+model_allowed_traffic_source_kind.go
+model_allowed_traffic_source_project_candidate_response.go
+model_allowed_traffic_source_reason_enum.go
+model_allowed_traffic_source_removed_response.go
+model_allowed_traffic_source_request.go
+model_allowed_traffic_source_response.go
+model_allowed_traffic_sources_problem_response.go
 model_annotation.go
 model_annotations_group_associated_item_type.go
 model_api_token_allowed_cidr_error_response.go
@@ -1792,6 +1817,9 @@ model_enterprise_connection_response_list.go
 model_env_deployment_status.go
 model_environment.go
 model_environment_all_of_cloud_provider.go
+model_environment_allowed_traffic_source_candidates_response.go
+model_environment_allowed_traffic_sources_request.go
+model_environment_allowed_traffic_sources_response.go
 model_environment_cname_target_response.go
 model_environment_custom_domain_request.go
 model_environment_custom_domain_response.go
@@ -2457,6 +2485,7 @@ test/api_environment_deployment_rule_test.go
 test/api_environment_export_test.go
 test/api_environment_logs_test.go
 test/api_environment_main_calls_test.go
+test/api_environment_network_test.go
 test/api_environment_secret_test.go
 test/api_environment_test.go
 test/api_environment_variable_test.go

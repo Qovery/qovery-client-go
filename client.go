@@ -147,6 +147,8 @@ type APIClient struct {
 
 	EnvironmentMainCallsAPI *EnvironmentMainCallsAPIService
 
+	EnvironmentNetworkAPI *EnvironmentNetworkAPIService
+
 	EnvironmentSecretAPI *EnvironmentSecretAPIService
 
 	EnvironmentVariableAPI *EnvironmentVariableAPIService
@@ -333,6 +335,7 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 	c.EnvironmentExportAPI = (*EnvironmentExportAPIService)(&c.common)
 	c.EnvironmentLogsAPI = (*EnvironmentLogsAPIService)(&c.common)
 	c.EnvironmentMainCallsAPI = (*EnvironmentMainCallsAPIService)(&c.common)
+	c.EnvironmentNetworkAPI = (*EnvironmentNetworkAPIService)(&c.common)
 	c.EnvironmentSecretAPI = (*EnvironmentSecretAPIService)(&c.common)
 	c.EnvironmentVariableAPI = (*EnvironmentVariableAPIService)(&c.common)
 	c.EnvironmentsAPI = (*EnvironmentsAPIService)(&c.common)
