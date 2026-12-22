@@ -64,6 +64,9 @@ Name | Type | Description | Notes
 **EnvoyGatewayApiRetryPerTryTimeoutSeconds** | Pointer to **NullableInt32** | Sets the default timeout (in seconds) applied to each retry attempt when the service does not override it. | [optional] 
 **EnvoyGatewayApiHttpMaxRequestHeadersCount** | Pointer to **NullableInt32** | Maximum number of request headers the cluster&#39;s public gateway accepts (Envoy &#x60;max_headers_count&#x60;). When null or absent, Envoy&#39;s default of 100 applies. A request with more headers gets a 431 response on HTTP/1.1 and a stream reset on HTTP/2. Applies on the next cluster deploy, not on an environment deploy. Setting or unsetting it drains the open connections on the cluster&#39;s public gateway. Only on managed AWS, GCP, Scaleway and Azure clusters with &#x60;k8s.deploy_api_gateway&#x60; set to true. Not available on catalog-managed clusters: the key is not returned and is not kept if sent. The total request header size limit (60 KiB) still applies.  | [optional] 
 **EnvoyEnablePostQuantumKeyExchange** | Pointer to **bool** | Offer the hybrid post-quantum TLS key exchange X25519MLKEM768 to clients on the cluster&#39;s Envoy Gateway listeners, before X25519 and P-256. When false or absent, only X25519 and P-256 are offered. Applies on cluster deploy; environments whose services have several custom domains, a wildcard domain, or more than one public HTTP/gRPC port, with a Qovery-generated certificate, need a redeploy. Changing it makes long-lived connections (WebSocket, gRPC, SSE) on the affected listeners reconnect once. Not available on catalog-managed clusters: the key is not returned and is not kept if sent.  | [optional] [default to false]
+**EnvoyProxyVcpuRequestInMilliCpu** | Pointer to **NullableInt32** | CPU request, in millicores, of each Envoy proxy behind the cluster&#39;s public gateway. It sizes neither the Envoy Gateway controller (&#x60;envoy.vcpu.*&#x60;) nor any other Gateway. When null or absent, Envoy Gateway&#39;s default request of 100m applies, also when other &#x60;envoy.proxy.*&#x60; keys are set. Applies on the next cluster deploy, not on an environment deploy. Setting it, or changing it while an &#x60;envoy.proxy.*&#x60; key stays set, rolls the proxies, starting the new ones before the old ones stop. Clearing the last &#x60;envoy.proxy.*&#x60; key rolls them back to Envoy Gateway&#39;s defaults with Kubernetes&#39; default rolling update, which can stop up to 25% of the proxies before new ones are ready. Only on managed AWS, GCP, Scaleway and Azure clusters with &#x60;k8s.deploy_api_gateway&#x60; set to true. Not available on catalog-managed clusters: the key is not returned and is not kept if sent.  | [optional] 
+**EnvoyProxyMemoryRequestInMib** | Pointer to **NullableInt32** | Memory request, in MiB, of each Envoy proxy behind the cluster&#39;s public gateway. It sizes neither the Envoy Gateway controller (&#x60;envoy.memory.*&#x60;) nor any other Gateway. When null or absent, Envoy Gateway&#39;s default request of 512Mi applies, also when other &#x60;envoy.proxy.*&#x60; keys are set. Applies on the next cluster deploy, not on an environment deploy. Setting it, or changing it while an &#x60;envoy.proxy.*&#x60; key stays set, rolls the proxies, starting the new ones before the old ones stop. Clearing the last &#x60;envoy.proxy.*&#x60; key rolls them back to Envoy Gateway&#39;s defaults with Kubernetes&#39; default rolling update, which can stop up to 25% of the proxies before new ones are ready. Only on managed AWS, GCP, Scaleway and Azure clusters with &#x60;k8s.deploy_api_gateway&#x60; set to true. Not available on catalog-managed clusters: the key is not returned and is not kept if sent.  | [optional] 
+**EnvoyProxyMemoryLimitInMib** | Pointer to **NullableInt32** | Memory limit, in MiB, of each Envoy proxy behind the cluster&#39;s public gateway. It sizes neither the Envoy Gateway controller (&#x60;envoy.memory.*&#x60;) nor any other Gateway. When null or absent, the proxies have no memory limit. When set, a proxy that uses more memory than the limit is restarted. Must be at least &#x60;envoy.proxy.memory.request_in_mib&#x60; when both are set. Applies on the next cluster deploy, not on an environment deploy. Setting it, or changing it while an &#x60;envoy.proxy.*&#x60; key stays set, rolls the proxies, starting the new ones before the old ones stop. Clearing the last &#x60;envoy.proxy.*&#x60; key rolls them back to Envoy Gateway&#39;s defaults with Kubernetes&#39; default rolling update, which can stop up to 25% of the proxies before new ones are ready. Only on managed AWS, GCP, Scaleway and Azure clusters with &#x60;k8s.deploy_api_gateway&#x60; set to true. Not available on catalog-managed clusters: the key is not returned and is not kept if sent.  | [optional] 
 **NginxHpaCpuUtilizationPercentageThreshold** | Pointer to **int32** | hpa cpu threshold in percentage | [optional] 
 **NginxHpaMinNumberInstances** | Pointer to **int32** | hpa minimum number of instances | [optional] 
 **NginxHpaMaxNumberInstances** | Pointer to **int32** | hpa maximum number of instances | [optional] 
@@ -1665,6 +1668,111 @@ SetEnvoyEnablePostQuantumKeyExchange sets EnvoyEnablePostQuantumKeyExchange fiel
 
 HasEnvoyEnablePostQuantumKeyExchange returns a boolean if a field has been set.
 
+### GetEnvoyProxyVcpuRequestInMilliCpu
+
+`func (o *ClusterAdvancedSettings) GetEnvoyProxyVcpuRequestInMilliCpu() int32`
+
+GetEnvoyProxyVcpuRequestInMilliCpu returns the EnvoyProxyVcpuRequestInMilliCpu field if non-nil, zero value otherwise.
+
+### GetEnvoyProxyVcpuRequestInMilliCpuOk
+
+`func (o *ClusterAdvancedSettings) GetEnvoyProxyVcpuRequestInMilliCpuOk() (*int32, bool)`
+
+GetEnvoyProxyVcpuRequestInMilliCpuOk returns a tuple with the EnvoyProxyVcpuRequestInMilliCpu field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetEnvoyProxyVcpuRequestInMilliCpu
+
+`func (o *ClusterAdvancedSettings) SetEnvoyProxyVcpuRequestInMilliCpu(v int32)`
+
+SetEnvoyProxyVcpuRequestInMilliCpu sets EnvoyProxyVcpuRequestInMilliCpu field to given value.
+
+### HasEnvoyProxyVcpuRequestInMilliCpu
+
+`func (o *ClusterAdvancedSettings) HasEnvoyProxyVcpuRequestInMilliCpu() bool`
+
+HasEnvoyProxyVcpuRequestInMilliCpu returns a boolean if a field has been set.
+
+### SetEnvoyProxyVcpuRequestInMilliCpuNil
+
+`func (o *ClusterAdvancedSettings) SetEnvoyProxyVcpuRequestInMilliCpuNil(b bool)`
+
+ SetEnvoyProxyVcpuRequestInMilliCpuNil sets the value for EnvoyProxyVcpuRequestInMilliCpu to be an explicit nil
+
+### UnsetEnvoyProxyVcpuRequestInMilliCpu
+`func (o *ClusterAdvancedSettings) UnsetEnvoyProxyVcpuRequestInMilliCpu()`
+
+UnsetEnvoyProxyVcpuRequestInMilliCpu ensures that no value is present for EnvoyProxyVcpuRequestInMilliCpu, not even an explicit nil
+### GetEnvoyProxyMemoryRequestInMib
+
+`func (o *ClusterAdvancedSettings) GetEnvoyProxyMemoryRequestInMib() int32`
+
+GetEnvoyProxyMemoryRequestInMib returns the EnvoyProxyMemoryRequestInMib field if non-nil, zero value otherwise.
+
+### GetEnvoyProxyMemoryRequestInMibOk
+
+`func (o *ClusterAdvancedSettings) GetEnvoyProxyMemoryRequestInMibOk() (*int32, bool)`
+
+GetEnvoyProxyMemoryRequestInMibOk returns a tuple with the EnvoyProxyMemoryRequestInMib field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetEnvoyProxyMemoryRequestInMib
+
+`func (o *ClusterAdvancedSettings) SetEnvoyProxyMemoryRequestInMib(v int32)`
+
+SetEnvoyProxyMemoryRequestInMib sets EnvoyProxyMemoryRequestInMib field to given value.
+
+### HasEnvoyProxyMemoryRequestInMib
+
+`func (o *ClusterAdvancedSettings) HasEnvoyProxyMemoryRequestInMib() bool`
+
+HasEnvoyProxyMemoryRequestInMib returns a boolean if a field has been set.
+
+### SetEnvoyProxyMemoryRequestInMibNil
+
+`func (o *ClusterAdvancedSettings) SetEnvoyProxyMemoryRequestInMibNil(b bool)`
+
+ SetEnvoyProxyMemoryRequestInMibNil sets the value for EnvoyProxyMemoryRequestInMib to be an explicit nil
+
+### UnsetEnvoyProxyMemoryRequestInMib
+`func (o *ClusterAdvancedSettings) UnsetEnvoyProxyMemoryRequestInMib()`
+
+UnsetEnvoyProxyMemoryRequestInMib ensures that no value is present for EnvoyProxyMemoryRequestInMib, not even an explicit nil
+### GetEnvoyProxyMemoryLimitInMib
+
+`func (o *ClusterAdvancedSettings) GetEnvoyProxyMemoryLimitInMib() int32`
+
+GetEnvoyProxyMemoryLimitInMib returns the EnvoyProxyMemoryLimitInMib field if non-nil, zero value otherwise.
+
+### GetEnvoyProxyMemoryLimitInMibOk
+
+`func (o *ClusterAdvancedSettings) GetEnvoyProxyMemoryLimitInMibOk() (*int32, bool)`
+
+GetEnvoyProxyMemoryLimitInMibOk returns a tuple with the EnvoyProxyMemoryLimitInMib field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetEnvoyProxyMemoryLimitInMib
+
+`func (o *ClusterAdvancedSettings) SetEnvoyProxyMemoryLimitInMib(v int32)`
+
+SetEnvoyProxyMemoryLimitInMib sets EnvoyProxyMemoryLimitInMib field to given value.
+
+### HasEnvoyProxyMemoryLimitInMib
+
+`func (o *ClusterAdvancedSettings) HasEnvoyProxyMemoryLimitInMib() bool`
+
+HasEnvoyProxyMemoryLimitInMib returns a boolean if a field has been set.
+
+### SetEnvoyProxyMemoryLimitInMibNil
+
+`func (o *ClusterAdvancedSettings) SetEnvoyProxyMemoryLimitInMibNil(b bool)`
+
+ SetEnvoyProxyMemoryLimitInMibNil sets the value for EnvoyProxyMemoryLimitInMib to be an explicit nil
+
+### UnsetEnvoyProxyMemoryLimitInMib
+`func (o *ClusterAdvancedSettings) UnsetEnvoyProxyMemoryLimitInMib()`
+
+UnsetEnvoyProxyMemoryLimitInMib ensures that no value is present for EnvoyProxyMemoryLimitInMib, not even an explicit nil
 ### GetNginxHpaCpuUtilizationPercentageThreshold
 
 `func (o *ClusterAdvancedSettings) GetNginxHpaCpuUtilizationPercentageThreshold() int32`

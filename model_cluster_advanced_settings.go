@@ -139,6 +139,12 @@ type ClusterAdvancedSettings struct {
 	EnvoyGatewayApiHttpMaxRequestHeadersCount NullableInt32 `json:"envoy.gateway_api.http_max_request_headers_count,omitempty"`
 	// Offer the hybrid post-quantum TLS key exchange X25519MLKEM768 to clients on the cluster's Envoy Gateway listeners, before X25519 and P-256. When false or absent, only X25519 and P-256 are offered. Applies on cluster deploy; environments whose services have several custom domains, a wildcard domain, or more than one public HTTP/gRPC port, with a Qovery-generated certificate, need a redeploy. Changing it makes long-lived connections (WebSocket, gRPC, SSE) on the affected listeners reconnect once. Not available on catalog-managed clusters: the key is not returned and is not kept if sent.
 	EnvoyEnablePostQuantumKeyExchange *bool `json:"envoy.enable_post_quantum_key_exchange,omitempty"`
+	// CPU request, in millicores, of each Envoy proxy behind the cluster's public gateway. It sizes neither the Envoy Gateway controller (`envoy.vcpu.*`) nor any other Gateway. When null or absent, Envoy Gateway's default request of 100m applies, also when other `envoy.proxy.*` keys are set. Applies on the next cluster deploy, not on an environment deploy. Setting it, or changing it while an `envoy.proxy.*` key stays set, rolls the proxies, starting the new ones before the old ones stop. Clearing the last `envoy.proxy.*` key rolls them back to Envoy Gateway's defaults with Kubernetes' default rolling update, which can stop up to 25% of the proxies before new ones are ready. Only on managed AWS, GCP, Scaleway and Azure clusters with `k8s.deploy_api_gateway` set to true. Not available on catalog-managed clusters: the key is not returned and is not kept if sent.
+	EnvoyProxyVcpuRequestInMilliCpu NullableInt32 `json:"envoy.proxy.vcpu.request_in_milli_cpu,omitempty"`
+	// Memory request, in MiB, of each Envoy proxy behind the cluster's public gateway. It sizes neither the Envoy Gateway controller (`envoy.memory.*`) nor any other Gateway. When null or absent, Envoy Gateway's default request of 512Mi applies, also when other `envoy.proxy.*` keys are set. Applies on the next cluster deploy, not on an environment deploy. Setting it, or changing it while an `envoy.proxy.*` key stays set, rolls the proxies, starting the new ones before the old ones stop. Clearing the last `envoy.proxy.*` key rolls them back to Envoy Gateway's defaults with Kubernetes' default rolling update, which can stop up to 25% of the proxies before new ones are ready. Only on managed AWS, GCP, Scaleway and Azure clusters with `k8s.deploy_api_gateway` set to true. Not available on catalog-managed clusters: the key is not returned and is not kept if sent.
+	EnvoyProxyMemoryRequestInMib NullableInt32 `json:"envoy.proxy.memory.request_in_mib,omitempty"`
+	// Memory limit, in MiB, of each Envoy proxy behind the cluster's public gateway. It sizes neither the Envoy Gateway controller (`envoy.memory.*`) nor any other Gateway. When null or absent, the proxies have no memory limit. When set, a proxy that uses more memory than the limit is restarted. Must be at least `envoy.proxy.memory.request_in_mib` when both are set. Applies on the next cluster deploy, not on an environment deploy. Setting it, or changing it while an `envoy.proxy.*` key stays set, rolls the proxies, starting the new ones before the old ones stop. Clearing the last `envoy.proxy.*` key rolls them back to Envoy Gateway's defaults with Kubernetes' default rolling update, which can stop up to 25% of the proxies before new ones are ready. Only on managed AWS, GCP, Scaleway and Azure clusters with `k8s.deploy_api_gateway` set to true. Not available on catalog-managed clusters: the key is not returned and is not kept if sent.
+	EnvoyProxyMemoryLimitInMib NullableInt32 `json:"envoy.proxy.memory.limit_in_mib,omitempty"`
 	// hpa cpu threshold in percentage
 	NginxHpaCpuUtilizationPercentageThreshold *int32 `json:"nginx.hpa.cpu_utilization_percentage_threshold,omitempty"`
 	// hpa minimum number of instances
@@ -2243,6 +2249,135 @@ func (o *ClusterAdvancedSettings) SetEnvoyEnablePostQuantumKeyExchange(v bool) {
 	o.EnvoyEnablePostQuantumKeyExchange = &v
 }
 
+// GetEnvoyProxyVcpuRequestInMilliCpu returns the EnvoyProxyVcpuRequestInMilliCpu field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ClusterAdvancedSettings) GetEnvoyProxyVcpuRequestInMilliCpu() int32 {
+	if o == nil || IsNil(o.EnvoyProxyVcpuRequestInMilliCpu.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.EnvoyProxyVcpuRequestInMilliCpu.Get()
+}
+
+// GetEnvoyProxyVcpuRequestInMilliCpuOk returns a tuple with the EnvoyProxyVcpuRequestInMilliCpu field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ClusterAdvancedSettings) GetEnvoyProxyVcpuRequestInMilliCpuOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.EnvoyProxyVcpuRequestInMilliCpu.Get(), o.EnvoyProxyVcpuRequestInMilliCpu.IsSet()
+}
+
+// HasEnvoyProxyVcpuRequestInMilliCpu returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasEnvoyProxyVcpuRequestInMilliCpu() bool {
+	if o != nil && o.EnvoyProxyVcpuRequestInMilliCpu.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvoyProxyVcpuRequestInMilliCpu gets a reference to the given NullableInt32 and assigns it to the EnvoyProxyVcpuRequestInMilliCpu field.
+func (o *ClusterAdvancedSettings) SetEnvoyProxyVcpuRequestInMilliCpu(v int32) {
+	o.EnvoyProxyVcpuRequestInMilliCpu.Set(&v)
+}
+
+// SetEnvoyProxyVcpuRequestInMilliCpuNil sets the value for EnvoyProxyVcpuRequestInMilliCpu to be an explicit nil
+func (o *ClusterAdvancedSettings) SetEnvoyProxyVcpuRequestInMilliCpuNil() {
+	o.EnvoyProxyVcpuRequestInMilliCpu.Set(nil)
+}
+
+// UnsetEnvoyProxyVcpuRequestInMilliCpu ensures that no value is present for EnvoyProxyVcpuRequestInMilliCpu, not even an explicit nil
+func (o *ClusterAdvancedSettings) UnsetEnvoyProxyVcpuRequestInMilliCpu() {
+	o.EnvoyProxyVcpuRequestInMilliCpu.Unset()
+}
+
+// GetEnvoyProxyMemoryRequestInMib returns the EnvoyProxyMemoryRequestInMib field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ClusterAdvancedSettings) GetEnvoyProxyMemoryRequestInMib() int32 {
+	if o == nil || IsNil(o.EnvoyProxyMemoryRequestInMib.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.EnvoyProxyMemoryRequestInMib.Get()
+}
+
+// GetEnvoyProxyMemoryRequestInMibOk returns a tuple with the EnvoyProxyMemoryRequestInMib field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ClusterAdvancedSettings) GetEnvoyProxyMemoryRequestInMibOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.EnvoyProxyMemoryRequestInMib.Get(), o.EnvoyProxyMemoryRequestInMib.IsSet()
+}
+
+// HasEnvoyProxyMemoryRequestInMib returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasEnvoyProxyMemoryRequestInMib() bool {
+	if o != nil && o.EnvoyProxyMemoryRequestInMib.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvoyProxyMemoryRequestInMib gets a reference to the given NullableInt32 and assigns it to the EnvoyProxyMemoryRequestInMib field.
+func (o *ClusterAdvancedSettings) SetEnvoyProxyMemoryRequestInMib(v int32) {
+	o.EnvoyProxyMemoryRequestInMib.Set(&v)
+}
+
+// SetEnvoyProxyMemoryRequestInMibNil sets the value for EnvoyProxyMemoryRequestInMib to be an explicit nil
+func (o *ClusterAdvancedSettings) SetEnvoyProxyMemoryRequestInMibNil() {
+	o.EnvoyProxyMemoryRequestInMib.Set(nil)
+}
+
+// UnsetEnvoyProxyMemoryRequestInMib ensures that no value is present for EnvoyProxyMemoryRequestInMib, not even an explicit nil
+func (o *ClusterAdvancedSettings) UnsetEnvoyProxyMemoryRequestInMib() {
+	o.EnvoyProxyMemoryRequestInMib.Unset()
+}
+
+// GetEnvoyProxyMemoryLimitInMib returns the EnvoyProxyMemoryLimitInMib field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ClusterAdvancedSettings) GetEnvoyProxyMemoryLimitInMib() int32 {
+	if o == nil || IsNil(o.EnvoyProxyMemoryLimitInMib.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.EnvoyProxyMemoryLimitInMib.Get()
+}
+
+// GetEnvoyProxyMemoryLimitInMibOk returns a tuple with the EnvoyProxyMemoryLimitInMib field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ClusterAdvancedSettings) GetEnvoyProxyMemoryLimitInMibOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.EnvoyProxyMemoryLimitInMib.Get(), o.EnvoyProxyMemoryLimitInMib.IsSet()
+}
+
+// HasEnvoyProxyMemoryLimitInMib returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasEnvoyProxyMemoryLimitInMib() bool {
+	if o != nil && o.EnvoyProxyMemoryLimitInMib.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvoyProxyMemoryLimitInMib gets a reference to the given NullableInt32 and assigns it to the EnvoyProxyMemoryLimitInMib field.
+func (o *ClusterAdvancedSettings) SetEnvoyProxyMemoryLimitInMib(v int32) {
+	o.EnvoyProxyMemoryLimitInMib.Set(&v)
+}
+
+// SetEnvoyProxyMemoryLimitInMibNil sets the value for EnvoyProxyMemoryLimitInMib to be an explicit nil
+func (o *ClusterAdvancedSettings) SetEnvoyProxyMemoryLimitInMibNil() {
+	o.EnvoyProxyMemoryLimitInMib.Set(nil)
+}
+
+// UnsetEnvoyProxyMemoryLimitInMib ensures that no value is present for EnvoyProxyMemoryLimitInMib, not even an explicit nil
+func (o *ClusterAdvancedSettings) UnsetEnvoyProxyMemoryLimitInMib() {
+	o.EnvoyProxyMemoryLimitInMib.Unset()
+}
+
 // GetNginxHpaCpuUtilizationPercentageThreshold returns the NginxHpaCpuUtilizationPercentageThreshold field value if set, zero value otherwise.
 func (o *ClusterAdvancedSettings) GetNginxHpaCpuUtilizationPercentageThreshold() int32 {
 	if o == nil || IsNil(o.NginxHpaCpuUtilizationPercentageThreshold) {
@@ -2785,6 +2920,15 @@ func (o ClusterAdvancedSettings) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.EnvoyEnablePostQuantumKeyExchange) {
 		toSerialize["envoy.enable_post_quantum_key_exchange"] = o.EnvoyEnablePostQuantumKeyExchange
 	}
+	if o.EnvoyProxyVcpuRequestInMilliCpu.IsSet() {
+		toSerialize["envoy.proxy.vcpu.request_in_milli_cpu"] = o.EnvoyProxyVcpuRequestInMilliCpu.Get()
+	}
+	if o.EnvoyProxyMemoryRequestInMib.IsSet() {
+		toSerialize["envoy.proxy.memory.request_in_mib"] = o.EnvoyProxyMemoryRequestInMib.Get()
+	}
+	if o.EnvoyProxyMemoryLimitInMib.IsSet() {
+		toSerialize["envoy.proxy.memory.limit_in_mib"] = o.EnvoyProxyMemoryLimitInMib.Get()
+	}
 	if !IsNil(o.NginxHpaCpuUtilizationPercentageThreshold) {
 		toSerialize["nginx.hpa.cpu_utilization_percentage_threshold"] = o.NginxHpaCpuUtilizationPercentageThreshold
 	}
@@ -2900,6 +3044,9 @@ func (o *ClusterAdvancedSettings) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "envoy.gateway_api.retry.per_try_timeout_seconds")
 		delete(additionalProperties, "envoy.gateway_api.http_max_request_headers_count")
 		delete(additionalProperties, "envoy.enable_post_quantum_key_exchange")
+		delete(additionalProperties, "envoy.proxy.vcpu.request_in_milli_cpu")
+		delete(additionalProperties, "envoy.proxy.memory.request_in_mib")
+		delete(additionalProperties, "envoy.proxy.memory.limit_in_mib")
 		delete(additionalProperties, "nginx.hpa.cpu_utilization_percentage_threshold")
 		delete(additionalProperties, "nginx.hpa.min_number_instances")
 		delete(additionalProperties, "nginx.hpa.max_number_instances")

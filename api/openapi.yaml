@@ -37979,7 +37979,7 @@ components:
         aws.eks.enable_efs_addon: false
         nginx.memory.limit_in_mib: 6
         envoy.gateway_api.retry.per_try_timeout_seconds: 1
-        nginx.hpa.max_number_instances: 6
+        nginx.hpa.max_number_instances: 7
         nginx.vcpu.limit_in_milli_cpu: 8
         envoy.gateway_api.http_request_timeout_seconds: 0
         loki.write.cpu_request_m: 9
@@ -37989,9 +37989,11 @@ components:
         - database.mysql.allowed_cidrs
         k8s.api.pod_access.enabled: false
         aws.eks.ec2.ami: AmazonLinux2023
+        envoy.proxy.memory.request_in_mib: 4973
         aws.vpc.flow_logs_retention_days: 6
         loki.single_binary.memory_request_mib: 2
         loki.read.memory_request_mib: 1
+        envoy.proxy.vcpu.request_in_milli_cpu: 2782
         network.isolation.disable_all_policies: false
         qovery.static_ip_mode: true
         load_balancer.size: load_balancer.size
@@ -37999,6 +38001,7 @@ components:
         database.mongodb.allowed_cidrs:
         - database.mongodb.allowed_cidrs
         - database.mongodb.allowed_cidrs
+        envoy.proxy.memory.limit_in_mib: 11152
         loki.backend.memory_request_mib: 1
         registry.mirroring_mode: Service
         aws.eks.enable_alb_controller: true
@@ -38027,7 +38030,7 @@ components:
         loki.log_retention_in_week: 1
         loki.read.memory_limit_mib: 1
         loki.backend.cpu_limit_m: 7
-        nginx.hpa.cpu_utilization_percentage_threshold: 6
+        nginx.hpa.cpu_utilization_percentage_threshold: 3
         loki.backend.memory_limit_mib: 4
         pleco.resources_ttl: 9
         database.mysql.deny_any_access: true
@@ -38063,7 +38066,7 @@ components:
         database.postgresql.deny_any_access: true
         envoy.gateway_api.http_connection_idle_timeout_seconds: 0
         envoy.gateway_api.retry.retry_on: envoy.gateway_api.retry.retry_on
-        nginx.hpa.min_number_instances: 5
+        nginx.hpa.min_number_instances: 3
         loki.single_binary.memory_limit_mib: 7
         aws.eks.vpc_cni.enable_policy_event_logs: "false"
         loki.write.memory_request_mib: 2
@@ -38419,6 +38422,40 @@ components:
             Changing it makes long-lived connections (WebSocket, gRPC, SSE) on the affected listeners reconnect once.
             Not available on catalog-managed clusters: the key is not returned and is not kept if sent.
           type: boolean
+        envoy.proxy.vcpu.request_in_milli_cpu:
+          description: |
+            CPU request, in millicores, of each Envoy proxy behind the cluster's public gateway. It sizes neither the Envoy Gateway controller (`envoy.vcpu.*`) nor any other Gateway.
+            When null or absent, Envoy Gateway's default request of 100m applies, also when other `envoy.proxy.*` keys are set.
+            Applies on the next cluster deploy, not on an environment deploy. Setting it, or changing it while an `envoy.proxy.*` key stays set, rolls the proxies, starting the new ones before the old ones stop. Clearing the last `envoy.proxy.*` key rolls them back to Envoy Gateway's defaults with Kubernetes' default rolling update, which can stop up to 25% of the proxies before new ones are ready.
+            Only on managed AWS, GCP, Scaleway and Azure clusters with `k8s.deploy_api_gateway` set to true.
+            Not available on catalog-managed clusters: the key is not returned and is not kept if sent.
+          maximum: 4000
+          minimum: 100
+          nullable: true
+          type: integer
+        envoy.proxy.memory.request_in_mib:
+          description: |
+            Memory request, in MiB, of each Envoy proxy behind the cluster's public gateway. It sizes neither the Envoy Gateway controller (`envoy.memory.*`) nor any other Gateway.
+            When null or absent, Envoy Gateway's default request of 512Mi applies, also when other `envoy.proxy.*` keys are set.
+            Applies on the next cluster deploy, not on an environment deploy. Setting it, or changing it while an `envoy.proxy.*` key stays set, rolls the proxies, starting the new ones before the old ones stop. Clearing the last `envoy.proxy.*` key rolls them back to Envoy Gateway's defaults with Kubernetes' default rolling update, which can stop up to 25% of the proxies before new ones are ready.
+            Only on managed AWS, GCP, Scaleway and Azure clusters with `k8s.deploy_api_gateway` set to true.
+            Not available on catalog-managed clusters: the key is not returned and is not kept if sent.
+          maximum: 8192
+          minimum: 256
+          nullable: true
+          type: integer
+        envoy.proxy.memory.limit_in_mib:
+          description: |
+            Memory limit, in MiB, of each Envoy proxy behind the cluster's public gateway. It sizes neither the Envoy Gateway controller (`envoy.memory.*`) nor any other Gateway.
+            When null or absent, the proxies have no memory limit. When set, a proxy that uses more memory than the limit is restarted.
+            Must be at least `envoy.proxy.memory.request_in_mib` when both are set.
+            Applies on the next cluster deploy, not on an environment deploy. Setting it, or changing it while an `envoy.proxy.*` key stays set, rolls the proxies, starting the new ones before the old ones stop. Clearing the last `envoy.proxy.*` key rolls them back to Envoy Gateway's defaults with Kubernetes' default rolling update, which can stop up to 25% of the proxies before new ones are ready.
+            Only on managed AWS, GCP, Scaleway and Azure clusters with `k8s.deploy_api_gateway` set to true.
+            Not available on catalog-managed clusters: the key is not returned and is not kept if sent.
+          maximum: 16384
+          minimum: 512
+          nullable: true
+          type: integer
         nginx.hpa.cpu_utilization_percentage_threshold:
           description: hpa cpu threshold in percentage
           type: integer
