@@ -14,6 +14,7 @@ Method | HTTP request | Description
 [**GetBlueprintDatabase**](BlueprintMainCallsAPI.md#GetBlueprintDatabase) | **Get** /blueprint/{blueprintId}/database | Get the database a blueprint manages
 [**GetBlueprintDatabaseMasterCredentials**](BlueprintMainCallsAPI.md#GetBlueprintDatabaseMasterCredentials) | **Get** /blueprint/{blueprintId}/database/masterCredentials | Get master credentials of a blueprint database
 [**GetBlueprintVariables**](BlueprintMainCallsAPI.md#GetBlueprintVariables) | **Get** /blueprint/{blueprintId}/variables | Get persisted blueprint variables
+[**ListBlueprintStacks**](BlueprintMainCallsAPI.md#ListBlueprintStacks) | **Get** /environment/{environmentId}/blueprintStack | List the blueprint stacks of an environment
 [**PreviewBlueprintUpdate**](BlueprintMainCallsAPI.md#PreviewBlueprintUpdate) | **Post** /blueprint/{blueprintId}/update/preview | Preview a blueprint update
 [**UpdateBlueprint**](BlueprintMainCallsAPI.md#UpdateBlueprint) | **Patch** /blueprint/{blueprintId} | Update a blueprint service
 
@@ -710,6 +711,76 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**[]BlueprintConfigurationVariable**](BlueprintConfigurationVariable.md)
+
+### Authorization
+
+[ApiKeyAuth](../README.md#ApiKeyAuth), [bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## ListBlueprintStacks
+
+> BlueprintStackListResponse ListBlueprintStacks(ctx, environmentId).Execute()
+
+List the blueprint stacks of an environment
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/qovery/qovery-client-go"
+)
+
+func main() {
+	environmentId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Environment ID
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.BlueprintMainCallsAPI.ListBlueprintStacks(context.Background(), environmentId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `BlueprintMainCallsAPI.ListBlueprintStacks``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `ListBlueprintStacks`: BlueprintStackListResponse
+	fmt.Fprintf(os.Stdout, "Response from `BlueprintMainCallsAPI.ListBlueprintStacks`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**environmentId** | **string** | Environment ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiListBlueprintStacksRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+[**BlueprintStackListResponse**](BlueprintStackListResponse.md)
 
 ### Authorization
 

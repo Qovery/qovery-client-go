@@ -27129,6 +27129,44 @@ paths:
       summary: Create a blueprint service and report the dispatch it started
       tags:
       - Blueprint Main Calls
+  /environment/{environmentId}/blueprintStack:
+    get:
+      description: |-
+        Lists the stacks of this environment only, in creation order: each with its members, its latest deployment and, for a stack that publishes a site, the site's address and the Git source it is built from. `results` is empty when the environment has no stack. Stacks are listed even in an organization where they aren't enabled.
+        The list holds no variable, input, wiring or error text, and no output but the site's `url`. Read why a deployment failed with GET /blueprint/{blueprintId}.
+      operationId: listBlueprintStacks
+      parameters:
+      - description: Environment ID
+        explode: false
+        in: path
+        name: environmentId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlueprintStackListResponse'
+          description: The environment's stacks
+        "401":
+          description: Access token is missing or invalid
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenErrorResponse'
+          description: Access forbidden. The body is optional. A request made with
+            an API or policy token from an address outside the token's `allowed_cidrs`
+            gets a JSON body with `error` set to `IP_NOT_ALLOWED`.
+        "404":
+          description: Resource not found
+      summary: List the blueprint stacks of an environment
+      tags:
+      - Blueprint Main Calls
   /blueprint/{blueprintId}/update:
     get:
       description: "Returns the update availability for a deployed blueprint service,\
@@ -31193,6 +31231,341 @@ components:
       - service_type
       - stage
       - tag
+      type: object
+    BlueprintStackListResponse:
+      example:
+        results:
+        - latest_deployment:
+            phase: CREATING_MEMBERS
+            execution_id: exec-abc-123
+            failed_member: cdn
+            started_at: 2000-01-23T04:56:07.000+00:00
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            terminated_at: 2000-01-23T04:56:07.000+00:00
+            status: DEPLOYING
+          site:
+            source:
+              provider: BITBUCKET
+              name: Qovery/simple-node-app
+              commit_message: commit_message
+              commit_author_name: commit_author_name
+              commit_author_avatar_url: commit_author_avatar_url
+              branch: main
+              commit_id: commit_id
+              commit_page_url: commit_page_url
+              url: https://github.com/Qovery/simple-node-app
+            url: https://d111111abcdef8.cloudfront.net
+          members:
+          - service_type: HELM
+            stage: storage
+            service_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            tag: AWS/s3/default/1.5.0
+            blueprint_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            status: ""
+          - service_type: HELM
+            stage: storage
+            service_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            tag: AWS/s3/default/1.5.0
+            blueprint_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            status: ""
+          name: my-site
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          tag: AWS/static-frontend/default/1.0.0
+          icon_uri: app://qovery-console/cloudfront
+        - latest_deployment:
+            phase: CREATING_MEMBERS
+            execution_id: exec-abc-123
+            failed_member: cdn
+            started_at: 2000-01-23T04:56:07.000+00:00
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            terminated_at: 2000-01-23T04:56:07.000+00:00
+            status: DEPLOYING
+          site:
+            source:
+              provider: BITBUCKET
+              name: Qovery/simple-node-app
+              commit_message: commit_message
+              commit_author_name: commit_author_name
+              commit_author_avatar_url: commit_author_avatar_url
+              branch: main
+              commit_id: commit_id
+              commit_page_url: commit_page_url
+              url: https://github.com/Qovery/simple-node-app
+            url: https://d111111abcdef8.cloudfront.net
+          members:
+          - service_type: HELM
+            stage: storage
+            service_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            tag: AWS/s3/default/1.5.0
+            blueprint_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            status: ""
+          - service_type: HELM
+            stage: storage
+            service_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            tag: AWS/s3/default/1.5.0
+            blueprint_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            status: ""
+          name: my-site
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          tag: AWS/static-frontend/default/1.0.0
+          icon_uri: app://qovery-console/cloudfront
+      properties:
+        results:
+          description: "The environment's stacks, in creation order. Empty when it\
+            \ has none."
+          items:
+            $ref: '#/components/schemas/BlueprintStackListItem'
+          type: array
+      required:
+      - results
+      type: object
+    BlueprintStackListItem:
+      description: "One stack of the environment, as listed by GET /environment/{environmentId}/blueprintStack."
+      example:
+        latest_deployment:
+          phase: CREATING_MEMBERS
+          execution_id: exec-abc-123
+          failed_member: cdn
+          started_at: 2000-01-23T04:56:07.000+00:00
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          terminated_at: 2000-01-23T04:56:07.000+00:00
+          status: DEPLOYING
+        site:
+          source:
+            provider: BITBUCKET
+            name: Qovery/simple-node-app
+            commit_message: commit_message
+            commit_author_name: commit_author_name
+            commit_author_avatar_url: commit_author_avatar_url
+            branch: main
+            commit_id: commit_id
+            commit_page_url: commit_page_url
+            url: https://github.com/Qovery/simple-node-app
+          url: https://d111111abcdef8.cloudfront.net
+        members:
+        - service_type: HELM
+          stage: storage
+          service_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          tag: AWS/s3/default/1.5.0
+          blueprint_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          status: ""
+        - service_type: HELM
+          stage: storage
+          service_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          tag: AWS/s3/default/1.5.0
+          blueprint_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          status: ""
+        name: my-site
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        tag: AWS/static-frontend/default/1.0.0
+        icon_uri: app://qovery-console/cloudfront
+      properties:
+        id:
+          description: "The stack's id: the `blueprintId` that GET and DELETE /blueprint/{blueprintId}\
+            \ and POST /blueprint/{blueprintId}/deploy take."
+          format: uuid
+          type: string
+        name:
+          example: my-site
+          type: string
+        icon_uri:
+          description: The icon the stack was created with.
+          example: app://qovery-console/cloudfront
+          format: uri
+          type: string
+        tag:
+          description: The stack's catalog tag.
+          example: AWS/static-frontend/default/1.0.0
+          type: string
+        members:
+          description: "The stack's members in stage order, the order they deploy\
+            \ in."
+          items:
+            $ref: '#/components/schemas/BlueprintStackListMember'
+          type: array
+        latest_deployment:
+          $ref: '#/components/schemas/BlueprintStackListItem_latest_deployment'
+        site:
+          $ref: '#/components/schemas/BlueprintStackListItem_site'
+      required:
+      - icon_uri
+      - id
+      - members
+      - name
+      - tag
+      type: object
+    BlueprintStackListMember:
+      description: "One service of a stack. Every field is always sent, null when\
+        \ it doesn't apply to the member or isn't known yet."
+      example:
+        service_type: HELM
+        stage: storage
+        service_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        tag: AWS/s3/default/1.5.0
+        blueprint_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        status: ""
+      properties:
+        stage:
+          description: The stage name in the stack's manifest.
+          example: storage
+          type: string
+        service_type:
+          description: "Type of the member's service. `PUBLISHER` publishes one folder\
+            \ of a Build's image into the stack's bucket; no environment, status or\
+            \ deployment stage listing returns its service."
+          enum:
+          - HELM
+          - TERRAFORM
+          - PUBLISHER
+          type: string
+        service_id:
+          description: The member's service. Null until the member's service exists.
+          format: uuid
+          nullable: true
+          type: string
+        blueprint_id:
+          description: The member's own blueprint. Null for a `PUBLISHER`.
+          format: uuid
+          nullable: true
+          type: string
+        tag:
+          description: "The member's catalog tag, pinned by the stack to an exact\
+            \ version. Null for a `PUBLISHER`."
+          example: AWS/s3/default/1.5.0
+          nullable: true
+          type: string
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StateEnum'
+          description: The member's status in the environment's latest deployment.
+            Null when its service doesn't exist or has never been deployed. `QUEUED`
+            while the stack's deployment runs and the member hasn't started in it.
+          nullable: true
+      required:
+      - blueprint_id
+      - service_id
+      - service_type
+      - stage
+      - status
+      - tag
+      type: object
+    BlueprintStackListDeployment:
+      description: "One create, redeploy or delete of a stack, across every execution\
+        \ it starts."
+      properties:
+        id:
+          description: "The stack deployment, as `latest_deployment.id` on GET /blueprint/{blueprintId}."
+          format: uuid
+          type: string
+        execution_id:
+          description: "Engine execution identifier, as `latest_deployment.execution_id`\
+            \ on GET /blueprint/{blueprintId}: the execution running now, or the last\
+            \ one that ran once the deployment ends. While the stages' deployment\
+            \ waits for its first engine execution, it holds that deployment request's\
+            \ id."
+          example: exec-abc-123
+          type: string
+        status:
+          description: "`DEPLOYING` while any phase runs. `RUNNING` once every stage\
+            \ is deployed (with `deploy=false`, once every member exists). `FAILED`\
+            \ when a phase fails, with `phase` and `failed_member` saying where."
+          enum:
+          - DEPLOYING
+          - RUNNING
+          - FAILED
+          type: string
+        phase:
+          description: "The step the deployment is in, or the step it ended in. `CREATING_MEMBERS`\
+            \ creates the members, `DEPLOYING_STAGES` deploys the stages in order,\
+            \ `DELETING` deletes them in reverse order."
+          enum:
+          - CREATING_MEMBERS
+          - DEPLOYING_STAGES
+          - DELETING
+          type: string
+        failed_member:
+          description: "The stage name of the first member that failed, as in `members[].stage`.\
+            \ Null unless `status` is `FAILED`, and null on a failure no member caused."
+          example: cdn
+          nullable: true
+          type: string
+        started_at:
+          format: date-time
+          type: string
+        terminated_at:
+          description: When the deployment ended. Null while it runs.
+          format: date-time
+          nullable: true
+          type: string
+      required:
+      - execution_id
+      - id
+      - phase
+      - started_at
+      - status
+      type: object
+    BlueprintStackListSite:
+      description: "The site a stack serves: its address, and the Git source its `PUBLISHER`\
+        \ member's Build builds."
+      properties:
+        url:
+          description: "The HTTPS address the site is served at: the non-secret `url`\
+            \ output of the stack's member that has one (the CDN), as its last deploy\
+            \ reported it. Null before the CDN's first deploy."
+          example: https://d111111abcdef8.cloudfront.net
+          format: uri
+          nullable: true
+          type: string
+        source:
+          $ref: '#/components/schemas/BlueprintStackListSite_source'
+      type: object
+    BlueprintStackListSiteSource:
+      description: "The Git repository the publisher's Build builds, and the commit\
+        \ it last built: the published one, unless another service has deployed the\
+        \ same Build since. Holds no Git token."
+      properties:
+        provider:
+          $ref: '#/components/schemas/GitProviderEnum'
+        name:
+          description: The repository's name on its Git provider.
+          example: Qovery/simple-node-app
+          type: string
+        url:
+          description: "The repository's address, without user info, query or fragment."
+          example: https://github.com/Qovery/simple-node-app
+          format: uri
+          type: string
+        branch:
+          description: The branch the Build builds.
+          example: main
+          type: string
+        commit_id:
+          description: The commit the Build last built. Null before its first build.
+          nullable: true
+          type: string
+        commit_message:
+          description: That commit's message. Null before the Build's first build.
+          nullable: true
+          type: string
+        commit_author_name:
+          description: That commit's author. Null before the Build's first build.
+          nullable: true
+          type: string
+        commit_author_avatar_url:
+          description: "That commit's author avatar. Null before the Build's first\
+            \ build, or when the Git provider gave none."
+          nullable: true
+          type: string
+        commit_page_url:
+          description: "That commit's page on the Git provider. Null before the Build's\
+            \ first build, or when the Git provider gave none."
+          nullable: true
+          type: string
+      required:
+      - branch
+      - name
+      - provider
+      - url
       type: object
     BlueprintManifestResponse:
       example:
@@ -67089,6 +67462,54 @@ components:
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         terminated_at: 2000-01-23T04:56:07.000+00:00
         status: WAITING_RUNNING
+      nullable: true
+    BlueprintStackListItem_latest_deployment:
+      allOf:
+      - $ref: '#/components/schemas/BlueprintStackListDeployment'
+      description: "The stack's latest deployment, as `latest_deployment` on GET /blueprint/{blueprintId}\
+        \ without its error message. Null when the stack has no deployment."
+      example:
+        phase: CREATING_MEMBERS
+        execution_id: exec-abc-123
+        failed_member: cdn
+        started_at: 2000-01-23T04:56:07.000+00:00
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        terminated_at: 2000-01-23T04:56:07.000+00:00
+        status: DEPLOYING
+      nullable: true
+    BlueprintStackListItem_site:
+      allOf:
+      - $ref: '#/components/schemas/BlueprintStackListSite'
+      description: The site the stack publishes. Null for a stack with no `PUBLISHER`
+        member.
+      example:
+        source:
+          provider: BITBUCKET
+          name: Qovery/simple-node-app
+          commit_message: commit_message
+          commit_author_name: commit_author_name
+          commit_author_avatar_url: commit_author_avatar_url
+          branch: main
+          commit_id: commit_id
+          commit_page_url: commit_page_url
+          url: https://github.com/Qovery/simple-node-app
+        url: https://d111111abcdef8.cloudfront.net
+      nullable: true
+    BlueprintStackListSite_source:
+      allOf:
+      - $ref: '#/components/schemas/BlueprintStackListSiteSource'
+      description: The Git source of the site. Null when the publisher's Build is
+        gone.
+      example:
+        provider: BITBUCKET
+        name: Qovery/simple-node-app
+        commit_message: commit_message
+        commit_author_name: commit_author_name
+        commit_author_avatar_url: commit_author_avatar_url
+        branch: main
+        commit_id: commit_id
+        commit_page_url: commit_page_url
+        url: https://github.com/Qovery/simple-node-app
       nullable: true
     BlueprintManifestResponse_results_inner:
       discriminator:

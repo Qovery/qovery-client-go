@@ -193,6 +193,7 @@ Class | Method | HTTP request | Description
 *BlueprintMainCallsAPI* | [**GetBlueprintDatabase**](docs/BlueprintMainCallsAPI.md#getblueprintdatabase) | **Get** /blueprint/{blueprintId}/database | Get the database a blueprint manages
 *BlueprintMainCallsAPI* | [**GetBlueprintDatabaseMasterCredentials**](docs/BlueprintMainCallsAPI.md#getblueprintdatabasemastercredentials) | **Get** /blueprint/{blueprintId}/database/masterCredentials | Get master credentials of a blueprint database
 *BlueprintMainCallsAPI* | [**GetBlueprintVariables**](docs/BlueprintMainCallsAPI.md#getblueprintvariables) | **Get** /blueprint/{blueprintId}/variables | Get persisted blueprint variables
+*BlueprintMainCallsAPI* | [**ListBlueprintStacks**](docs/BlueprintMainCallsAPI.md#listblueprintstacks) | **Get** /environment/{environmentId}/blueprintStack | List the blueprint stacks of an environment
 *BlueprintMainCallsAPI* | [**PreviewBlueprintUpdate**](docs/BlueprintMainCallsAPI.md#previewblueprintupdate) | **Post** /blueprint/{blueprintId}/update/preview | Preview a blueprint update
 *BlueprintMainCallsAPI* | [**UpdateBlueprint**](docs/BlueprintMainCallsAPI.md#updateblueprint) | **Patch** /blueprint/{blueprintId} | Update a blueprint service
 *CloudProviderAPI* | [**ListAWSEKSInstanceType**](docs/CloudProviderAPI.md#listawseksinstancetype) | **Get** /aws/eks/instanceType/{region} | List AWS EKS available instance types
@@ -879,6 +880,14 @@ Class | Method | HTTP request | Description
  - [BlueprintReadmeResponse](docs/BlueprintReadmeResponse.md)
  - [BlueprintResponse](docs/BlueprintResponse.md)
  - [BlueprintSpecOverrides](docs/BlueprintSpecOverrides.md)
+ - [BlueprintStackListDeployment](docs/BlueprintStackListDeployment.md)
+ - [BlueprintStackListItem](docs/BlueprintStackListItem.md)
+ - [BlueprintStackListItemLatestDeployment](docs/BlueprintStackListItemLatestDeployment.md)
+ - [BlueprintStackListItemSite](docs/BlueprintStackListItemSite.md)
+ - [BlueprintStackListMember](docs/BlueprintStackListMember.md)
+ - [BlueprintStackListResponse](docs/BlueprintStackListResponse.md)
+ - [BlueprintStackListSite](docs/BlueprintStackListSite.md)
+ - [BlueprintStackListSiteSource](docs/BlueprintStackListSiteSource.md)
  - [BlueprintStackMemberResponse](docs/BlueprintStackMemberResponse.md)
  - [BlueprintStageSourceRequest](docs/BlueprintStageSourceRequest.md)
  - [BlueprintUpdateEngineDiff](docs/BlueprintUpdateEngineDiff.md)

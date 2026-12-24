@@ -161,6 +161,20 @@ func Test_qovery_BlueprintMainCallsAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test BlueprintMainCallsAPIService ListBlueprintStacks", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		var environmentId string
+
+		resp, httpRes, err := apiClient.BlueprintMainCallsAPI.ListBlueprintStacks(context.Background(), environmentId).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test BlueprintMainCallsAPIService PreviewBlueprintUpdate", func(t *testing.T) {
 
 		t.Skip("skip test") // remove to run test
