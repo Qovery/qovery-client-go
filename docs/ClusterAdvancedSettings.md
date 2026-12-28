@@ -46,6 +46,7 @@ Name | Type | Description | Notes
 **DatabaseRedisAllowedCidrs** | Pointer to **[]string** | List of CIDRs allowed to access the Redis database | [optional] 
 **AwsIamAdminGroup** | Pointer to **string** | AWS IAM group name with cluster access | [optional] 
 **AwsEksEc2MetadataImds** | Pointer to **string** | Specify the [IMDS](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-metadata.html) version you want to use:   * &#x60;required&#x60;: IMDS V2 only   * &#x60;optional&#x60;: IMDS V1 + V2  | [optional] 
+**AwsEksEc2MetadataHopLimit** | Pointer to **int32** | AWS EKS only. IMDSv2 response hop limit of the nodes Qovery creates for the cluster (managed node groups and Karpenter node classes). &#x60;2&#x60;: pods can get a metadata token and read the node&#39;s IAM role credentials. &#x60;1&#x60;: pods outside the host network get no metadata token, so they can&#39;t read the node&#39;s IAM role credentials, instance metadata or user data. Not covered: host-network, privileged, host-PID and host-path pods. &#x60;1&#x60; requires &#x60;aws.eks.ec2.metadata_imds&#x60; set to &#x60;required&#x60; and is refused on other cluster kinds. Pods that use the node&#39;s role, including through &#x60;aws.eks.node_iam_policy_arns&#x60;, must move to IRSA or EKS Pod Identity first. Nodes get it when they are replaced: managed node groups during the cluster update, Karpenter nodes after it, within the node pools&#39; disruption budgets. Changing it either way replaces every node. When absent, it is 2.  | [optional] [default to 2]
 **AwsEksVpcCniEnablePolicyEventLogs** | Pointer to **string** | AWS EKS only, Kubernetes 1.34 or later. Turns on the VPC CNI network policy agent&#39;s event logs, written on each node to &#x60;/var/log/aws-routed-eni/network-policy-agent.log&#x60; (not sent to CloudWatch). Send the value as a string (&#x60;\&quot;true\&quot;&#x60;, not &#x60;true&#x60;). Applied on the next cluster update, which restarts the &#x60;aws-node&#x60; pods on every node. &#x60;deny-only&#x60; is not available yet.  | [optional] [default to "false"]
 **AwsEksVpcCniNetworkPolicyLogLevel** | Pointer to **string** | AWS EKS only. Log level of the VPC CNI network policy agent, applied only when &#x60;aws.eks.vpc_cni.enable_policy_event_logs&#x60; is &#x60;\&quot;true\&quot;&#x60;. At &#x60;info&#x60; the agent logs denied connections; &#x60;debug&#x60; also logs accepted ones. While event logs are on, changing the level restarts the &#x60;aws-node&#x60; pods on every node at the next cluster update.  | [optional] [default to "info"]
 **AwsEksVpcCniEnablePodSecurityGroups** | Pointer to **string** | AWS EKS with Karpenter only, Kubernetes 1.34 or later. Turns on security groups for pods on the VPC CNI, so a &#x60;SecurityGroupPolicy&#x60; deployed in an environment gives its pods their own security group. Send the value as a string (&#x60;\&quot;true\&quot;&#x60;, not &#x60;true&#x60;). Applied on the next cluster update, which restarts the &#x60;aws-node&#x60; pods on every node. Before relying on it to isolate a database, block pod access to the instance metadata service in every environment of the cluster: see the documentation. Turning it off is breaking: recreated pods lose their own security group.  | [optional] [default to "false"]
@@ -1149,6 +1150,31 @@ SetAwsEksEc2MetadataImds sets AwsEksEc2MetadataImds field to given value.
 `func (o *ClusterAdvancedSettings) HasAwsEksEc2MetadataImds() bool`
 
 HasAwsEksEc2MetadataImds returns a boolean if a field has been set.
+
+### GetAwsEksEc2MetadataHopLimit
+
+`func (o *ClusterAdvancedSettings) GetAwsEksEc2MetadataHopLimit() int32`
+
+GetAwsEksEc2MetadataHopLimit returns the AwsEksEc2MetadataHopLimit field if non-nil, zero value otherwise.
+
+### GetAwsEksEc2MetadataHopLimitOk
+
+`func (o *ClusterAdvancedSettings) GetAwsEksEc2MetadataHopLimitOk() (*int32, bool)`
+
+GetAwsEksEc2MetadataHopLimitOk returns a tuple with the AwsEksEc2MetadataHopLimit field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetAwsEksEc2MetadataHopLimit
+
+`func (o *ClusterAdvancedSettings) SetAwsEksEc2MetadataHopLimit(v int32)`
+
+SetAwsEksEc2MetadataHopLimit sets AwsEksEc2MetadataHopLimit field to given value.
+
+### HasAwsEksEc2MetadataHopLimit
+
+`func (o *ClusterAdvancedSettings) HasAwsEksEc2MetadataHopLimit() bool`
+
+HasAwsEksEc2MetadataHopLimit returns a boolean if a field has been set.
 
 ### GetAwsEksVpcCniEnablePolicyEventLogs
 

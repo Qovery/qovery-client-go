@@ -38504,23 +38504,24 @@ components:
         envoy.enable_post_quantum_key_exchange: false
         aws.eks.karpenter.preference_policy: Respect
         aws.eks.enable_efs_addon: false
-        nginx.memory.limit_in_mib: 6
+        nginx.memory.limit_in_mib: 3
         envoy.gateway_api.retry.per_try_timeout_seconds: 1
-        nginx.hpa.max_number_instances: 7
-        nginx.vcpu.limit_in_milli_cpu: 8
+        nginx.hpa.max_number_instances: 0
+        nginx.vcpu.limit_in_milli_cpu: 9
         envoy.gateway_api.http_request_timeout_seconds: 0
         loki.write.cpu_request_m: 9
         aws.eks.ec2.metadata_imds: optional
+        aws.eks.ec2.metadata_hop_limit: 1
         database.mysql.allowed_cidrs:
         - database.mysql.allowed_cidrs
         - database.mysql.allowed_cidrs
         k8s.api.pod_access.enabled: false
         aws.eks.ec2.ami: AmazonLinux2023
-        envoy.proxy.memory.request_in_mib: 4973
+        envoy.proxy.memory.request_in_mib: 5576
         aws.vpc.flow_logs_retention_days: 6
         loki.single_binary.memory_request_mib: 2
         loki.read.memory_request_mib: 1
-        envoy.proxy.vcpu.request_in_milli_cpu: 2782
+        envoy.proxy.vcpu.request_in_milli_cpu: 2418
         network.isolation.disable_all_policies: false
         qovery.static_ip_mode: true
         load_balancer.size: load_balancer.size
@@ -38529,7 +38530,7 @@ components:
         - database.mongodb.allowed_cidrs
         - database.mongodb.allowed_cidrs
         aws.eks.vpc_cni.enable_pod_security_groups: "false"
-        envoy.proxy.memory.limit_in_mib: 11152
+        envoy.proxy.memory.limit_in_mib: 5834
         loki.backend.memory_request_mib: 1
         registry.mirroring_mode: Service
         aws.eks.enable_alb_controller: true
@@ -38560,7 +38561,7 @@ components:
         loki.backend.cpu_limit_m: 7
         nginx.hpa.cpu_utilization_percentage_threshold: 3
         loki.backend.memory_limit_mib: 4
-        pleco.resources_ttl: 9
+        pleco.resources_ttl: 6
         database.mysql.deny_any_access: true
         loki.backend.cpu_request_m: 6
         database.redis.allowed_cidrs:
@@ -38571,8 +38572,8 @@ components:
         loki.read.cpu_request_m: 7
         registry.image_retention_time: 5
         loki.write.memory_limit_mib: 4
-        envoy.gateway_api.http_max_request_headers_count: 371
-        nginx.memory.request_in_mib: 9
+        envoy.gateway_api.http_max_request_headers_count: 375
+        nginx.memory.request_in_mib: 6
         aws.vpc.enable_nat_gateway_secondary_eip: true
         database.mongodb.deny_any_access: true
         loki.write.cpu_limit_m: 3
@@ -38582,7 +38583,7 @@ components:
         - api
         - api
         aws.eks.vpc_cni.network_policy_log_level: info
-        nginx.vcpu.request_in_milli_cpu: 6
+        nginx.vcpu.request_in_milli_cpu: 8
         k8s.api.allowed_public_access_cidrs:
         - k8s.api.allowed_public_access_cidrs
         - k8s.api.allowed_public_access_cidrs
@@ -38594,7 +38595,7 @@ components:
         database.postgresql.deny_any_access: true
         envoy.gateway_api.http_connection_idle_timeout_seconds: 0
         envoy.gateway_api.retry.retry_on: envoy.gateway_api.retry.retry_on
-        nginx.hpa.min_number_instances: 3
+        nginx.hpa.min_number_instances: 7
         loki.single_binary.memory_limit_mib: 7
         aws.eks.vpc_cni.enable_policy_event_logs: "false"
         loki.write.memory_request_mib: 2
@@ -38834,6 +38835,20 @@ components:
           - optional
           - required
           type: string
+        aws.eks.ec2.metadata_hop_limit:
+          default: 2
+          description: |
+            AWS EKS only. IMDSv2 response hop limit of the nodes Qovery creates for the cluster (managed node groups and
+            Karpenter node classes). `2`: pods can get a metadata token and read the node's IAM role credentials. `1`: pods
+            outside the host network get no metadata token, so they can't read the node's IAM role credentials, instance
+            metadata or user data. Not covered: host-network, privileged, host-PID and host-path pods.
+            `1` requires `aws.eks.ec2.metadata_imds` set to `required` and is refused on other cluster kinds. Pods that use the
+            node's role, including through `aws.eks.node_iam_policy_arns`, must move to IRSA or EKS Pod Identity first.
+            Nodes get it when they are replaced: managed node groups during the cluster update, Karpenter nodes after it,
+            within the node pools' disruption budgets. Changing it either way replaces every node. When absent, it is 2.
+          maximum: 2
+          minimum: 1
+          type: integer
         aws.eks.vpc_cni.enable_policy_event_logs:
           default: "false"
           description: |

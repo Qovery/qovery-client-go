@@ -104,6 +104,8 @@ type ClusterAdvancedSettings struct {
 	AwsIamAdminGroup *string `json:"aws.iam.admin_group,omitempty"`
 	// Specify the [IMDS](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-metadata.html) version you want to use:   * `required`: IMDS V2 only   * `optional`: IMDS V1 + V2
 	AwsEksEc2MetadataImds *string `json:"aws.eks.ec2.metadata_imds,omitempty"`
+	// AWS EKS only. IMDSv2 response hop limit of the nodes Qovery creates for the cluster (managed node groups and Karpenter node classes). `2`: pods can get a metadata token and read the node's IAM role credentials. `1`: pods outside the host network get no metadata token, so they can't read the node's IAM role credentials, instance metadata or user data. Not covered: host-network, privileged, host-PID and host-path pods. `1` requires `aws.eks.ec2.metadata_imds` set to `required` and is refused on other cluster kinds. Pods that use the node's role, including through `aws.eks.node_iam_policy_arns`, must move to IRSA or EKS Pod Identity first. Nodes get it when they are replaced: managed node groups during the cluster update, Karpenter nodes after it, within the node pools' disruption budgets. Changing it either way replaces every node. When absent, it is 2.
+	AwsEksEc2MetadataHopLimit *int32 `json:"aws.eks.ec2.metadata_hop_limit,omitempty"`
 	// AWS EKS only, Kubernetes 1.34 or later. Turns on the VPC CNI network policy agent's event logs, written on each node to `/var/log/aws-routed-eni/network-policy-agent.log` (not sent to CloudWatch). Send the value as a string (`\"true\"`, not `true`). Applied on the next cluster update, which restarts the `aws-node` pods on every node. `deny-only` is not available yet.
 	AwsEksVpcCniEnablePolicyEventLogs *string `json:"aws.eks.vpc_cni.enable_policy_event_logs,omitempty"`
 	// AWS EKS only. Log level of the VPC CNI network policy agent, applied only when `aws.eks.vpc_cni.enable_policy_event_logs` is `\"true\"`. At `info` the agent logs denied connections; `debug` also logs accepted ones. While event logs are on, changing the level restarts the `aws-node` pods on every node at the next cluster update.
@@ -194,6 +196,8 @@ func NewClusterAdvancedSettings() *ClusterAdvancedSettings {
 	this.AwsEksEfsTransitionToIa = &awsEksEfsTransitionToIa
 	var clusterZonesCount int32 = 3
 	this.ClusterZonesCount = &clusterZonesCount
+	var awsEksEc2MetadataHopLimit int32 = 2
+	this.AwsEksEc2MetadataHopLimit = &awsEksEc2MetadataHopLimit
 	var awsEksVpcCniEnablePolicyEventLogs string = "false"
 	this.AwsEksVpcCniEnablePolicyEventLogs = &awsEksVpcCniEnablePolicyEventLogs
 	var awsEksVpcCniNetworkPolicyLogLevel string = "info"
@@ -236,6 +240,8 @@ func NewClusterAdvancedSettingsWithDefaults() *ClusterAdvancedSettings {
 	this.AwsEksEfsTransitionToIa = &awsEksEfsTransitionToIa
 	var clusterZonesCount int32 = 3
 	this.ClusterZonesCount = &clusterZonesCount
+	var awsEksEc2MetadataHopLimit int32 = 2
+	this.AwsEksEc2MetadataHopLimit = &awsEksEc2MetadataHopLimit
 	var awsEksVpcCniEnablePolicyEventLogs string = "false"
 	this.AwsEksVpcCniEnablePolicyEventLogs = &awsEksVpcCniEnablePolicyEventLogs
 	var awsEksVpcCniNetworkPolicyLogLevel string = "info"
@@ -1605,6 +1611,38 @@ func (o *ClusterAdvancedSettings) SetAwsEksEc2MetadataImds(v string) {
 	o.AwsEksEc2MetadataImds = &v
 }
 
+// GetAwsEksEc2MetadataHopLimit returns the AwsEksEc2MetadataHopLimit field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetAwsEksEc2MetadataHopLimit() int32 {
+	if o == nil || IsNil(o.AwsEksEc2MetadataHopLimit) {
+		var ret int32
+		return ret
+	}
+	return *o.AwsEksEc2MetadataHopLimit
+}
+
+// GetAwsEksEc2MetadataHopLimitOk returns a tuple with the AwsEksEc2MetadataHopLimit field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetAwsEksEc2MetadataHopLimitOk() (*int32, bool) {
+	if o == nil || IsNil(o.AwsEksEc2MetadataHopLimit) {
+		return nil, false
+	}
+	return o.AwsEksEc2MetadataHopLimit, true
+}
+
+// HasAwsEksEc2MetadataHopLimit returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasAwsEksEc2MetadataHopLimit() bool {
+	if o != nil && !IsNil(o.AwsEksEc2MetadataHopLimit) {
+		return true
+	}
+
+	return false
+}
+
+// SetAwsEksEc2MetadataHopLimit gets a reference to the given int32 and assigns it to the AwsEksEc2MetadataHopLimit field.
+func (o *ClusterAdvancedSettings) SetAwsEksEc2MetadataHopLimit(v int32) {
+	o.AwsEksEc2MetadataHopLimit = &v
+}
+
 // GetAwsEksVpcCniEnablePolicyEventLogs returns the AwsEksVpcCniEnablePolicyEventLogs field value if set, zero value otherwise.
 func (o *ClusterAdvancedSettings) GetAwsEksVpcCniEnablePolicyEventLogs() string {
 	if o == nil || IsNil(o.AwsEksVpcCniEnablePolicyEventLogs) {
@@ -2942,6 +2980,9 @@ func (o ClusterAdvancedSettings) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AwsEksEc2MetadataImds) {
 		toSerialize["aws.eks.ec2.metadata_imds"] = o.AwsEksEc2MetadataImds
 	}
+	if !IsNil(o.AwsEksEc2MetadataHopLimit) {
+		toSerialize["aws.eks.ec2.metadata_hop_limit"] = o.AwsEksEc2MetadataHopLimit
+	}
 	if !IsNil(o.AwsEksVpcCniEnablePolicyEventLogs) {
 		toSerialize["aws.eks.vpc_cni.enable_policy_event_logs"] = o.AwsEksVpcCniEnablePolicyEventLogs
 	}
@@ -3108,6 +3149,7 @@ func (o *ClusterAdvancedSettings) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "database.redis.allowed_cidrs")
 		delete(additionalProperties, "aws.iam.admin_group")
 		delete(additionalProperties, "aws.eks.ec2.metadata_imds")
+		delete(additionalProperties, "aws.eks.ec2.metadata_hop_limit")
 		delete(additionalProperties, "aws.eks.vpc_cni.enable_policy_event_logs")
 		delete(additionalProperties, "aws.eks.vpc_cni.network_policy_log_level")
 		delete(additionalProperties, "aws.eks.vpc_cni.enable_pod_security_groups")
