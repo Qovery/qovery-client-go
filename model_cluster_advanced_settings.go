@@ -108,6 +108,8 @@ type ClusterAdvancedSettings struct {
 	AwsEksVpcCniEnablePolicyEventLogs *string `json:"aws.eks.vpc_cni.enable_policy_event_logs,omitempty"`
 	// AWS EKS only. Log level of the VPC CNI network policy agent, applied only when `aws.eks.vpc_cni.enable_policy_event_logs` is `\"true\"`. At `info` the agent logs denied connections; `debug` also logs accepted ones. While event logs are on, changing the level restarts the `aws-node` pods on every node at the next cluster update.
 	AwsEksVpcCniNetworkPolicyLogLevel *string `json:"aws.eks.vpc_cni.network_policy_log_level,omitempty"`
+	// AWS EKS with Karpenter only, Kubernetes 1.34 or later. Turns on security groups for pods on the VPC CNI, so a `SecurityGroupPolicy` deployed in an environment gives its pods their own security group. Send the value as a string (`\"true\"`, not `true`). Applied on the next cluster update, which restarts the `aws-node` pods on every node. Before relying on it to isolate a database, block pod access to the instance metadata service in every environment of the cluster: see the documentation. Turning it off is breaking: recreated pods lose their own security group.
+	AwsEksVpcCniEnablePodSecurityGroups *string `json:"aws.eks.vpc_cni.enable_pod_security_groups,omitempty"`
 	// Select the AMI to use for EKS worker nodes (Karpenter only):   * `AmazonLinux2`: Amazon Linux 2   * `AmazonLinux2023`: Amazon Linux 2023 (default)   * `Bottlerocket`: Bottlerocket OS   * `ami-xxx` or `my-custom-ami-*`: A custom AMI ID or name pattern (assumes AL2023-based)   * `al2:ami-xxx`: A custom AMI based on Amazon Linux 2   * `al2023:ami-xxx`: A custom AMI based on Amazon Linux 2023   * `bottlerocket:ami-xxx`: A custom AMI based on Bottlerocket
 	AwsEksEc2Ami *string `json:"aws.eks.ec2.ami,omitempty"`
 	// Run the kubelet with `cpuManagerPolicy: static` on the private node pool (Karpenter only). Guaranteed pods with an integer CPU request get dedicated cores, so tools that size their worker count from the CPU affinity mask see the pod's CPUs instead of the whole host. Only has an effect on clusters where Qovery has enabled the private node pool, with AL2023 or Bottlerocket nodes. Ignored otherwise. Changing it replaces every node of that pool.
@@ -196,6 +198,8 @@ func NewClusterAdvancedSettings() *ClusterAdvancedSettings {
 	this.AwsEksVpcCniEnablePolicyEventLogs = &awsEksVpcCniEnablePolicyEventLogs
 	var awsEksVpcCniNetworkPolicyLogLevel string = "info"
 	this.AwsEksVpcCniNetworkPolicyLogLevel = &awsEksVpcCniNetworkPolicyLogLevel
+	var awsEksVpcCniEnablePodSecurityGroups string = "false"
+	this.AwsEksVpcCniEnablePodSecurityGroups = &awsEksVpcCniEnablePodSecurityGroups
 	var awsEksEc2Ami string = "AmazonLinux2023"
 	this.AwsEksEc2Ami = &awsEksEc2Ami
 	var awsEksKarpenterPrivatePoolCpuManagerPolicyStatic bool = false
@@ -236,6 +240,8 @@ func NewClusterAdvancedSettingsWithDefaults() *ClusterAdvancedSettings {
 	this.AwsEksVpcCniEnablePolicyEventLogs = &awsEksVpcCniEnablePolicyEventLogs
 	var awsEksVpcCniNetworkPolicyLogLevel string = "info"
 	this.AwsEksVpcCniNetworkPolicyLogLevel = &awsEksVpcCniNetworkPolicyLogLevel
+	var awsEksVpcCniEnablePodSecurityGroups string = "false"
+	this.AwsEksVpcCniEnablePodSecurityGroups = &awsEksVpcCniEnablePodSecurityGroups
 	var awsEksEc2Ami string = "AmazonLinux2023"
 	this.AwsEksEc2Ami = &awsEksEc2Ami
 	var awsEksKarpenterPrivatePoolCpuManagerPolicyStatic bool = false
@@ -1663,6 +1669,38 @@ func (o *ClusterAdvancedSettings) SetAwsEksVpcCniNetworkPolicyLogLevel(v string)
 	o.AwsEksVpcCniNetworkPolicyLogLevel = &v
 }
 
+// GetAwsEksVpcCniEnablePodSecurityGroups returns the AwsEksVpcCniEnablePodSecurityGroups field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetAwsEksVpcCniEnablePodSecurityGroups() string {
+	if o == nil || IsNil(o.AwsEksVpcCniEnablePodSecurityGroups) {
+		var ret string
+		return ret
+	}
+	return *o.AwsEksVpcCniEnablePodSecurityGroups
+}
+
+// GetAwsEksVpcCniEnablePodSecurityGroupsOk returns a tuple with the AwsEksVpcCniEnablePodSecurityGroups field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetAwsEksVpcCniEnablePodSecurityGroupsOk() (*string, bool) {
+	if o == nil || IsNil(o.AwsEksVpcCniEnablePodSecurityGroups) {
+		return nil, false
+	}
+	return o.AwsEksVpcCniEnablePodSecurityGroups, true
+}
+
+// HasAwsEksVpcCniEnablePodSecurityGroups returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasAwsEksVpcCniEnablePodSecurityGroups() bool {
+	if o != nil && !IsNil(o.AwsEksVpcCniEnablePodSecurityGroups) {
+		return true
+	}
+
+	return false
+}
+
+// SetAwsEksVpcCniEnablePodSecurityGroups gets a reference to the given string and assigns it to the AwsEksVpcCniEnablePodSecurityGroups field.
+func (o *ClusterAdvancedSettings) SetAwsEksVpcCniEnablePodSecurityGroups(v string) {
+	o.AwsEksVpcCniEnablePodSecurityGroups = &v
+}
+
 // GetAwsEksEc2Ami returns the AwsEksEc2Ami field value if set, zero value otherwise.
 func (o *ClusterAdvancedSettings) GetAwsEksEc2Ami() string {
 	if o == nil || IsNil(o.AwsEksEc2Ami) {
@@ -2910,6 +2948,9 @@ func (o ClusterAdvancedSettings) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AwsEksVpcCniNetworkPolicyLogLevel) {
 		toSerialize["aws.eks.vpc_cni.network_policy_log_level"] = o.AwsEksVpcCniNetworkPolicyLogLevel
 	}
+	if !IsNil(o.AwsEksVpcCniEnablePodSecurityGroups) {
+		toSerialize["aws.eks.vpc_cni.enable_pod_security_groups"] = o.AwsEksVpcCniEnablePodSecurityGroups
+	}
 	if !IsNil(o.AwsEksEc2Ami) {
 		toSerialize["aws.eks.ec2.ami"] = o.AwsEksEc2Ami
 	}
@@ -3069,6 +3110,7 @@ func (o *ClusterAdvancedSettings) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "aws.eks.ec2.metadata_imds")
 		delete(additionalProperties, "aws.eks.vpc_cni.enable_policy_event_logs")
 		delete(additionalProperties, "aws.eks.vpc_cni.network_policy_log_level")
+		delete(additionalProperties, "aws.eks.vpc_cni.enable_pod_security_groups")
 		delete(additionalProperties, "aws.eks.ec2.ami")
 		delete(additionalProperties, "aws.eks.karpenter.private_pool.cpu_manager_policy_static")
 		delete(additionalProperties, "aws.eks.karpenter.preference_policy")

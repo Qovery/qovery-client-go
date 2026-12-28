@@ -38528,6 +38528,7 @@ components:
         database.mongodb.allowed_cidrs:
         - database.mongodb.allowed_cidrs
         - database.mongodb.allowed_cidrs
+        aws.eks.vpc_cni.enable_pod_security_groups: "false"
         envoy.proxy.memory.limit_in_mib: 11152
         loki.backend.memory_request_mib: 1
         registry.mirroring_mode: Service
@@ -38857,6 +38858,20 @@ components:
           - debug
           - warn
           - error
+          type: string
+        aws.eks.vpc_cni.enable_pod_security_groups:
+          default: "false"
+          description: |
+            AWS EKS with Karpenter only, Kubernetes 1.34 or later. Turns on security groups for pods
+            on the VPC CNI, so a `SecurityGroupPolicy` deployed in an environment gives its pods
+            their own security group. Send the value as a string (`"true"`, not `true`).
+            Applied on the next cluster update, which restarts the `aws-node` pods on every node.
+            Before relying on it to isolate a database, block pod access to the instance metadata
+            service in every environment of the cluster: see the documentation.
+            Turning it off is breaking: recreated pods lose their own security group.
+          enum:
+          - "false"
+          - "true"
           type: string
         aws.eks.ec2.ami:
           default: AmazonLinux2023
