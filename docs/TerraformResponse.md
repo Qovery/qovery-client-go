@@ -24,6 +24,7 @@ Name | Type | Description | Notes
 **Backend** | [**TerraformBackend**](TerraformBackend.md) |  | 
 **ProviderVersion** | [**TerraformProviderVersion**](TerraformProviderVersion.md) |  | 
 **JobResources** | [**TerraformJobResourcesResponse**](TerraformJobResourcesResponse.md) |  | 
+**NodePool** | Pointer to **NullableString** | Karpenter node pool the service runs on, in lowercase. &#x60;null&#x60; means automatic: Qovery picks the pool. It is the &#x60;karpenter.sh/nodepool&#x60; entry of the advanced setting &#x60;deployment.affinity.node.required&#x60;. A value set through that setting can be a name that &#x60;GET /organization/{organizationId}/cluster/{clusterId}/nodePools&#x60; doesn&#39;t list.  | [optional] 
 **Environment** | [**ReferenceObject**](ReferenceObject.md) |  | 
 **UseClusterCredentials** | **bool** |  | 
 **ActionExtraArguments** | **map[string][]string** | The key represent the action command name i.e: \&quot;plan\&quot; The value represent the extra arguments to pass to this command  i.e: {\&quot;apply\&quot;, [\&quot;-lock&#x3D;false\&quot;]} is going to prepend &#x60;-lock&#x3D;false&#x60; to terraform apply commands | 
@@ -489,6 +490,41 @@ and a boolean to check if the value has been set.
 SetJobResources sets JobResources field to given value.
 
 
+### GetNodePool
+
+`func (o *TerraformResponse) GetNodePool() string`
+
+GetNodePool returns the NodePool field if non-nil, zero value otherwise.
+
+### GetNodePoolOk
+
+`func (o *TerraformResponse) GetNodePoolOk() (*string, bool)`
+
+GetNodePoolOk returns a tuple with the NodePool field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNodePool
+
+`func (o *TerraformResponse) SetNodePool(v string)`
+
+SetNodePool sets NodePool field to given value.
+
+### HasNodePool
+
+`func (o *TerraformResponse) HasNodePool() bool`
+
+HasNodePool returns a boolean if a field has been set.
+
+### SetNodePoolNil
+
+`func (o *TerraformResponse) SetNodePoolNil(b bool)`
+
+ SetNodePoolNil sets the value for NodePool to be an explicit nil
+
+### UnsetNodePool
+`func (o *TerraformResponse) UnsetNodePool()`
+
+UnsetNodePool ensures that no value is present for NodePool, not even an explicit nil
 ### GetEnvironment
 
 `func (o *TerraformResponse) GetEnvironment() ReferenceObject`

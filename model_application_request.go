@@ -58,10 +58,12 @@ type ApplicationRequest struct {
 	// The target build stage in the Dockerfile to build
 	DockerTargetBuildStage NullableString `json:"docker_target_build_stage,omitempty"`
 	// CPU architecture to run this service on. If null, the cluster default architecture is used.
-	CpuArchitecture      NullableCpuArchitectureEnum `json:"cpu_architecture,omitempty"`
-	Autoscaling          *AutoscalingPolicyRequest   `json:"autoscaling,omitempty"`
-	BuildSettings        *BuildSettings              `json:"build_settings,omitempty"`
-	StartupTimeout       *int32                      `json:"startup_timeout,omitempty"`
+	CpuArchitecture NullableCpuArchitectureEnum `json:"cpu_architecture,omitempty"`
+	// Karpenter node pool the service runs on. `null` means automatic: Qovery picks the pool. - Leaving it out means automatic. - The value must be a pool listed by `GET /organization/{organizationId}/cluster/{clusterId}/nodePools` for the service's cluster, written exactly as listed; another value returns 400. It is checked on create. Only EKS clusters with Karpenter have pools. - The `gpu` pool is only for a service that requests a GPU (`gpu` above 0), and such a service can only use the `gpu` pool or `null`. - It is the `karpenter.sh/nodepool` entry of the advanced setting `deployment.affinity.node.required`: setting one changes the other.
+	NodePool             NullableString            `json:"node_pool,omitempty"`
+	Autoscaling          *AutoscalingPolicyRequest `json:"autoscaling,omitempty"`
+	BuildSettings        *BuildSettings            `json:"build_settings,omitempty"`
+	StartupTimeout       *int32                    `json:"startup_timeout,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -925,6 +927,49 @@ func (o *ApplicationRequest) UnsetCpuArchitecture() {
 	o.CpuArchitecture.Unset()
 }
 
+// GetNodePool returns the NodePool field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ApplicationRequest) GetNodePool() string {
+	if o == nil || IsNil(o.NodePool.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.NodePool.Get()
+}
+
+// GetNodePoolOk returns a tuple with the NodePool field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ApplicationRequest) GetNodePoolOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.NodePool.Get(), o.NodePool.IsSet()
+}
+
+// HasNodePool returns a boolean if a field has been set.
+func (o *ApplicationRequest) HasNodePool() bool {
+	if o != nil && o.NodePool.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetNodePool gets a reference to the given NullableString and assigns it to the NodePool field.
+func (o *ApplicationRequest) SetNodePool(v string) {
+	o.NodePool.Set(&v)
+}
+
+// SetNodePoolNil sets the value for NodePool to be an explicit nil
+func (o *ApplicationRequest) SetNodePoolNil() {
+	o.NodePool.Set(nil)
+}
+
+// UnsetNodePool ensures that no value is present for NodePool, not even an explicit nil
+func (o *ApplicationRequest) UnsetNodePool() {
+	o.NodePool.Unset()
+}
+
 // GetAutoscaling returns the Autoscaling field value if set, zero value otherwise.
 func (o *ApplicationRequest) GetAutoscaling() AutoscalingPolicyRequest {
 	if o == nil || IsNil(o.Autoscaling) {
@@ -1099,6 +1144,9 @@ func (o ApplicationRequest) ToMap() (map[string]interface{}, error) {
 	if o.CpuArchitecture.IsSet() {
 		toSerialize["cpu_architecture"] = o.CpuArchitecture.Get()
 	}
+	if o.NodePool.IsSet() {
+		toSerialize["node_pool"] = o.NodePool.Get()
+	}
 	if !IsNil(o.Autoscaling) {
 		toSerialize["autoscaling"] = o.Autoscaling
 	}
@@ -1176,6 +1224,7 @@ func (o *ApplicationRequest) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "icon_uri")
 		delete(additionalProperties, "docker_target_build_stage")
 		delete(additionalProperties, "cpu_architecture")
+		delete(additionalProperties, "node_pool")
 		delete(additionalProperties, "autoscaling")
 		delete(additionalProperties, "build_settings")
 		delete(additionalProperties, "startup_timeout")

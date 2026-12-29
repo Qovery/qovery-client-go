@@ -25,6 +25,7 @@ Name | Type | Description | Notes
 **Gpu** | Pointer to **int32** |  | [optional] [default to 0]
 **EphemeralStorageInGib** | Pointer to **int32** | Ephemeral storage of the service in GiB. When omitted, the platform default is used. | [optional] 
 **CpuArchitecture** | Pointer to [**NullableCpuArchitectureEnum**](CpuArchitectureEnum.md) | CPU architecture this service runs on. If null, the cluster default architecture is used. | [optional] 
+**NodePool** | Pointer to **NullableString** | Karpenter node pool the service runs on, in lowercase. &#x60;null&#x60; means automatic: Qovery picks the pool. It is the &#x60;karpenter.sh/nodepool&#x60; entry of the advanced setting &#x60;deployment.affinity.node.required&#x60;. A value set through that setting can be a name that &#x60;GET /organization/{organizationId}/cluster/{clusterId}/nodePools&#x60; doesn&#39;t list.  | [optional] 
 **MinRunningInstances** | Pointer to **int32** | Minimum number of instances running. This resource auto-scale based on the CPU and Memory consumption. Note: 0 means that there is no application running.  | [optional] [default to 1]
 **MaxRunningInstances** | Pointer to **int32** | Maximum number of instances running. This resource auto-scale based on the CPU and Memory consumption. Note: -1 means that there is no limit.  | [optional] [default to 1]
 **Healthchecks** | [**Healthcheck**](Healthcheck.md) |  | 
@@ -584,6 +585,41 @@ HasCpuArchitecture returns a boolean if a field has been set.
 `func (o *Application) UnsetCpuArchitecture()`
 
 UnsetCpuArchitecture ensures that no value is present for CpuArchitecture, not even an explicit nil
+### GetNodePool
+
+`func (o *Application) GetNodePool() string`
+
+GetNodePool returns the NodePool field if non-nil, zero value otherwise.
+
+### GetNodePoolOk
+
+`func (o *Application) GetNodePoolOk() (*string, bool)`
+
+GetNodePoolOk returns a tuple with the NodePool field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNodePool
+
+`func (o *Application) SetNodePool(v string)`
+
+SetNodePool sets NodePool field to given value.
+
+### HasNodePool
+
+`func (o *Application) HasNodePool() bool`
+
+HasNodePool returns a boolean if a field has been set.
+
+### SetNodePoolNil
+
+`func (o *Application) SetNodePoolNil(b bool)`
+
+ SetNodePoolNil sets the value for NodePool to be an explicit nil
+
+### UnsetNodePool
+`func (o *Application) UnsetNodePool()`
+
+UnsetNodePool ensures that no value is present for NodePool, not even an explicit nil
 ### GetMinRunningInstances
 
 `func (o *Application) GetMinRunningInstances() int32`

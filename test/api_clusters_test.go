@@ -36,6 +36,21 @@ func Test_qovery_ClustersAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test ClustersAPIService CreateClusterNodePool", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		var organizationId string
+		var clusterId string
+
+		resp, httpRes, err := apiClient.ClustersAPI.CreateClusterNodePool(context.Background(), organizationId, clusterId).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test ClustersAPIService CreateSelfManagedCluster", func(t *testing.T) {
 
 		t.Skip("skip test") // remove to run test
@@ -58,6 +73,21 @@ func Test_qovery_ClustersAPIService(t *testing.T) {
 		var clusterId string
 
 		httpRes, err := apiClient.ClustersAPI.DeleteCluster(context.Background(), organizationId, clusterId).Execute()
+
+		require.Nil(t, err)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test ClustersAPIService DeleteClusterNodePool", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		var organizationId string
+		var clusterId string
+		var nodePoolName string
+
+		httpRes, err := apiClient.ClustersAPI.DeleteClusterNodePool(context.Background(), organizationId, clusterId, nodePoolName).Execute()
 
 		require.Nil(t, err)
 		assert.Equal(t, 200, httpRes.StatusCode)
@@ -133,6 +163,22 @@ func Test_qovery_ClustersAPIService(t *testing.T) {
 		httpRes, err := apiClient.ClustersAPI.EditClusterKubeconfig(context.Background(), organizationId, clusterId).Execute()
 
 		require.Nil(t, err)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test ClustersAPIService EditClusterNodePool", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		var organizationId string
+		var clusterId string
+		var nodePoolName string
+
+		resp, httpRes, err := apiClient.ClustersAPI.EditClusterNodePool(context.Background(), organizationId, clusterId, nodePoolName).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
 		assert.Equal(t, 200, httpRes.StatusCode)
 
 	})
@@ -246,6 +292,22 @@ func Test_qovery_ClustersAPIService(t *testing.T) {
 		var clusterId string
 
 		resp, httpRes, err := apiClient.ClustersAPI.GetClusterMetrics(context.Background(), clusterId).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test ClustersAPIService GetClusterNodePool", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		var organizationId string
+		var clusterId string
+		var nodePoolName string
+
+		resp, httpRes, err := apiClient.ClustersAPI.GetClusterNodePool(context.Background(), organizationId, clusterId, nodePoolName).Execute()
 
 		require.Nil(t, err)
 		require.NotNil(t, resp)
@@ -411,6 +473,21 @@ func Test_qovery_ClustersAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test ClustersAPIService ListClusterAvailableNodePools", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		var organizationId string
+		var clusterId string
+
+		resp, httpRes, err := apiClient.ClustersAPI.ListClusterAvailableNodePools(context.Background(), organizationId, clusterId).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test ClustersAPIService ListClusterLogs", func(t *testing.T) {
 
 		t.Skip("skip test") // remove to run test
@@ -419,6 +496,21 @@ func Test_qovery_ClustersAPIService(t *testing.T) {
 		var clusterId string
 
 		resp, httpRes, err := apiClient.ClustersAPI.ListClusterLogs(context.Background(), organizationId, clusterId).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test ClustersAPIService ListClusterNodePools", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		var organizationId string
+		var clusterId string
+
+		resp, httpRes, err := apiClient.ClustersAPI.ListClusterNodePools(context.Background(), organizationId, clusterId).Execute()
 
 		require.Nil(t, err)
 		require.NotNil(t, resp)

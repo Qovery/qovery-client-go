@@ -16,6 +16,7 @@ Name | Type | Description | Notes
 **Port** | Pointer to **NullableInt32** | Port where to run readiness and liveliness probes checks. The port will not be exposed externally | [optional] 
 **Source** | Pointer to [**JobRequestAllOfSource**](JobRequestAllOfSource.md) |  | [optional] 
 **CpuArchitecture** | Pointer to [**NullableCpuArchitectureEnum**](CpuArchitectureEnum.md) | CPU architecture to run this service on. If null, the cluster default architecture is used. | [optional] 
+**NodePool** | Pointer to **NullableString** | Karpenter node pool the service runs on. &#x60;null&#x60; means automatic: Qovery picks the pool. - On create, leaving it out means automatic. On update, leaving it out keeps the current value, and &#x60;null&#x60; sets it back to automatic. - The value must be a pool listed by &#x60;GET /organization/{organizationId}/cluster/{clusterId}/nodePools&#x60; for the service&#39;s cluster, written exactly as listed; another value returns 400. It is checked on create, and on an update that changes &#x60;node_pool&#x60; or &#x60;gpu&#x60;. Only EKS clusters with Karpenter have pools. - The &#x60;gpu&#x60; pool is only for a service that requests a GPU (&#x60;gpu&#x60; above 0), and such a service can only use the &#x60;gpu&#x60; pool or &#x60;null&#x60;. - It is the &#x60;karpenter.sh/nodepool&#x60; entry of the advanced setting &#x60;deployment.affinity.node.required&#x60;: setting one changes the other.  | [optional] 
 **Healthchecks** | [**Healthcheck**](Healthcheck.md) |  | 
 **Schedule** | Pointer to [**JobRequestAllOfSchedule**](JobRequestAllOfSchedule.md) |  | [optional] 
 **AutoDeploy** | Pointer to **NullableBool** | Specify if the job will be automatically updated after receiving a new image tag or a new commit according to the source type.  The new image tag shall be communicated via the \&quot;Auto Deploy job\&quot; endpoint https://api-doc.qovery.com/#tag/Jobs/operation/autoDeployJobEnvironments  | [optional] 
@@ -358,6 +359,41 @@ HasCpuArchitecture returns a boolean if a field has been set.
 `func (o *JobRequest) UnsetCpuArchitecture()`
 
 UnsetCpuArchitecture ensures that no value is present for CpuArchitecture, not even an explicit nil
+### GetNodePool
+
+`func (o *JobRequest) GetNodePool() string`
+
+GetNodePool returns the NodePool field if non-nil, zero value otherwise.
+
+### GetNodePoolOk
+
+`func (o *JobRequest) GetNodePoolOk() (*string, bool)`
+
+GetNodePoolOk returns a tuple with the NodePool field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNodePool
+
+`func (o *JobRequest) SetNodePool(v string)`
+
+SetNodePool sets NodePool field to given value.
+
+### HasNodePool
+
+`func (o *JobRequest) HasNodePool() bool`
+
+HasNodePool returns a boolean if a field has been set.
+
+### SetNodePoolNil
+
+`func (o *JobRequest) SetNodePoolNil(b bool)`
+
+ SetNodePoolNil sets the value for NodePool to be an explicit nil
+
+### UnsetNodePool
+`func (o *JobRequest) UnsetNodePool()`
+
+UnsetNodePool ensures that no value is present for NodePool, not even an explicit nil
 ### GetHealthchecks
 
 `func (o *JobRequest) GetHealthchecks() Healthcheck`

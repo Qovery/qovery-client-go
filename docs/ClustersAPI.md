@@ -5,13 +5,16 @@ All URIs are relative to *https://api.qovery.com*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**CreateCluster**](ClustersAPI.md#CreateCluster) | **Post** /organization/{organizationId}/cluster | Create a cluster
+[**CreateClusterNodePool**](ClustersAPI.md#CreateClusterNodePool) | **Post** /organization/{organizationId}/cluster/{clusterId}/nodePool | Create a custom node pool
 [**CreateSelfManagedCluster**](ClustersAPI.md#CreateSelfManagedCluster) | **Post** /v1/organization/{organizationId}/selfManagedCluster | Create a self-managed cluster run by the Qovery Operator
 [**DeleteCluster**](ClustersAPI.md#DeleteCluster) | **Delete** /organization/{organizationId}/cluster/{clusterId} | Delete a cluster
+[**DeleteClusterNodePool**](ClustersAPI.md#DeleteClusterNodePool) | **Delete** /organization/{organizationId}/cluster/{clusterId}/nodePool/{nodePoolName} | Delete a custom node pool
 [**DeployCluster**](ClustersAPI.md#DeployCluster) | **Post** /organization/{organizationId}/cluster/{clusterId}/deploy | Deploy a cluster
 [**EditCluster**](ClustersAPI.md#EditCluster) | **Put** /organization/{organizationId}/cluster/{clusterId} | Edit a cluster
 [**EditClusterAdvancedSettings**](ClustersAPI.md#EditClusterAdvancedSettings) | **Put** /organization/{organizationId}/cluster/{clusterId}/advancedSettings | Edit advanced settings
 [**EditClusterDnsProvider**](ClustersAPI.md#EditClusterDnsProvider) | **Put** /cluster/{clusterId}/dnsProvider | Edit cluster DNS provider
 [**EditClusterKubeconfig**](ClustersAPI.md#EditClusterKubeconfig) | **Put** /organization/{organizationId}/cluster/{clusterId}/kubeconfig | Edit cluster kubeconfig
+[**EditClusterNodePool**](ClustersAPI.md#EditClusterNodePool) | **Put** /organization/{organizationId}/cluster/{clusterId}/nodePool/{nodePoolName} | Edit a custom node pool
 [**EditRoutingTable**](ClustersAPI.md#EditRoutingTable) | **Put** /organization/{organizationId}/cluster/{clusterId}/routingTable | Edit routing table
 [**GetClusterAdvancedSettings**](ClustersAPI.md#GetClusterAdvancedSettings) | **Get** /organization/{organizationId}/cluster/{clusterId}/advancedSettings | Get advanced settings
 [**GetClusterAnalysis**](ClustersAPI.md#GetClusterAnalysis) | **Get** /clusters/{clusterId}/analysis/{analysisId} | Get cluster analysis
@@ -20,6 +23,7 @@ Method | HTTP request | Description
 [**GetClusterKubernetesEvents**](ClustersAPI.md#GetClusterKubernetesEvents) | **Get** /cluster/{clusterId}/events | List Cluster Kubernetes Events
 [**GetClusterLogs**](ClustersAPI.md#GetClusterLogs) | **Get** /cluster/{clusterId}/logs | Fetch cluster logs
 [**GetClusterMetrics**](ClustersAPI.md#GetClusterMetrics) | **Get** /cluster/{clusterId}/metrics | Fetch cluster metrics
+[**GetClusterNodePool**](ClustersAPI.md#GetClusterNodePool) | **Get** /organization/{organizationId}/cluster/{clusterId}/nodePool/{nodePoolName} | Get a custom node pool
 [**GetClusterStatus**](ClustersAPI.md#GetClusterStatus) | **Get** /organization/{organizationId}/cluster/{clusterId}/status | Get cluster status
 [**GetDefaultClusterAdvancedSettings**](ClustersAPI.md#GetDefaultClusterAdvancedSettings) | **Get** /defaultClusterAdvancedSettings | List default cluster advanced settings
 [**GetEksAnywhereClusterJwt**](ClustersAPI.md#GetEksAnywhereClusterJwt) | **Get** /organization/{organizationId}/cluster/{clusterId}/eks-anywhere/jwt | Get latest EKS Anywhere cluster JWT
@@ -31,7 +35,9 @@ Method | HTTP request | Description
 [**GetRoutingTable**](ClustersAPI.md#GetRoutingTable) | **Get** /organization/{organizationId}/cluster/{clusterId}/routingTable | Get routing table
 [**ListClusterAnalyses**](ClustersAPI.md#ListClusterAnalyses) | **Get** /clusters/{clusterId}/analysis | List cluster analyses
 [**ListClusterAnalysisLogs**](ClustersAPI.md#ListClusterAnalysisLogs) | **Get** /clusters/{clusterId}/analysis/{analysisId}/logs | List cluster analysis logs
+[**ListClusterAvailableNodePools**](ClustersAPI.md#ListClusterAvailableNodePools) | **Get** /organization/{organizationId}/cluster/{clusterId}/nodePools | List the node pools of a cluster
 [**ListClusterLogs**](ClustersAPI.md#ListClusterLogs) | **Get** /organization/{organizationId}/cluster/{clusterId}/logs | List Cluster Logs
+[**ListClusterNodePools**](ClustersAPI.md#ListClusterNodePools) | **Get** /organization/{organizationId}/cluster/{clusterId}/nodePool | List custom node pools
 [**ListEksAnywhereCommits**](ClustersAPI.md#ListEksAnywhereCommits) | **Get** /organization/{organizationId}/cluster/{clusterId}/eks-anywhere/commits | List EKS Anywhere commits
 [**ListOrganizationCluster**](ClustersAPI.md#ListOrganizationCluster) | **Get** /organization/{organizationId}/cluster | List organization clusters
 [**LockCluster**](ClustersAPI.md#LockCluster) | **Post** /cluster/{clusterId}/lock | Lock Cluster
@@ -109,6 +115,81 @@ Name | Type | Description  | Notes
 
 - **Content-Type**: application/json
 - **Accept**: application/json, application/problem+json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## CreateClusterNodePool
+
+> ClusterNodePoolResponse CreateClusterNodePool(ctx, organizationId, clusterId).ClusterNodePoolRequest(clusterNodePoolRequest).Execute()
+
+Create a custom node pool
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/qovery/qovery-client-go"
+)
+
+func main() {
+	organizationId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Organization ID
+	clusterId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Cluster ID
+	clusterNodePoolRequest := *openapiclient.NewClusterNodePoolRequest([]openapiclient.KarpenterNodePoolRequirement{*openapiclient.NewKarpenterNodePoolRequirement(openapiclient.KarpenterNodePoolRequirementKey("InstanceFamily"), openapiclient.KarpenterNodePoolRequirementOperator("In"), []string{"Values_example"})}, *openapiclient.NewKarpenterNodePoolLimits(false, int32(123), int32(123), int32(10)), false, "data-jobs") // ClusterNodePoolRequest | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.ClustersAPI.CreateClusterNodePool(context.Background(), organizationId, clusterId).ClusterNodePoolRequest(clusterNodePoolRequest).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ClustersAPI.CreateClusterNodePool``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `CreateClusterNodePool`: ClusterNodePoolResponse
+	fmt.Fprintf(os.Stdout, "Response from `ClustersAPI.CreateClusterNodePool`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**organizationId** | **string** | Organization ID | 
+**clusterId** | **string** | Cluster ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiCreateClusterNodePoolRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+ **clusterNodePoolRequest** | [**ClusterNodePoolRequest**](ClusterNodePoolRequest.md) |  | 
+
+### Return type
+
+[**ClusterNodePoolResponse**](ClusterNodePoolResponse.md)
+
+### Authorization
+
+[ApiKeyAuth](../README.md#ApiKeyAuth), [bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
 [[Back to Model list]](../README.md#documentation-for-models)
@@ -241,6 +322,80 @@ Name | Type | Description  | Notes
 
  **deleteMode** | [**ClusterDeleteMode**](ClusterDeleteMode.md) |  | [default to &quot;DEFAULT&quot;]
  **skipReconcile** | **bool** | When true, skip the pre-destroy Terraform/Helm apply and tear down best-effort, tolerating already-absent resources. Not allowed with deleteMode&#x3D;DELETE_QOVERY_CONFIG. | [default to false]
+
+### Return type
+
+ (empty response body)
+
+### Authorization
+
+[ApiKeyAuth](../README.md#ApiKeyAuth), [bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## DeleteClusterNodePool
+
+> DeleteClusterNodePool(ctx, organizationId, clusterId, nodePoolName).Execute()
+
+Delete a custom node pool
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/qovery/qovery-client-go"
+)
+
+func main() {
+	organizationId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Organization ID
+	clusterId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Cluster ID
+	nodePoolName := "nodePoolName_example" // string | Name of a custom node pool of the cluster
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	r, err := apiClient.ClustersAPI.DeleteClusterNodePool(context.Background(), organizationId, clusterId, nodePoolName).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ClustersAPI.DeleteClusterNodePool``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**organizationId** | **string** | Organization ID | 
+**clusterId** | **string** | Cluster ID | 
+**nodePoolName** | **string** | Name of a custom node pool of the cluster | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiDeleteClusterNodePoolRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+
 
 ### Return type
 
@@ -619,6 +774,84 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
 - **Content-Type**: application/x-yaml
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## EditClusterNodePool
+
+> ClusterNodePoolResponse EditClusterNodePool(ctx, organizationId, clusterId, nodePoolName).ClusterNodePoolEditRequest(clusterNodePoolEditRequest).Execute()
+
+Edit a custom node pool
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/qovery/qovery-client-go"
+)
+
+func main() {
+	organizationId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Organization ID
+	clusterId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Cluster ID
+	nodePoolName := "nodePoolName_example" // string | Name of a custom node pool of the cluster
+	clusterNodePoolEditRequest := *openapiclient.NewClusterNodePoolEditRequest([]openapiclient.KarpenterNodePoolRequirement{*openapiclient.NewKarpenterNodePoolRequirement(openapiclient.KarpenterNodePoolRequirementKey("InstanceFamily"), openapiclient.KarpenterNodePoolRequirementOperator("In"), []string{"Values_example"})}, *openapiclient.NewKarpenterNodePoolLimits(false, int32(123), int32(123), int32(10)), false) // ClusterNodePoolEditRequest | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.ClustersAPI.EditClusterNodePool(context.Background(), organizationId, clusterId, nodePoolName).ClusterNodePoolEditRequest(clusterNodePoolEditRequest).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ClustersAPI.EditClusterNodePool``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `EditClusterNodePool`: ClusterNodePoolResponse
+	fmt.Fprintf(os.Stdout, "Response from `ClustersAPI.EditClusterNodePool`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**organizationId** | **string** | Organization ID | 
+**clusterId** | **string** | Cluster ID | 
+**nodePoolName** | **string** | Name of a custom node pool of the cluster | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiEditClusterNodePoolRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+
+ **clusterNodePoolEditRequest** | [**ClusterNodePoolEditRequest**](ClusterNodePoolEditRequest.md) |  | 
+
+### Return type
+
+[**ClusterNodePoolResponse**](ClusterNodePoolResponse.md)
+
+### Authorization
+
+[ApiKeyAuth](../README.md#ApiKeyAuth), [bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
 - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
@@ -1249,6 +1482,82 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**ClusterMetricsResponse**](ClusterMetricsResponse.md)
+
+### Authorization
+
+[ApiKeyAuth](../README.md#ApiKeyAuth), [bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## GetClusterNodePool
+
+> ClusterNodePoolResponse GetClusterNodePool(ctx, organizationId, clusterId, nodePoolName).Execute()
+
+Get a custom node pool
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/qovery/qovery-client-go"
+)
+
+func main() {
+	organizationId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Organization ID
+	clusterId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Cluster ID
+	nodePoolName := "nodePoolName_example" // string | Name of a custom node pool of the cluster
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.ClustersAPI.GetClusterNodePool(context.Background(), organizationId, clusterId, nodePoolName).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ClustersAPI.GetClusterNodePool``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetClusterNodePool`: ClusterNodePoolResponse
+	fmt.Fprintf(os.Stdout, "Response from `ClustersAPI.GetClusterNodePool`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**organizationId** | **string** | Organization ID | 
+**clusterId** | **string** | Cluster ID | 
+**nodePoolName** | **string** | Name of a custom node pool of the cluster | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetClusterNodePoolRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+
+
+### Return type
+
+[**ClusterNodePoolResponse**](ClusterNodePoolResponse.md)
 
 ### Authorization
 
@@ -2035,6 +2344,79 @@ Name | Type | Description  | Notes
 [[Back to README]](../README.md)
 
 
+## ListClusterAvailableNodePools
+
+> ClusterNodePoolsResponse ListClusterAvailableNodePools(ctx, organizationId, clusterId).Execute()
+
+List the node pools of a cluster
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/qovery/qovery-client-go"
+)
+
+func main() {
+	organizationId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Organization ID
+	clusterId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Cluster ID
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.ClustersAPI.ListClusterAvailableNodePools(context.Background(), organizationId, clusterId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ClustersAPI.ListClusterAvailableNodePools``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `ListClusterAvailableNodePools`: ClusterNodePoolsResponse
+	fmt.Fprintf(os.Stdout, "Response from `ClustersAPI.ListClusterAvailableNodePools`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**organizationId** | **string** | Organization ID | 
+**clusterId** | **string** | Cluster ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiListClusterAvailableNodePoolsRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+
+### Return type
+
+[**ClusterNodePoolsResponse**](ClusterNodePoolsResponse.md)
+
+### Authorization
+
+[ApiKeyAuth](../README.md#ApiKeyAuth), [bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
 ## ListClusterLogs
 
 > ClusterLogsResponseList ListClusterLogs(ctx, organizationId, clusterId).Execute()
@@ -2093,6 +2475,79 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**ClusterLogsResponseList**](ClusterLogsResponseList.md)
+
+### Authorization
+
+[ApiKeyAuth](../README.md#ApiKeyAuth), [bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## ListClusterNodePools
+
+> ClusterNodePoolResponseList ListClusterNodePools(ctx, organizationId, clusterId).Execute()
+
+List custom node pools
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/qovery/qovery-client-go"
+)
+
+func main() {
+	organizationId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Organization ID
+	clusterId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Cluster ID
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.ClustersAPI.ListClusterNodePools(context.Background(), organizationId, clusterId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ClustersAPI.ListClusterNodePools``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `ListClusterNodePools`: ClusterNodePoolResponseList
+	fmt.Fprintf(os.Stdout, "Response from `ClustersAPI.ListClusterNodePools`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**organizationId** | **string** | Organization ID | 
+**clusterId** | **string** | Cluster ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiListClusterNodePoolsRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+
+### Return type
+
+[**ClusterNodePoolResponseList**](ClusterNodePoolResponseList.md)
 
 ### Authorization
 

@@ -46,6 +46,8 @@ type ContainerRequest struct {
 	EphemeralStorageInGib *int32 `json:"ephemeral_storage_in_gib,omitempty"`
 	// CPU architecture to run this service on. If null, the cluster default architecture is used.
 	CpuArchitecture NullableCpuArchitectureEnum `json:"cpu_architecture,omitempty"`
+	// Karpenter node pool the service runs on. `null` means automatic: Qovery picks the pool. - On create, leaving it out means automatic. On update, leaving it out keeps the current value, and `null` sets it back to automatic. - The value must be a pool listed by `GET /organization/{organizationId}/cluster/{clusterId}/nodePools` for the service's cluster, written exactly as listed; another value returns 400. It is checked on create, and on an update that changes `node_pool` or `gpu`. Only EKS clusters with Karpenter have pools. - The `gpu` pool is only for a service that requests a GPU (`gpu` above 0), and such a service can only use the `gpu` pool or `null`. - It is the `karpenter.sh/nodepool` entry of the advanced setting `deployment.affinity.node.required`: setting one changes the other.
+	NodePool NullableString `json:"node_pool,omitempty"`
 	// Minimum number of instances running. This resource auto-scale based on the CPU and Memory consumption. Note: 0 means that there is no container running.
 	MinRunningInstances *int32 `json:"min_running_instances,omitempty"`
 	// Maximum number of instances running. This resource auto-scale based on the CPU and Memory consumption. Note: -1 means that there is no limit.
@@ -589,6 +591,49 @@ func (o *ContainerRequest) UnsetCpuArchitecture() {
 	o.CpuArchitecture.Unset()
 }
 
+// GetNodePool returns the NodePool field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ContainerRequest) GetNodePool() string {
+	if o == nil || IsNil(o.NodePool.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.NodePool.Get()
+}
+
+// GetNodePoolOk returns a tuple with the NodePool field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ContainerRequest) GetNodePoolOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.NodePool.Get(), o.NodePool.IsSet()
+}
+
+// HasNodePool returns a boolean if a field has been set.
+func (o *ContainerRequest) HasNodePool() bool {
+	if o != nil && o.NodePool.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetNodePool gets a reference to the given NullableString and assigns it to the NodePool field.
+func (o *ContainerRequest) SetNodePool(v string) {
+	o.NodePool.Set(&v)
+}
+
+// SetNodePoolNil sets the value for NodePool to be an explicit nil
+func (o *ContainerRequest) SetNodePoolNil() {
+	o.NodePool.Set(nil)
+}
+
+// UnsetNodePool ensures that no value is present for NodePool, not even an explicit nil
+func (o *ContainerRequest) UnsetNodePool() {
+	o.NodePool.Unset()
+}
+
 // GetMinRunningInstances returns the MinRunningInstances field value if set, zero value otherwise.
 func (o *ContainerRequest) GetMinRunningInstances() int32 {
 	if o == nil || IsNil(o.MinRunningInstances) {
@@ -965,6 +1010,9 @@ func (o ContainerRequest) ToMap() (map[string]interface{}, error) {
 	if o.CpuArchitecture.IsSet() {
 		toSerialize["cpu_architecture"] = o.CpuArchitecture.Get()
 	}
+	if o.NodePool.IsSet() {
+		toSerialize["node_pool"] = o.NodePool.Get()
+	}
 	if !IsNil(o.MinRunningInstances) {
 		toSerialize["min_running_instances"] = o.MinRunningInstances
 	}
@@ -1052,6 +1100,7 @@ func (o *ContainerRequest) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "gpu")
 		delete(additionalProperties, "ephemeral_storage_in_gib")
 		delete(additionalProperties, "cpu_architecture")
+		delete(additionalProperties, "node_pool")
 		delete(additionalProperties, "min_running_instances")
 		delete(additionalProperties, "max_running_instances")
 		delete(additionalProperties, "healthchecks")

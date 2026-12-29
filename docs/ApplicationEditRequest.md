@@ -28,6 +28,7 @@ Name | Type | Description | Notes
 **IconUri** | Pointer to **string** | Icon URI representing the application. | [optional] 
 **DockerTargetBuildStage** | Pointer to **NullableString** | The target build stage in the Dockerfile to build | [optional] 
 **CpuArchitecture** | Pointer to [**NullableCpuArchitectureEnum**](CpuArchitectureEnum.md) | CPU architecture to run this service on. If null, the cluster default architecture is used. | [optional] 
+**NodePool** | Pointer to **NullableString** | Karpenter node pool the service runs on. &#x60;null&#x60; means automatic: Qovery picks the pool. - Leaving it out keeps the current value, and &#x60;null&#x60; sets it back to automatic. - The value must be a pool listed by &#x60;GET /organization/{organizationId}/cluster/{clusterId}/nodePools&#x60; for the service&#39;s cluster, written exactly as listed; another value returns 400. It is checked when the update changes &#x60;node_pool&#x60; or &#x60;gpu&#x60;. Only EKS clusters with Karpenter have pools. - The &#x60;gpu&#x60; pool is only for a service that requests a GPU (&#x60;gpu&#x60; above 0), and such a service can only use the &#x60;gpu&#x60; pool or &#x60;null&#x60;. - It is the &#x60;karpenter.sh/nodepool&#x60; entry of the advanced setting &#x60;deployment.affinity.node.required&#x60;: setting one changes the other.  | [optional] 
 **Autoscaling** | Pointer to [**AutoscalingPolicyRequest**](AutoscalingPolicyRequest.md) |  | [optional] 
 **BuildSettings** | Pointer to [**BuildSettings**](BuildSettings.md) |  | [optional] 
 **StartupTimeout** | Pointer to **int32** |  | [optional] [default to 30]
@@ -686,6 +687,41 @@ HasCpuArchitecture returns a boolean if a field has been set.
 `func (o *ApplicationEditRequest) UnsetCpuArchitecture()`
 
 UnsetCpuArchitecture ensures that no value is present for CpuArchitecture, not even an explicit nil
+### GetNodePool
+
+`func (o *ApplicationEditRequest) GetNodePool() string`
+
+GetNodePool returns the NodePool field if non-nil, zero value otherwise.
+
+### GetNodePoolOk
+
+`func (o *ApplicationEditRequest) GetNodePoolOk() (*string, bool)`
+
+GetNodePoolOk returns a tuple with the NodePool field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNodePool
+
+`func (o *ApplicationEditRequest) SetNodePool(v string)`
+
+SetNodePool sets NodePool field to given value.
+
+### HasNodePool
+
+`func (o *ApplicationEditRequest) HasNodePool() bool`
+
+HasNodePool returns a boolean if a field has been set.
+
+### SetNodePoolNil
+
+`func (o *ApplicationEditRequest) SetNodePoolNil(b bool)`
+
+ SetNodePoolNil sets the value for NodePool to be an explicit nil
+
+### UnsetNodePool
+`func (o *ApplicationEditRequest) UnsetNodePool()`
+
+UnsetNodePool ensures that no value is present for NodePool, not even an explicit nil
 ### GetAutoscaling
 
 `func (o *ApplicationEditRequest) GetAutoscaling() AutoscalingPolicyRequest`

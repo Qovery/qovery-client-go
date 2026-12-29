@@ -20,6 +20,7 @@ Name | Type | Description | Notes
 **Gpu** | **int32** |  | [default to 0]
 **EphemeralStorageInGib** | Pointer to **int32** | Ephemeral storage of the service in GiB. When omitted, the platform default is used. | [optional] 
 **CpuArchitecture** | Pointer to [**NullableCpuArchitectureEnum**](CpuArchitectureEnum.md) | CPU architecture this service runs on. If null, the cluster default architecture is used. | [optional] 
+**NodePool** | Pointer to **NullableString** | Karpenter node pool the service runs on, in lowercase. &#x60;null&#x60; means automatic: Qovery picks the pool. It is the &#x60;karpenter.sh/nodepool&#x60; entry of the advanced setting &#x60;deployment.affinity.node.required&#x60;. A value set through that setting can be a name that &#x60;GET /organization/{organizationId}/cluster/{clusterId}/nodePools&#x60; doesn&#39;t list.  | [optional] 
 **MaxNbRestart** | Pointer to **int32** | Maximum number of restart allowed before the job is considered as failed 0 means that no restart/crash of the job is allowed  | [optional] 
 **MaxDurationSeconds** | Pointer to **int32** | Maximum number of seconds allowed for the job to run before killing it and mark it as failed  | [optional] 
 **AutoPreview** | **bool** | Indicates if the &#39;environment preview option&#39; is enabled for this container.   If enabled, a preview environment will be automatically cloned when &#x60;/preview&#x60; endpoint is called.   If not specified, it takes the value of the &#x60;auto_preview&#x60; property from the associated environment.  | 
@@ -413,6 +414,41 @@ HasCpuArchitecture returns a boolean if a field has been set.
 `func (o *LifecycleJobResponse) UnsetCpuArchitecture()`
 
 UnsetCpuArchitecture ensures that no value is present for CpuArchitecture, not even an explicit nil
+### GetNodePool
+
+`func (o *LifecycleJobResponse) GetNodePool() string`
+
+GetNodePool returns the NodePool field if non-nil, zero value otherwise.
+
+### GetNodePoolOk
+
+`func (o *LifecycleJobResponse) GetNodePoolOk() (*string, bool)`
+
+GetNodePoolOk returns a tuple with the NodePool field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNodePool
+
+`func (o *LifecycleJobResponse) SetNodePool(v string)`
+
+SetNodePool sets NodePool field to given value.
+
+### HasNodePool
+
+`func (o *LifecycleJobResponse) HasNodePool() bool`
+
+HasNodePool returns a boolean if a field has been set.
+
+### SetNodePoolNil
+
+`func (o *LifecycleJobResponse) SetNodePoolNil(b bool)`
+
+ SetNodePoolNil sets the value for NodePool to be an explicit nil
+
+### UnsetNodePool
+`func (o *LifecycleJobResponse) UnsetNodePool()`
+
+UnsetNodePool ensures that no value is present for NodePool, not even an explicit nil
 ### GetMaxNbRestart
 
 `func (o *LifecycleJobResponse) GetMaxNbRestart() int32`

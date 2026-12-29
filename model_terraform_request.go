@@ -35,7 +35,9 @@ type TerraformRequest struct {
 	TimeoutSec               *int32                               `json:"timeout_sec,omitempty"`
 	IconUri                  *string                              `json:"icon_uri,omitempty"`
 	JobResources             TerraformRequestJobResources         `json:"job_resources"`
-	UseClusterCredentials    *bool                                `json:"use_cluster_credentials,omitempty"`
+	// Karpenter node pool the service runs on. `null` means automatic: Qovery picks the pool. - On create, leaving it out means automatic. On update, leaving it out keeps the current value, and `null` sets it back to automatic. - The value must be a pool listed by `GET /organization/{organizationId}/cluster/{clusterId}/nodePools` for the service's cluster, written exactly as listed; another value returns 400. It is checked on create, and on an update that changes `node_pool` or `job_resources.gpu`. Only EKS clusters with Karpenter have pools. - The `gpu` pool is only for a service that requests a GPU (`job_resources.gpu` above 0), and such a service can only use the `gpu` pool or `null`. - It is the `karpenter.sh/nodepool` entry of the advanced setting `deployment.affinity.node.required`: setting one changes the other.
+	NodePool              NullableString `json:"node_pool,omitempty"`
+	UseClusterCredentials *bool          `json:"use_cluster_credentials,omitempty"`
 	// The key represent the action command name i.e: \"plan\" The value represent the extra arguments to pass to this command  i.e: {\"apply\", [\"-lock=false\"]} is going to prepend `-lock=false` to terraform apply commands
 	ActionExtraArguments *map[string][]string                       `json:"action_extra_arguments,omitempty"`
 	DockerfileFragment   NullableTerraformRequestDockerfileFragment `json:"dockerfile_fragment,omitempty"`
@@ -460,6 +462,49 @@ func (o *TerraformRequest) SetJobResources(v TerraformRequestJobResources) {
 	o.JobResources = v
 }
 
+// GetNodePool returns the NodePool field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *TerraformRequest) GetNodePool() string {
+	if o == nil || IsNil(o.NodePool.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.NodePool.Get()
+}
+
+// GetNodePoolOk returns a tuple with the NodePool field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *TerraformRequest) GetNodePoolOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.NodePool.Get(), o.NodePool.IsSet()
+}
+
+// HasNodePool returns a boolean if a field has been set.
+func (o *TerraformRequest) HasNodePool() bool {
+	if o != nil && o.NodePool.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetNodePool gets a reference to the given NullableString and assigns it to the NodePool field.
+func (o *TerraformRequest) SetNodePool(v string) {
+	o.NodePool.Set(&v)
+}
+
+// SetNodePoolNil sets the value for NodePool to be an explicit nil
+func (o *TerraformRequest) SetNodePoolNil() {
+	o.NodePool.Set(nil)
+}
+
+// UnsetNodePool ensures that no value is present for NodePool, not even an explicit nil
+func (o *TerraformRequest) UnsetNodePool() {
+	o.NodePool.Unset()
+}
+
 // GetUseClusterCredentials returns the UseClusterCredentials field value if set, zero value otherwise.
 func (o *TerraformRequest) GetUseClusterCredentials() bool {
 	if o == nil || IsNil(o.UseClusterCredentials) {
@@ -681,6 +726,9 @@ func (o TerraformRequest) ToMap() (map[string]interface{}, error) {
 		toSerialize["icon_uri"] = o.IconUri
 	}
 	toSerialize["job_resources"] = o.JobResources
+	if o.NodePool.IsSet() {
+		toSerialize["node_pool"] = o.NodePool.Get()
+	}
 	if !IsNil(o.UseClusterCredentials) {
 		toSerialize["use_cluster_credentials"] = o.UseClusterCredentials
 	}
@@ -756,6 +804,7 @@ func (o *TerraformRequest) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "timeout_sec")
 		delete(additionalProperties, "icon_uri")
 		delete(additionalProperties, "job_resources")
+		delete(additionalProperties, "node_pool")
 		delete(additionalProperties, "use_cluster_credentials")
 		delete(additionalProperties, "action_extra_arguments")
 		delete(additionalProperties, "dockerfile_fragment")

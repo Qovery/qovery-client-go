@@ -45,8 +45,10 @@ type TerraformResponse struct {
 	Backend                  TerraformBackend                 `json:"backend"`
 	ProviderVersion          TerraformProviderVersion         `json:"provider_version"`
 	JobResources             TerraformJobResourcesResponse    `json:"job_resources"`
-	Environment              ReferenceObject                  `json:"environment"`
-	UseClusterCredentials    bool                             `json:"use_cluster_credentials"`
+	// Karpenter node pool the service runs on, in lowercase. `null` means automatic: Qovery picks the pool. It is the `karpenter.sh/nodepool` entry of the advanced setting `deployment.affinity.node.required`. A value set through that setting can be a name that `GET /organization/{organizationId}/cluster/{clusterId}/nodePools` doesn't list.
+	NodePool              NullableString  `json:"node_pool,omitempty"`
+	Environment           ReferenceObject `json:"environment"`
+	UseClusterCredentials bool            `json:"use_cluster_credentials"`
 	// The key represent the action command name i.e: \"plan\" The value represent the extra arguments to pass to this command  i.e: {\"apply\", [\"-lock=false\"]} is going to prepend `-lock=false` to terraform apply commands
 	ActionExtraArguments map[string][]string                              `json:"action_extra_arguments"`
 	DockerfileFragment   NullableTerraformResponseAllOfDockerfileFragment `json:"dockerfile_fragment,omitempty"`
@@ -635,6 +637,49 @@ func (o *TerraformResponse) SetJobResources(v TerraformJobResourcesResponse) {
 	o.JobResources = v
 }
 
+// GetNodePool returns the NodePool field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *TerraformResponse) GetNodePool() string {
+	if o == nil || IsNil(o.NodePool.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.NodePool.Get()
+}
+
+// GetNodePoolOk returns a tuple with the NodePool field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *TerraformResponse) GetNodePoolOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.NodePool.Get(), o.NodePool.IsSet()
+}
+
+// HasNodePool returns a boolean if a field has been set.
+func (o *TerraformResponse) HasNodePool() bool {
+	if o != nil && o.NodePool.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetNodePool gets a reference to the given NullableString and assigns it to the NodePool field.
+func (o *TerraformResponse) SetNodePool(v string) {
+	o.NodePool.Set(&v)
+}
+
+// SetNodePoolNil sets the value for NodePool to be an explicit nil
+func (o *TerraformResponse) SetNodePoolNil() {
+	o.NodePool.Set(nil)
+}
+
+// UnsetNodePool ensures that no value is present for NodePool, not even an explicit nil
+func (o *TerraformResponse) UnsetNodePool() {
+	o.NodePool.Unset()
+}
+
 // GetEnvironment returns the Environment field value
 func (o *TerraformResponse) GetEnvironment() ReferenceObject {
 	if o == nil {
@@ -839,6 +884,9 @@ func (o TerraformResponse) ToMap() (map[string]interface{}, error) {
 	toSerialize["backend"] = o.Backend
 	toSerialize["provider_version"] = o.ProviderVersion
 	toSerialize["job_resources"] = o.JobResources
+	if o.NodePool.IsSet() {
+		toSerialize["node_pool"] = o.NodePool.Get()
+	}
 	toSerialize["environment"] = o.Environment
 	toSerialize["use_cluster_credentials"] = o.UseClusterCredentials
 	toSerialize["action_extra_arguments"] = o.ActionExtraArguments
@@ -925,6 +973,7 @@ func (o *TerraformResponse) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "backend")
 		delete(additionalProperties, "provider_version")
 		delete(additionalProperties, "job_resources")
+		delete(additionalProperties, "node_pool")
 		delete(additionalProperties, "environment")
 		delete(additionalProperties, "use_cluster_credentials")
 		delete(additionalProperties, "action_extra_arguments")

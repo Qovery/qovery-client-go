@@ -3459,6 +3459,304 @@ paths:
       summary: Edit advanced settings
       tags:
       - Clusters
+  /organization/{organizationId}/cluster/{clusterId}/nodePool:
+    get:
+      description: "Lists the custom node pools of the cluster, in addition to its\
+        \ built-in Karpenter node pools (stable, default, gpu, cronjob), which this\
+        \ route doesn't return. Available only on AWS EKS clusters with Karpenter.\
+        \ The cluster GET and PUT don't carry custom node pools: use these routes.\
+        \ Early access: creating and editing custom node pools is enabled per organization;\
+        \ listing always works."
+      operationId: listClusterNodePools
+      parameters:
+      - description: Organization ID
+        explode: false
+        in: path
+        name: organizationId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: Cluster ID
+        explode: false
+        in: path
+        name: clusterId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClusterNodePoolResponseList'
+          description: "Custom node pools of the cluster, empty when it has none"
+        "401":
+          description: Access token is missing or invalid
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenErrorResponse'
+          description: Access forbidden. The body is optional. A request made with
+            an API or policy token from an address outside the token's `allowed_cidrs`
+            gets a JSON body with `error` set to `IP_NOT_ALLOWED`.
+        "404":
+          description: The cluster doesn't exist
+      summary: List custom node pools
+      tags:
+      - Clusters
+    post:
+      description: "Creates a custom node pool on the cluster. Early access: creating\
+        \ and editing custom node pools is enabled per organization. Available only\
+        \ on AWS EKS clusters with Karpenter, at most 10 custom node pools per cluster.\
+        \ A custom pool is applied at the next cluster deployment: the cluster shows\
+        \ as out of date until then, and no deployment starts on its own. The cluster\
+        \ GET and PUT don't carry custom node pools."
+      operationId: createClusterNodePool
+      parameters:
+      - description: Organization ID
+        explode: false
+        in: path
+        name: organizationId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: Cluster ID
+        explode: false
+        in: path
+        name: clusterId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClusterNodePoolRequest'
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClusterNodePoolResponse'
+          description: Created the custom node pool
+        "400":
+          description: "Bad request, and nothing is created. The message says which\
+            \ rule the request breaks (a reserved or invalid name, a field out of\
+            \ range, the cluster already has 10 custom node pools) or why the cluster\
+            \ can't have custom node pools: the organization isn't in the early access\
+            \ yet, the cluster isn't an AWS EKS cluster with Karpenter, or the cluster\
+            \ is catalog-managed (\"Custom node pools are not available on catalog-managed\
+            \ clusters\"). Fix the field it names and send the request again."
+        "401":
+          description: Access token is missing or invalid
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenErrorResponse'
+          description: Access forbidden. The body is optional. A request made with
+            an API or policy token from an address outside the token's `allowed_cidrs`
+            gets a JSON body with `error` set to `IP_NOT_ALLOWED`.
+        "404":
+          description: The cluster doesn't exist
+        "409":
+          description: "The cluster already has a custom node pool with this name.\
+            \ Pick another name, or edit the existing pool."
+      summary: Create a custom node pool
+      tags:
+      - Clusters
+  /organization/{organizationId}/cluster/{clusterId}/nodePool/{nodePoolName}:
+    delete:
+      description: "Deletes the custom node pool. Its nodes go away at the next cluster\
+        \ deployment. Deleting works whether or not the organization is in the early\
+        \ access, but is refused while saved services still select the pool."
+      operationId: deleteClusterNodePool
+      parameters:
+      - description: Organization ID
+        explode: false
+        in: path
+        name: organizationId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: Cluster ID
+        explode: false
+        in: path
+        name: clusterId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: Name of a custom node pool of the cluster
+        explode: false
+        in: path
+        name: nodePoolName
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "204":
+          description: The resource was deleted successfully
+        "400":
+          description: "Saved services still select the node pool, by its name or\
+            \ by one of its labels, and nothing is deleted. The message lists them\
+            \ (at most 20, with the total): change their node affinity, then delete\
+            \ the pool again. Helm services are not checked."
+        "401":
+          description: Access token is missing or invalid
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenErrorResponse'
+          description: Access forbidden. The body is optional. A request made with
+            an API or policy token from an address outside the token's `allowed_cidrs`
+            gets a JSON body with `error` set to `IP_NOT_ALLOWED`.
+        "404":
+          description: "The cluster doesn't exist, or it has no custom node pool with\
+            \ this name"
+      summary: Delete a custom node pool
+      tags:
+      - Clusters
+    get:
+      description: "Returns one custom node pool of the cluster, as stored. Available\
+        \ only on AWS EKS clusters with Karpenter. Early access: creating and editing\
+        \ custom node pools is enabled per organization; reading always works."
+      operationId: getClusterNodePool
+      parameters:
+      - description: Organization ID
+        explode: false
+        in: path
+        name: organizationId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: Cluster ID
+        explode: false
+        in: path
+        name: clusterId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: Name of a custom node pool of the cluster
+        explode: false
+        in: path
+        name: nodePoolName
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClusterNodePoolResponse'
+          description: The custom node pool
+        "401":
+          description: Access token is missing or invalid
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenErrorResponse'
+          description: Access forbidden. The body is optional. A request made with
+            an API or policy token from an address outside the token's `allowed_cidrs`
+            gets a JSON body with `error` set to `IP_NOT_ALLOWED`.
+        "404":
+          description: "The cluster doesn't exist, or it has no custom node pool with\
+            \ this name"
+      summary: Get a custom node pool
+      tags:
+      - Clusters
+    put:
+      description: "Replaces every setting of the custom node pool with the request;\
+        \ the name can't change. Early access: creating and editing custom node pools\
+        \ is enabled per organization. A custom pool is applied at the next cluster\
+        \ deployment: the cluster shows as out of date until then, and no deployment\
+        \ starts on its own. The cluster GET and PUT don't carry custom node pools."
+      operationId: editClusterNodePool
+      parameters:
+      - description: Organization ID
+        explode: false
+        in: path
+        name: organizationId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: Cluster ID
+        explode: false
+        in: path
+        name: clusterId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: Name of a custom node pool of the cluster
+        explode: false
+        in: path
+        name: nodePoolName
+        required: true
+        schema:
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClusterNodePoolEditRequest'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClusterNodePoolResponse'
+          description: Edited the custom node pool
+        "400":
+          description: "Bad request, and nothing is changed. The message says which\
+            \ rule the request breaks (a field out of range) or why the cluster can't\
+            \ have custom node pools: the organization isn't in the early access yet,\
+            \ the cluster isn't an AWS EKS cluster with Karpenter, or the cluster\
+            \ is catalog-managed (\"Custom node pools are not available on catalog-managed\
+            \ clusters\"). Fix the field it names and send the request again."
+        "401":
+          description: Access token is missing or invalid
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenErrorResponse'
+          description: Access forbidden. The body is optional. A request made with
+            an API or policy token from an address outside the token's `allowed_cidrs`
+            gets a JSON body with `error` set to `IP_NOT_ALLOWED`.
+        "404":
+          description: "The cluster doesn't exist, or it has no custom node pool with\
+            \ this name"
+      summary: Edit a custom node pool
+      tags:
+      - Clusters
   /organization/{organizationId}/cluster/{clusterId}/routingTable:
     get:
       description: Retrieve network routing table where each line corresponds to a
@@ -3554,6 +3852,53 @@ paths:
         "404":
           description: Resource not found
       summary: Edit routing table
+      tags:
+      - Clusters
+  /organization/{organizationId}/cluster/{clusterId}/nodePools:
+    get:
+      description: |
+        List the node pools a service on this cluster can use, as the value of its `node_pool`: `stable` and `default`, plus `gpu` while the Karpenter feature's `qovery_node_pools.gpu_override` is set and `cronjob` while `qovery_node_pools.cronjob_override` is set. Qovery's internal pools are not listed.
+        Only EKS clusters with Karpenter have pools: on any other cluster, `results` is empty.
+      operationId: listClusterAvailableNodePools
+      parameters:
+      - description: Organization ID
+        explode: false
+        in: path
+        name: organizationId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: Cluster ID
+        explode: false
+        in: path
+        name: clusterId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClusterNodePoolsResponse'
+          description: Node pools of the cluster
+        "401":
+          description: Access token is missing or invalid
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenErrorResponse'
+          description: Access forbidden. The body is optional. A request made with
+            an API or policy token from an address outside the token's `allowed_cidrs`
+            gets a JSON body with `error` set to `IP_NOT_ALLOWED`.
+        "404":
+          description: Resource not found
+      summary: List the node pools of a cluster
       tags:
       - Clusters
   /organization/{organizationId}/cluster/{clusterId}/logs:
@@ -27655,6 +28000,15 @@ components:
         format: uuid
         type: string
       style: simple
+    nodePoolName:
+      description: Name of a custom node pool of the cluster
+      explode: false
+      in: path
+      name: nodePoolName
+      required: true
+      schema:
+        type: string
+      style: simple
     containerId:
       description: Container ID
       explode: false
@@ -33028,7 +33382,9 @@ components:
         deployment.affinity.node.required:
           additionalProperties:
             type: string
-          description: Set pod placement on specific Kubernetes nodes labels
+          description: |
+            Set pod placement on specific Kubernetes nodes labels.
+            Its `karpenter.sh/nodepool` entry is the service's `node_pool`: prefer that field.
           type: object
         deployment.antiaffinity.pod:
           description: |
@@ -33319,6 +33675,13 @@ components:
             description: "CPU architecture this service runs on. If null, the cluster\
               \ default architecture is used."
             nullable: true
+          node_pool:
+            description: |
+              Karpenter node pool the service runs on, in lowercase. `null` means automatic: Qovery picks the pool.
+              It is the `karpenter.sh/nodepool` entry of the advanced setting `deployment.affinity.node.required`. A value set through that setting can be a name that `GET /organization/{organizationId}/cluster/{clusterId}/nodePools` doesn't list.
+            example: stable
+            nullable: true
+            type: string
           min_running_instances:
             default: 1
             description: |
@@ -33592,6 +33955,7 @@ components:
         arguments:
         - arguments
         - arguments
+        node_pool: stable
         autoscaling:
           mode: KEDA
           cooldown_period_seconds: 6
@@ -33784,6 +34148,16 @@ components:
             description: "CPU architecture to run this service on. If null, the cluster\
               \ default architecture is used."
             nullable: true
+          node_pool:
+            description: |
+              Karpenter node pool the service runs on. `null` means automatic: Qovery picks the pool.
+              - Leaving it out keeps the current value, and `null` sets it back to automatic.
+              - The value must be a pool listed by `GET /organization/{organizationId}/cluster/{clusterId}/nodePools` for the service's cluster, written exactly as listed; another value returns 400. It is checked when the update changes `node_pool` or `gpu`. Only EKS clusters with Karpenter have pools.
+              - The `gpu` pool is only for a service that requests a GPU (`gpu` above 0), and such a service can only use the `gpu` pool or `null`.
+              - It is the `karpenter.sh/nodepool` entry of the advanced setting `deployment.affinity.node.required`: setting one changes the other.
+            example: stable
+            nullable: true
+            type: string
           autoscaling:
             $ref: '#/components/schemas/AutoscalingPolicyRequest'
           build_settings:
@@ -33936,6 +34310,7 @@ components:
         - arguments
         - arguments
         cpu_architecture: ""
+        node_pool: stable
         autoscaling:
           mode: KEDA
           cooldown_period_seconds: 5
@@ -34280,6 +34655,16 @@ components:
             description: "CPU architecture to run this service on. If null, the cluster\
               \ default architecture is used."
             nullable: true
+          node_pool:
+            description: |
+              Karpenter node pool the service runs on. `null` means automatic: Qovery picks the pool.
+              - Leaving it out means automatic.
+              - The value must be a pool listed by `GET /organization/{organizationId}/cluster/{clusterId}/nodePools` for the service's cluster, written exactly as listed; another value returns 400. It is checked on create. Only EKS clusters with Karpenter have pools.
+              - The `gpu` pool is only for a service that requests a GPU (`gpu` above 0), and such a service can only use the `gpu` pool or `null`.
+              - It is the `karpenter.sh/nodepool` entry of the advanced setting `deployment.affinity.node.required`: setting one changes the other.
+            example: stable
+            nullable: true
+            type: string
           autoscaling:
             $ref: '#/components/schemas/AutoscalingPolicyRequest'
           build_settings:
@@ -34433,6 +34818,7 @@ components:
         - arguments
         - arguments
         cpu_architecture: ""
+        node_pool: stable
         autoscaling:
           mode: KEDA
           cooldown_period_seconds: 5
@@ -34669,6 +35055,7 @@ components:
           arguments:
           - arguments
           - arguments
+          node_pool: stable
           autoscaling:
             mode: KEDA
             cooldown_period_seconds: 6
@@ -34918,6 +35305,7 @@ components:
           arguments:
           - arguments
           - arguments
+          node_pool: stable
           autoscaling:
             mode: KEDA
             cooldown_period_seconds: 6
@@ -38137,6 +38525,38 @@ components:
       required:
       - routes
       type: object
+    ClusterNodePoolsResponse:
+      example:
+        results:
+        - name: stable
+          is_gpu: true
+        - name: stable
+          is_gpu: true
+      properties:
+        results:
+          items:
+            $ref: '#/components/schemas/ClusterNodePool'
+          type: array
+      required:
+      - results
+      type: object
+    ClusterNodePool:
+      example:
+        name: stable
+        is_gpu: true
+      properties:
+        name:
+          description: "Name of the pool, the value to send as a service's `node_pool`."
+          example: stable
+          type: string
+        is_gpu:
+          description: "True for the `gpu` pool. Only a service that requests a GPU\
+            \ can use it, and such a service can use no other pool."
+          type: boolean
+      required:
+      - is_gpu
+      - name
+      type: object
     ClusterStatus:
       example:
         cluster_lock: ""
@@ -39263,7 +39683,9 @@ components:
         deployment.affinity.node.required:
           additionalProperties:
             type: string
-          description: Set pod placement on specific Kubernetes nodes labels
+          description: |
+            Set pod placement on specific Kubernetes nodes labels.
+            Its `karpenter.sh/nodepool` entry is the service's `node_pool`: prefer that field.
           type: object
         deployment.antiaffinity.pod:
           description: |
@@ -42105,6 +42527,16 @@ components:
             description: "CPU architecture to run this service on. If null, the cluster\
               \ default architecture is used."
             nullable: true
+          node_pool:
+            description: |
+              Karpenter node pool the service runs on. `null` means automatic: Qovery picks the pool.
+              - On create, leaving it out means automatic. On update, leaving it out keeps the current value, and `null` sets it back to automatic.
+              - The value must be a pool listed by `GET /organization/{organizationId}/cluster/{clusterId}/nodePools` for the service's cluster, written exactly as listed; another value returns 400. It is checked on create, and on an update that changes `node_pool` or `gpu`. Only EKS clusters with Karpenter have pools.
+              - The `gpu` pool is only for a service that requests a GPU (`gpu` above 0), and such a service can only use the `gpu` pool or `null`.
+              - It is the `karpenter.sh/nodepool` entry of the advanced setting `deployment.affinity.node.required`: setting one changes the other.
+            example: stable
+            nullable: true
+            type: string
           min_running_instances:
             default: 1
             description: |
@@ -42297,6 +42729,7 @@ components:
         - arguments
         - arguments
         cpu_architecture: ""
+        node_pool: stable
         autoscaling:
           mode: KEDA
           cooldown_period_seconds: 5
@@ -42391,6 +42824,13 @@ components:
             description: "CPU architecture this service runs on. If null, the cluster\
               \ default architecture is used."
             nullable: true
+          node_pool:
+            description: |
+              Karpenter node pool the service runs on, in lowercase. `null` means automatic: Qovery picks the pool.
+              It is the `karpenter.sh/nodepool` entry of the advanced setting `deployment.affinity.node.required`. A value set through that setting can be a name that `GET /organization/{organizationId}/cluster/{clusterId}/nodePools` doesn't list.
+            example: stable
+            nullable: true
+            type: string
           min_running_instances:
             default: 1
             description: |
@@ -42651,6 +43091,7 @@ components:
         - arguments
         - arguments
         cpu_architecture: ""
+        node_pool: stable
         autoscaling:
           mode: KEDA
           cooldown_period_seconds: 6
@@ -42882,6 +43323,7 @@ components:
           - arguments
           - arguments
           cpu_architecture: ""
+          node_pool: stable
           autoscaling:
             mode: KEDA
             cooldown_period_seconds: 6
@@ -43110,6 +43552,7 @@ components:
           - arguments
           - arguments
           cpu_architecture: ""
+          node_pool: stable
           autoscaling:
             mode: KEDA
             cooldown_period_seconds: 6
@@ -52518,6 +52961,16 @@ components:
             description: "CPU architecture to run this service on. If null, the cluster\
               \ default architecture is used."
             nullable: true
+          node_pool:
+            description: |
+              Karpenter node pool the service runs on. `null` means automatic: Qovery picks the pool.
+              - On create, leaving it out means automatic. On update, leaving it out keeps the current value, and `null` sets it back to automatic.
+              - The value must be a pool listed by `GET /organization/{organizationId}/cluster/{clusterId}/nodePools` for the service's cluster, written exactly as listed; another value returns 400. It is checked on create, and on an update that changes `node_pool` or `gpu`. Only EKS clusters with Karpenter have pools.
+              - The `gpu` pool is only for a service that requests a GPU (`gpu` above 0), and such a service can only use the `gpu` pool or `null`.
+              - It is the `karpenter.sh/nodepool` entry of the advanced setting `deployment.affinity.node.required`: setting one changes the other.
+            example: stable
+            nullable: true
+            type: string
           healthchecks:
             $ref: '#/components/schemas/Healthcheck'
           schedule:
@@ -52708,6 +53161,7 @@ components:
         max_duration_seconds: 0
         auto_preview: true
         cpu_architecture: ""
+        node_pool: stable
         ephemeral_storage_in_gib: 10
       type: object
     JobResponse:
@@ -52901,6 +53355,7 @@ components:
           maximum_cpu: 16000
           name: name
           cpu_architecture: ""
+          node_pool: stable
         - job_type: LIFECYCLE
           auto_deploy: true
           memory: 1024
@@ -53078,6 +53533,7 @@ components:
           maximum_cpu: 16000
           name: name
           cpu_architecture: ""
+          node_pool: stable
       properties:
         results:
           items:
@@ -53134,7 +53590,9 @@ components:
         deployment.affinity.node.required:
           additionalProperties:
             type: string
-          description: Set pod placement on specific Kubernetes nodes labels
+          description: |
+            Set pod placement on specific Kubernetes nodes labels.
+            Its `karpenter.sh/nodepool` entry is the service's `node_pool`: prefer that field.
           type: object
         job.delete_ttl_seconds_after_finished:
           nullable: true
@@ -56060,6 +56518,7 @@ components:
       - BLUEPRINT_MIGRATION
       - CLOUD_PROVIDER_CREDENTIALS
       - CLUSTER_CREDENTIALS
+      - CLUSTER_NODE_POOL
       - CLUSTER_ROUTING_TABLE
       - CONFIG
       - CREDIT_CARD
@@ -59317,6 +59776,7 @@ components:
         maximum_cpu: 16000
         name: name
         cpu_architecture: ""
+        node_pool: stable
       title: ""
     CronJobResponse:
       allOf:
@@ -59581,6 +60041,13 @@ components:
             description: "CPU architecture this service runs on. If null, the cluster\
               \ default architecture is used."
             nullable: true
+          node_pool:
+            description: |
+              Karpenter node pool the service runs on, in lowercase. `null` means automatic: Qovery picks the pool.
+              It is the `karpenter.sh/nodepool` entry of the advanced setting `deployment.affinity.node.required`. A value set through that setting can be a name that `GET /organization/{organizationId}/cluster/{clusterId}/nodePools` doesn't list.
+            example: stable
+            nullable: true
+            type: string
           max_nb_restart:
             description: |
               Maximum number of restart allowed before the job is considered as failed
@@ -60660,6 +61127,344 @@ components:
       type: object
       x-stoplight:
         id: q8vks57rql8x1
+    ClusterNodePoolEditRequest:
+      description: "Settings of a custom Karpenter node pool, next to the cluster's\
+        \ built-in node pools (stable, default, gpu, cronjob). Available only on AWS\
+        \ EKS clusters with Karpenter. Early access: creating and editing custom node\
+        \ pools is enabled per organization. A custom pool is applied at the next\
+        \ cluster deployment. The cluster GET and PUT don't carry custom node pools.\
+        \ An edit replaces every setting of the pool with the request."
+      example:
+        consolidate_after: 30s
+        spot_enabled: true
+        requirements:
+        - values:
+          - values
+          - values
+          key: InstanceFamily
+          operator: In
+        - values:
+          - values
+          - values
+          key: InstanceFamily
+          operator: In
+        disk_size_in_gib: 100
+        description: description
+        taints:
+        - effect: NoSchedule
+          value: data
+          key: dedicated
+        - effect: NoSchedule
+          value: data
+          key: dedicated
+        - effect: NoSchedule
+          value: data
+          key: dedicated
+        - effect: NoSchedule
+          value: data
+          key: dedicated
+        - effect: NoSchedule
+          value: data
+          key: dedicated
+        consolidation: ""
+        limits: ""
+        labels:
+          team: data
+      properties:
+        description:
+          description: Free text shown to the cluster's users. Absent means no description.
+          maxLength: 255
+          type: string
+        requirements:
+          description: "Which instances the pool's nodes may use. Keys `InstanceFamily`,\
+            \ `InstanceSize` and `Arch` only. At least one instance type of the cluster's\
+            \ region must match, and none of the matching ones may have a GPU."
+          items:
+            $ref: '#/components/schemas/KarpenterNodePoolRequirement'
+          type: array
+        limits:
+          allOf:
+          - $ref: '#/components/schemas/KarpenterNodePoolLimits'
+          description: "Total resources the pool's nodes may add up to. `enabled`\
+            \ must be true, with `max_cpu_in_vcpu` at least 6 and `max_memory_in_gibibytes`\
+            \ at least 6."
+        consolidation:
+          allOf:
+          - $ref: '#/components/schemas/KarpenterNodePoolConsolidation'
+          description: "Consolidation window of the pool, with the same rules as on\
+            \ the built-in node pools."
+        consolidate_after:
+          description: "Time to wait before consolidating empty or underutilized nodes\
+            \ (e.g., 1m, 10m, 1h). Maximum: 24h, the same rule as on the built-in\
+            \ node pools."
+          example: 30s
+          pattern: ^\d+(s|m|h)$
+          type: string
+        spot_enabled:
+          description: "Whether the pool runs on spot instances. Set per pool: it\
+            \ never follows the cluster's deprecated top-level `spot_enabled`."
+          type: boolean
+        labels:
+          additionalProperties:
+            maxLength: 63
+            pattern: "^(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])?$"
+            type: string
+          description: "Kubernetes labels set on every node of the pool, at most 20.\
+            \ A service selects the pool by its name (`karpenter.sh/nodepool`) or\
+            \ by one of these labels. Keys are Kubernetes qualified names (an optional\
+            \ DNS prefix, then `/` and a name of at most 63 characters), outside the\
+            \ reserved domains `kubernetes.io`, `k8s.io`, `karpenter.sh`, `karpenter.k8s.aws`\
+            \ and `qovery.com` (and their subdomains) and the `nodepool/` prefix.\
+            \ Values are Kubernetes label values: empty, or at most 63 characters,\
+            \ starting and ending with a letter or a digit, with only letters, digits,\
+            \ `-`, `_` and `.` in between."
+          example:
+            team: data
+          maxProperties: 20
+          type: object
+        taints:
+          description: "Kubernetes taints set on every node of the pool, at most 10."
+          items:
+            $ref: '#/components/schemas/ClusterNodePoolTaint'
+          maxItems: 10
+          type: array
+        disk_size_in_gib:
+          description: "Disk size of each node of the pool, in GiB, from the cluster's\
+            \ minimum disk size up to 16384. `null` or absent means the cluster's\
+            \ disk size."
+          example: 100
+          maximum: 16384
+          nullable: true
+          type: integer
+      required:
+      - limits
+      - requirements
+      - spot_enabled
+      title: ClusterNodePoolEditRequest
+      type: object
+    ClusterNodePoolRequest:
+      allOf:
+      - properties:
+          name:
+            description: "Name of the pool, unique on the cluster: lowercase letters,\
+              \ digits and `-`, starting with a letter and ending with a letter or\
+              \ a digit, at most 32 characters. It becomes the node pool's name in\
+              \ Kubernetes (`karpenter.sh/nodepool`) and can't change after creation.\
+              \ Reserved, and refused: `stable`, `default`, `gpu`, `cronjob`, and\
+              \ any name starting with `qovery-` or `karpenter`."
+            example: data-jobs
+            maxLength: 32
+            pattern: "^[a-z]([-a-z0-9]*[a-z0-9])?$"
+            type: string
+        required:
+        - name
+        type: object
+      - $ref: '#/components/schemas/ClusterNodePoolEditRequest'
+      example:
+        consolidate_after: 30s
+        spot_enabled: true
+        requirements:
+        - values:
+          - values
+          - values
+          key: InstanceFamily
+          operator: In
+        - values:
+          - values
+          - values
+          key: InstanceFamily
+          operator: In
+        disk_size_in_gib: 100
+        name: data-jobs
+        description: description
+        taints:
+        - effect: NoSchedule
+          value: data
+          key: dedicated
+        - effect: NoSchedule
+          value: data
+          key: dedicated
+        - effect: NoSchedule
+          value: data
+          key: dedicated
+        - effect: NoSchedule
+          value: data
+          key: dedicated
+        - effect: NoSchedule
+          value: data
+          key: dedicated
+        consolidation: ""
+        limits: ""
+        labels:
+          team: data
+      title: ClusterNodePoolRequest
+    ClusterNodePoolTaint:
+      example:
+        effect: NoSchedule
+        value: data
+        key: dedicated
+      properties:
+        key:
+          description: "A Kubernetes qualified name, outside the reserved domains\
+            \ of the pool's label keys, and not `nvidia.com/gpu` or under `node.kubernetes.io/`\
+            \ or `node.cloudprovider.kubernetes.io/`."
+          example: dedicated
+          type: string
+        value:
+          description: "A Kubernetes label value: empty, or at most 63 characters,\
+            \ starting and ending with a letter or a digit, with only letters, digits,\
+            \ `-`, `_` and `.` in between. Absent means a taint with no value."
+          example: data
+          maxLength: 63
+          pattern: "^(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])?$"
+          type: string
+        effect:
+          description: "`NoSchedule`: only pods that tolerate the taint run on the\
+            \ pool's nodes. `PreferNoSchedule`: other pods go there only when no other\
+            \ node fits."
+          enum:
+          - NoSchedule
+          - PreferNoSchedule
+          type: string
+      required:
+      - effect
+      - key
+      title: ClusterNodePoolTaint
+      type: object
+    ClusterNodePoolResponse:
+      allOf:
+      - $ref: '#/components/schemas/Base'
+      - $ref: '#/components/schemas/ClusterNodePoolRequest'
+      description: "A custom node pool of the cluster, as stored."
+      example:
+        consolidate_after: 30s
+        requirements:
+        - values:
+          - values
+          - values
+          key: InstanceFamily
+          operator: In
+        - values:
+          - values
+          - values
+          key: InstanceFamily
+          operator: In
+        created_at: 2000-01-23T04:56:07.000+00:00
+        description: description
+        taints:
+        - effect: NoSchedule
+          value: data
+          key: dedicated
+        - effect: NoSchedule
+          value: data
+          key: dedicated
+        - effect: NoSchedule
+          value: data
+          key: dedicated
+        - effect: NoSchedule
+          value: data
+          key: dedicated
+        - effect: NoSchedule
+          value: data
+          key: dedicated
+        consolidation: ""
+        labels:
+          team: data
+        spot_enabled: true
+        disk_size_in_gib: 100
+        updated_at: 2000-01-23T04:56:07.000+00:00
+        name: data-jobs
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        limits: ""
+      title: ClusterNodePoolResponse
+    ClusterNodePoolResponseList:
+      example:
+        results:
+        - consolidate_after: 30s
+          requirements:
+          - values:
+            - values
+            - values
+            key: InstanceFamily
+            operator: In
+          - values:
+            - values
+            - values
+            key: InstanceFamily
+            operator: In
+          created_at: 2000-01-23T04:56:07.000+00:00
+          description: description
+          taints:
+          - effect: NoSchedule
+            value: data
+            key: dedicated
+          - effect: NoSchedule
+            value: data
+            key: dedicated
+          - effect: NoSchedule
+            value: data
+            key: dedicated
+          - effect: NoSchedule
+            value: data
+            key: dedicated
+          - effect: NoSchedule
+            value: data
+            key: dedicated
+          consolidation: ""
+          labels:
+            team: data
+          spot_enabled: true
+          disk_size_in_gib: 100
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          name: data-jobs
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          limits: ""
+        - consolidate_after: 30s
+          requirements:
+          - values:
+            - values
+            - values
+            key: InstanceFamily
+            operator: In
+          - values:
+            - values
+            - values
+            key: InstanceFamily
+            operator: In
+          created_at: 2000-01-23T04:56:07.000+00:00
+          description: description
+          taints:
+          - effect: NoSchedule
+            value: data
+            key: dedicated
+          - effect: NoSchedule
+            value: data
+            key: dedicated
+          - effect: NoSchedule
+            value: data
+            key: dedicated
+          - effect: NoSchedule
+            value: data
+            key: dedicated
+          - effect: NoSchedule
+            value: data
+            key: dedicated
+          consolidation: ""
+          labels:
+            team: data
+          spot_enabled: true
+          disk_size_in_gib: 100
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          name: data-jobs
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          limits: ""
+      properties:
+        results:
+          items:
+            $ref: '#/components/schemas/ClusterNodePoolResponse'
+          type: array
+      title: ClusterNodePoolResponseList
+      type: object
     KarpenterNodePoolRequirementKey:
       enum:
       - InstanceFamily
@@ -60679,6 +61484,12 @@ components:
       x-stoplight:
         id: wkzlvifywpa0t
     KarpenterNodePoolRequirement:
+      example:
+        values:
+        - values
+        - values
+        key: InstanceFamily
+        operator: In
       properties:
         key:
           $ref: '#/components/schemas/KarpenterNodePoolRequirementKey'
@@ -61600,6 +62411,7 @@ components:
         auto_preview: true
         backend:
           kubernetes: "{}"
+        node_pool: stable
         terraform_files_source:
           git_repository:
             root_path: root_path
@@ -61649,6 +62461,16 @@ components:
             id: nem7zoh97kyzc
         job_resources:
           $ref: '#/components/schemas/TerraformRequestJobResources'
+        node_pool:
+          description: |
+            Karpenter node pool the service runs on. `null` means automatic: Qovery picks the pool.
+            - On create, leaving it out means automatic. On update, leaving it out keeps the current value, and `null` sets it back to automatic.
+            - The value must be a pool listed by `GET /organization/{organizationId}/cluster/{clusterId}/nodePools` for the service's cluster, written exactly as listed; another value returns 400. It is checked on create, and on an update that changes `node_pool` or `job_resources.gpu`. Only EKS clusters with Karpenter have pools.
+            - The `gpu` pool is only for a service that requests a GPU (`job_resources.gpu` above 0), and such a service can only use the `gpu` pool or `null`.
+            - It is the `karpenter.sh/nodepool` entry of the advanced setting `deployment.affinity.node.required`: setting one changes the other.
+          example: stable
+          nullable: true
+          type: string
         use_cluster_credentials:
           type: boolean
           x-stoplight:
@@ -61916,6 +62738,13 @@ components:
             $ref: '#/components/schemas/TerraformProviderVersion'
           job_resources:
             $ref: '#/components/schemas/TerraformJobResourcesResponse'
+          node_pool:
+            description: |
+              Karpenter node pool the service runs on, in lowercase. `null` means automatic: Qovery picks the pool.
+              It is the `karpenter.sh/nodepool` entry of the advanced setting `deployment.affinity.node.required`. A value set through that setting can be a name that `GET /organization/{organizationId}/cluster/{clusterId}/nodePools` doesn't list.
+            example: stable
+            nullable: true
+            type: string
           environment:
             $ref: '#/components/schemas/ReferenceObject'
           use_cluster_credentials:
@@ -62022,6 +62851,7 @@ components:
           id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         timeout_sec: 0
         name: name
+        node_pool: stable
         terraform_files_source:
           git:
             git_repository:
@@ -62513,6 +63343,7 @@ components:
             id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           timeout_sec: 0
           name: name
+          node_pool: stable
           terraform_files_source:
             git:
               git_repository:
@@ -62588,6 +63419,7 @@ components:
             id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           timeout_sec: 0
           name: name
+          node_pool: stable
           terraform_files_source:
             git:
               git_repository:
@@ -62683,7 +63515,9 @@ components:
         deployment.affinity.node.required:
           additionalProperties:
             type: string
-          description: Set pod placement on specific Kubernetes nodes labels
+          description: |
+            Set pod placement on specific Kubernetes nodes labels.
+            Its `karpenter.sh/nodepool` entry is the service's `node_pool`: prefer that field.
           type: object
         security.service_account_name:
           description: |
@@ -66772,6 +67606,7 @@ components:
           arguments:
           - arguments
           - arguments
+          node_pool: stable
           autoscaling:
             mode: KEDA
             cooldown_period_seconds: 6
@@ -67021,6 +67856,7 @@ components:
           arguments:
           - arguments
           - arguments
+          node_pool: stable
           autoscaling:
             mode: KEDA
             cooldown_period_seconds: 6

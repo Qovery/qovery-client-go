@@ -40,7 +40,7 @@ type JobAdvancedSettings struct {
 	BuildEphemeralStorageInGib *int32 `json:"build.ephemeral_storage_in_gib,omitempty"`
 	// define how long in seconds an application is supposed to be stopped gracefully
 	DeploymentTerminationGracePeriodSeconds *int32 `json:"deployment.termination_grace_period_seconds,omitempty"`
-	// Set pod placement on specific Kubernetes nodes labels
+	// Set pod placement on specific Kubernetes nodes labels. Its `karpenter.sh/nodepool` entry is the service's `node_pool`: prefer that field.
 	DeploymentAffinityNodeRequired   *map[string]string `json:"deployment.affinity.node.required,omitempty"`
 	JobDeleteTtlSecondsAfterFinished NullableInt32      `json:"job.delete_ttl_seconds_after_finished,omitempty"`
 	CronjobConcurrencyPolicy         *string            `json:"cronjob.concurrency_policy,omitempty"`
