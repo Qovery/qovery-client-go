@@ -128,8 +128,13 @@ docs/AdvancedSettingContextLastChange.md
 docs/AdvancedSettingLastChange.md
 docs/AdvancedSettingUnmetRequirement.md
 docs/AdvancedSettingUnsupportedChoice.md
+docs/AdvancedSettingsConflictProblemResponse.md
+docs/AdvancedSettingsConflictResponse.md
 docs/AdvancedSettingsContextResponse.md
+docs/AdvancedSettingsErrorResponse.md
 docs/AdvancedSettingsHistory.md
+docs/AdvancedSettingsPatchRequest.md
+docs/AdvancedSettingsProblemResponse.md
 docs/AgentActionOutcome.md
 docs/AgentActionsByType.md
 docs/AgentActivityAPI.md
@@ -1365,8 +1370,13 @@ model_advanced_setting_context_last_change.go
 model_advanced_setting_last_change.go
 model_advanced_setting_unmet_requirement.go
 model_advanced_setting_unsupported_choice.go
+model_advanced_settings_conflict_problem_response.go
+model_advanced_settings_conflict_response.go
 model_advanced_settings_context_response.go
+model_advanced_settings_error_response.go
 model_advanced_settings_history.go
+model_advanced_settings_patch_request.go
+model_advanced_settings_problem_response.go
 model_agent_action_outcome.go
 model_agent_actions_by_type.go
 model_agent_activity_by_member.go

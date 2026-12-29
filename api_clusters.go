@@ -5394,6 +5394,213 @@ func (a *ClustersAPIService) LockClusterExecute(r ApiLockClusterRequest) (*Clust
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+type ApiPatchClusterAdvancedSettingsRequest struct {
+	ctx                          context.Context
+	ApiService                   *ClustersAPIService
+	organizationId               string
+	clusterId                    string
+	advancedSettingsPatchRequest *AdvancedSettingsPatchRequest
+}
+
+func (r ApiPatchClusterAdvancedSettingsRequest) AdvancedSettingsPatchRequest(advancedSettingsPatchRequest AdvancedSettingsPatchRequest) ApiPatchClusterAdvancedSettingsRequest {
+	r.advancedSettingsPatchRequest = &advancedSettingsPatchRequest
+	return r
+}
+
+func (r ApiPatchClusterAdvancedSettingsRequest) Execute() (*ClusterAdvancedSettings, *http.Response, error) {
+	return r.ApiService.PatchClusterAdvancedSettingsExecute(r)
+}
+
+/*
+PatchClusterAdvancedSettings Change some advanced settings
+
+Saves only the keys of `changes` and `reset`: every other setting keeps its stored value. A
+key of `reset` goes back to its default for a new cluster of the same cloud provider,
+`kubernetes` type and `production` value. A body with no key in either saves nothing and
+returns the settings.
+
+Put in `expected` the value you read for each key you change: when another save changed one
+since, nothing is saved and the API answers 409.
+
+The settings are checked as they would be saved, with the rules of the PUT. Cluster
+administrator permission is required, as for the PUT.
+
+The codes in the `errors` of a 400:
+  - `INVALID_BODY`: the body isn't a JSON object of at most 1 MiB, without duplicate keys or
+    more than 10 levels of nesting, holding only `changes` (an object), `reset` (a list of
+    keys) and `expected` (an object); or a key is twice in `reset`.
+  - `UNKNOWN_KEY`: `key`, as sent, is not a cluster setting.
+  - `ALIAS_KEY`: the key sent is an old name of the setting `key`.
+  - `CHANGED_AND_RESET`: the key is both in `changes` and in `reset`.
+  - `EXPECTED_WITHOUT_CHANGE`: the key is in `expected` only.
+  - `INVALID_TYPE`: the value doesn't have the key's type, or is `null` for a key that can't
+    be null.
+  - `RESET_NOT_ALLOWED`: `k8s.deploy_api_gateway`, `k8s.remove_nginx` and
+    `k8s.use_api_gateway` can't be reset, only set in `changes`.
+  - `NOT_EDITABLE`: the platform catalog manages the cluster (`is_catalog_managed`), and the
+    key is not one of the few left to edit there.
+  - `INVALID_VALUE`: a check of the settings refused the value, or the `tls_key` of
+    `envoy.custom_certificate` is a `sha256:` fingerprint instead of the private key. On a
+    cluster the catalog manages, a check's error about a setting outside the few left to edit
+    has `key` set to `""` and a message that doesn't name it, and `related_keys` lists only
+    settings left to edit.
+
+A 500 means the stored settings can't be read: nothing was saved.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param organizationId Organization ID
+	@param clusterId Cluster ID
+	@return ApiPatchClusterAdvancedSettingsRequest
+*/
+func (a *ClustersAPIService) PatchClusterAdvancedSettings(ctx context.Context, organizationId string, clusterId string) ApiPatchClusterAdvancedSettingsRequest {
+	return ApiPatchClusterAdvancedSettingsRequest{
+		ApiService:     a,
+		ctx:            ctx,
+		organizationId: organizationId,
+		clusterId:      clusterId,
+	}
+}
+
+// Execute executes the request
+//
+//	@return ClusterAdvancedSettings
+func (a *ClustersAPIService) PatchClusterAdvancedSettingsExecute(r ApiPatchClusterAdvancedSettingsRequest) (*ClusterAdvancedSettings, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodPatch
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *ClusterAdvancedSettings
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ClustersAPIService.PatchClusterAdvancedSettings")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/organization/{organizationId}/cluster/{clusterId}/advancedSettings"
+	localVarPath = strings.Replace(localVarPath, "{"+"organizationId"+"}", url.PathEscape(parameterValueToString(r.organizationId, "organizationId")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"clusterId"+"}", url.PathEscape(parameterValueToString(r.clusterId, "clusterId")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.advancedSettingsPatchRequest == nil {
+		return localVarReturnValue, nil, reportError("advancedSettingsPatchRequest is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json", "application/problem+json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.advancedSettingsPatchRequest
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["ApiKeyAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Authorization"] = key
+			}
+		}
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v AdvancedSettingsProblemResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v ForbiddenErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 409 {
+			var v AdvancedSettingsConflictProblemResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
+			var v AdvancedSettingsProblemResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 type ApiSpecifyClusterCloudProviderInfoRequest struct {
 	ctx                             context.Context
 	ApiService                      *ClustersAPIService

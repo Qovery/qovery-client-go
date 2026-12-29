@@ -7,6 +7,7 @@ Method | HTTP request | Description
 [**EditTerraformAdvancedSettings**](TerraformConfigurationAPI.md#EditTerraformAdvancedSettings) | **Put** /terraform/{terraformId}/advancedSettings | Edit Advanced settings
 [**GetTerraformAdvancedSettings**](TerraformConfigurationAPI.md#GetTerraformAdvancedSettings) | **Get** /terraform/{terraformId}/advancedSettings | Get Advanced settings
 [**GetTerraformAdvancedSettingsContext**](TerraformConfigurationAPI.md#GetTerraformAdvancedSettingsContext) | **Get** /v1/organization/{organizationId}/terraform/{terraformId}/advancedSettings/context | Get advanced settings context
+[**PatchTerraformAdvancedSettings**](TerraformConfigurationAPI.md#PatchTerraformAdvancedSettings) | **Patch** /terraform/{terraformId}/advancedSettings | Change some advanced settings
 
 
 
@@ -215,6 +216,78 @@ Name | Type | Description  | Notes
 
 - **Content-Type**: Not defined
 - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## PatchTerraformAdvancedSettings
+
+> TerraformAdvancedSettings PatchTerraformAdvancedSettings(ctx, terraformId).AdvancedSettingsPatchRequest(advancedSettingsPatchRequest).Execute()
+
+Change some advanced settings
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/qovery/qovery-client-go"
+)
+
+func main() {
+	terraformId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | 
+	advancedSettingsPatchRequest := *openapiclient.NewAdvancedSettingsPatchRequest() // AdvancedSettingsPatchRequest | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.TerraformConfigurationAPI.PatchTerraformAdvancedSettings(context.Background(), terraformId).AdvancedSettingsPatchRequest(advancedSettingsPatchRequest).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `TerraformConfigurationAPI.PatchTerraformAdvancedSettings``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `PatchTerraformAdvancedSettings`: TerraformAdvancedSettings
+	fmt.Fprintf(os.Stdout, "Response from `TerraformConfigurationAPI.PatchTerraformAdvancedSettings`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**terraformId** | **string** |  | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiPatchTerraformAdvancedSettingsRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **advancedSettingsPatchRequest** | [**AdvancedSettingsPatchRequest**](AdvancedSettingsPatchRequest.md) |  | 
+
+### Return type
+
+[**TerraformAdvancedSettings**](TerraformAdvancedSettings.md)
+
+### Authorization
+
+[ApiKeyAuth](../README.md#ApiKeyAuth), [bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json, application/problem+json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
 [[Back to Model list]](../README.md#documentation-for-models)

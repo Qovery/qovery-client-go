@@ -93,4 +93,18 @@ func Test_qovery_ApplicationConfigurationAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test ApplicationConfigurationAPIService PatchApplicationAdvancedSettings", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		var applicationId string
+
+		resp, httpRes, err := apiClient.ApplicationConfigurationAPI.PatchApplicationAdvancedSettings(context.Background(), applicationId).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 }

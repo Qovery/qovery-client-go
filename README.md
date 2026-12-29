@@ -121,6 +121,7 @@ Class | Method | HTTP request | Description
 *ApplicationConfigurationAPI* | [**GetAdvancedSettings**](docs/ApplicationConfigurationAPI.md#getadvancedsettings) | **Get** /application/{applicationId}/advancedSettings | Get advanced settings
 *ApplicationConfigurationAPI* | [**GetApplicationAdvancedSettingsContext**](docs/ApplicationConfigurationAPI.md#getapplicationadvancedsettingscontext) | **Get** /v1/organization/{organizationId}/application/{applicationId}/advancedSettings/context | Get advanced settings context
 *ApplicationConfigurationAPI* | [**GetApplicationNetwork**](docs/ApplicationConfigurationAPI.md#getapplicationnetwork) | **Get** /application/{applicationId}/network | Get Application Network information
+*ApplicationConfigurationAPI* | [**PatchApplicationAdvancedSettings**](docs/ApplicationConfigurationAPI.md#patchapplicationadvancedsettings) | **Patch** /application/{applicationId}/advancedSettings | Change some advanced settings
 *ApplicationCustomDomainAPI* | [**CheckApplicationCustomDomain**](docs/ApplicationCustomDomainAPI.md#checkapplicationcustomdomain) | **Get** /application/{applicationId}/checkCustomDomain | Check Application Custom Domain
 *ApplicationCustomDomainAPI* | [**CreateApplicationCustomDomain**](docs/ApplicationCustomDomainAPI.md#createapplicationcustomdomain) | **Post** /application/{applicationId}/customDomain | Add custom domain to the application.
 *ApplicationCustomDomainAPI* | [**DeleteCustomDomain**](docs/ApplicationCustomDomainAPI.md#deletecustomdomain) | **Delete** /application/{applicationId}/customDomain/{customDomainId} | Delete a Custom Domain
@@ -283,6 +284,7 @@ Class | Method | HTTP request | Description
 *ClustersAPI* | [**ListEksAnywhereCommits**](docs/ClustersAPI.md#listeksanywherecommits) | **Get** /organization/{organizationId}/cluster/{clusterId}/eks-anywhere/commits | List EKS Anywhere commits
 *ClustersAPI* | [**ListOrganizationCluster**](docs/ClustersAPI.md#listorganizationcluster) | **Get** /organization/{organizationId}/cluster | List organization clusters
 *ClustersAPI* | [**LockCluster**](docs/ClustersAPI.md#lockcluster) | **Post** /cluster/{clusterId}/lock | Lock Cluster
+*ClustersAPI* | [**PatchClusterAdvancedSettings**](docs/ClustersAPI.md#patchclusteradvancedsettings) | **Patch** /organization/{organizationId}/cluster/{clusterId}/advancedSettings | Change some advanced settings
 *ClustersAPI* | [**SpecifyClusterCloudProviderInfo**](docs/ClustersAPI.md#specifyclustercloudproviderinfo) | **Post** /organization/{organizationId}/cluster/{clusterId}/cloudProviderInfo | Specify cluster cloud provider info and credentials
 *ClustersAPI* | [**StartClusterAnalysis**](docs/ClustersAPI.md#startclusteranalysis) | **Post** /clusters/{clusterId}/analysis | Start cluster analysis
 *ClustersAPI* | [**StopCluster**](docs/ClustersAPI.md#stopcluster) | **Post** /organization/{organizationId}/cluster/{clusterId}/stop | Stop cluster
@@ -300,6 +302,7 @@ Class | Method | HTTP request | Description
 *ContainerConfigurationAPI* | [**GetContainerAdvancedSettings**](docs/ContainerConfigurationAPI.md#getcontaineradvancedsettings) | **Get** /container/{containerId}/advancedSettings | Get advanced settings
 *ContainerConfigurationAPI* | [**GetContainerAdvancedSettingsContext**](docs/ContainerConfigurationAPI.md#getcontaineradvancedsettingscontext) | **Get** /v1/organization/{organizationId}/container/{containerId}/advancedSettings/context | Get advanced settings context
 *ContainerConfigurationAPI* | [**GetContainerNetwork**](docs/ContainerConfigurationAPI.md#getcontainernetwork) | **Get** /container/{containerId}/network | Get Container Network information
+*ContainerConfigurationAPI* | [**PatchContainerAdvancedSettings**](docs/ContainerConfigurationAPI.md#patchcontaineradvancedsettings) | **Patch** /container/{containerId}/advancedSettings | Change some advanced settings
 *ContainerCustomDomainAPI* | [**CheckContainerCustomDomain**](docs/ContainerCustomDomainAPI.md#checkcontainercustomdomain) | **Get** /container/{containerId}/checkCustomDomain | Check Container Custom Domain
 *ContainerCustomDomainAPI* | [**CreateContainerCustomDomain**](docs/ContainerCustomDomainAPI.md#createcontainercustomdomain) | **Post** /container/{containerId}/customDomain | Add custom domain to the container.
 *ContainerCustomDomainAPI* | [**DeleteContainerCustomDomain**](docs/ContainerCustomDomainAPI.md#deletecontainercustomdomain) | **Delete** /container/{containerId}/customDomain/{customDomainId} | Delete a Custom Domain
@@ -447,6 +450,7 @@ Class | Method | HTTP request | Description
 *HelmConfigurationAPI* | [**EditHelmAdvancedSettings**](docs/HelmConfigurationAPI.md#edithelmadvancedsettings) | **Put** /helm/{helmId}/advancedSettings | Edit advanced settings
 *HelmConfigurationAPI* | [**GetHelmAdvancedSettings**](docs/HelmConfigurationAPI.md#gethelmadvancedsettings) | **Get** /helm/{helmId}/advancedSettings | Get advanced settings
 *HelmConfigurationAPI* | [**GetHelmAdvancedSettingsContext**](docs/HelmConfigurationAPI.md#gethelmadvancedsettingscontext) | **Get** /v1/organization/{organizationId}/helm/{helmId}/advancedSettings/context | Get advanced settings context
+*HelmConfigurationAPI* | [**PatchHelmAdvancedSettings**](docs/HelmConfigurationAPI.md#patchhelmadvancedsettings) | **Patch** /helm/{helmId}/advancedSettings | Change some advanced settings
 *HelmCustomDomainAPI* | [**CheckHelmCustomDomain**](docs/HelmCustomDomainAPI.md#checkhelmcustomdomain) | **Get** /helm/{helmId}/checkCustomDomain | Check Helm Custom Domain
 *HelmCustomDomainAPI* | [**CreateHelmCustomDomain**](docs/HelmCustomDomainAPI.md#createhelmcustomdomain) | **Post** /helm/{helmId}/customDomain | Add custom domain to the helm.
 *HelmCustomDomainAPI* | [**DeleteHelmCustomDomain**](docs/HelmCustomDomainAPI.md#deletehelmcustomdomain) | **Delete** /helm/{helmId}/customDomain/{customDomainId} | Delete a Custom Domain
@@ -491,6 +495,7 @@ Class | Method | HTTP request | Description
 *JobConfigurationAPI* | [**EditJobAdvancedSettings**](docs/JobConfigurationAPI.md#editjobadvancedsettings) | **Put** /job/{jobId}/advancedSettings | Edit advanced settings
 *JobConfigurationAPI* | [**GetJobAdvancedSettings**](docs/JobConfigurationAPI.md#getjobadvancedsettings) | **Get** /job/{jobId}/advancedSettings | Get advanced settings
 *JobConfigurationAPI* | [**GetJobAdvancedSettingsContext**](docs/JobConfigurationAPI.md#getjobadvancedsettingscontext) | **Get** /v1/organization/{organizationId}/job/{jobId}/advancedSettings/context | Get advanced settings context
+*JobConfigurationAPI* | [**PatchJobAdvancedSettings**](docs/JobConfigurationAPI.md#patchjobadvancedsettings) | **Patch** /job/{jobId}/advancedSettings | Change some advanced settings
 *JobDeploymentHistoryAPI* | [**ListJobDeploymentHistory**](docs/JobDeploymentHistoryAPI.md#listjobdeploymenthistory) | **Get** /job/{jobId}/deploymentHistory | List job deployments
 *JobDeploymentHistoryAPI* | [**ListJobDeploymentHistoryV2**](docs/JobDeploymentHistoryAPI.md#listjobdeploymenthistoryv2) | **Get** /job/{jobId}/deploymentHistoryV2 | List job deployments
 *JobDeploymentRestrictionAPI* | [**CreateJobDeploymentRestriction**](docs/JobDeploymentRestrictionAPI.md#createjobdeploymentrestriction) | **Post** /job/{jobId}/deploymentRestriction | Create a job deployment restriction
@@ -684,6 +689,7 @@ Class | Method | HTTP request | Description
 *TerraformConfigurationAPI* | [**EditTerraformAdvancedSettings**](docs/TerraformConfigurationAPI.md#editterraformadvancedsettings) | **Put** /terraform/{terraformId}/advancedSettings | Edit Advanced settings
 *TerraformConfigurationAPI* | [**GetTerraformAdvancedSettings**](docs/TerraformConfigurationAPI.md#getterraformadvancedsettings) | **Get** /terraform/{terraformId}/advancedSettings | Get Advanced settings
 *TerraformConfigurationAPI* | [**GetTerraformAdvancedSettingsContext**](docs/TerraformConfigurationAPI.md#getterraformadvancedsettingscontext) | **Get** /v1/organization/{organizationId}/terraform/{terraformId}/advancedSettings/context | Get advanced settings context
+*TerraformConfigurationAPI* | [**PatchTerraformAdvancedSettings**](docs/TerraformConfigurationAPI.md#patchterraformadvancedsettings) | **Patch** /terraform/{terraformId}/advancedSettings | Change some advanced settings
 *TerraformDeploymentHistoryAPI* | [**ListTerraformDeploymentHistoryV2**](docs/TerraformDeploymentHistoryAPI.md#listterraformdeploymenthistoryv2) | **Get** /terraform/{terraformId}/deploymentHistoryV2 | List terraform deployments
 *TerraformDeploymentRestrictionAPI* | [**CreateTerraformDeploymentRestriction**](docs/TerraformDeploymentRestrictionAPI.md#createterraformdeploymentrestriction) | **Post** /terraform/{terraformId}/deploymentRestriction | Create a terraform deployment restriction
 *TerraformDeploymentRestrictionAPI* | [**DeleteTerraformDeploymentRestriction**](docs/TerraformDeploymentRestrictionAPI.md#deleteterraformdeploymentrestriction) | **Delete** /terraform/{terraformId}/deploymentRestriction/{deploymentRestrictionId} | Delete a terraform deployment restriction
@@ -723,8 +729,13 @@ Class | Method | HTTP request | Description
  - [AdvancedSettingLastChange](docs/AdvancedSettingLastChange.md)
  - [AdvancedSettingUnmetRequirement](docs/AdvancedSettingUnmetRequirement.md)
  - [AdvancedSettingUnsupportedChoice](docs/AdvancedSettingUnsupportedChoice.md)
+ - [AdvancedSettingsConflictProblemResponse](docs/AdvancedSettingsConflictProblemResponse.md)
+ - [AdvancedSettingsConflictResponse](docs/AdvancedSettingsConflictResponse.md)
  - [AdvancedSettingsContextResponse](docs/AdvancedSettingsContextResponse.md)
+ - [AdvancedSettingsErrorResponse](docs/AdvancedSettingsErrorResponse.md)
  - [AdvancedSettingsHistory](docs/AdvancedSettingsHistory.md)
+ - [AdvancedSettingsPatchRequest](docs/AdvancedSettingsPatchRequest.md)
+ - [AdvancedSettingsProblemResponse](docs/AdvancedSettingsProblemResponse.md)
  - [AgentActionOutcome](docs/AgentActionOutcome.md)
  - [AgentActionsByType](docs/AgentActionsByType.md)
  - [AgentActivityByMember](docs/AgentActivityByMember.md)

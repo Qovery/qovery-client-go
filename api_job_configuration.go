@@ -422,3 +422,199 @@ func (a *JobConfigurationAPIService) GetJobAdvancedSettingsContextExecute(r ApiG
 
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
+
+type ApiPatchJobAdvancedSettingsRequest struct {
+	ctx                          context.Context
+	ApiService                   *JobConfigurationAPIService
+	jobId                        string
+	advancedSettingsPatchRequest *AdvancedSettingsPatchRequest
+}
+
+func (r ApiPatchJobAdvancedSettingsRequest) AdvancedSettingsPatchRequest(advancedSettingsPatchRequest AdvancedSettingsPatchRequest) ApiPatchJobAdvancedSettingsRequest {
+	r.advancedSettingsPatchRequest = &advancedSettingsPatchRequest
+	return r
+}
+
+func (r ApiPatchJobAdvancedSettingsRequest) Execute() (*JobAdvancedSettings, *http.Response, error) {
+	return r.ApiService.PatchJobAdvancedSettingsExecute(r)
+}
+
+/*
+PatchJobAdvancedSettings Change some advanced settings
+
+Saves only the keys of `changes` and `reset`: every other setting keeps its stored value. A
+key of `reset` goes back to the value a new job on the same cluster gets. A body with no key
+in either saves nothing and returns the settings.
+
+Put in `expected` the value you read for each key you change: when another save changed one
+since, nothing is saved and the API answers 409.
+
+The settings are checked as they would be saved, with the rules of the PUT. The caller needs
+the manager permission on the project and the viewer permission on the cluster, as for the
+PUT.
+
+The codes in the `errors` of a 400:
+  - `INVALID_BODY`: the body isn't a JSON object of at most 1 MiB, without duplicate keys or
+    more than 10 levels of nesting, holding only `changes` (an object), `reset` (a list of
+    keys) and `expected` (an object); or a key is twice in `reset`.
+  - `UNKNOWN_KEY`: `key`, as sent, is not a job setting.
+  - `ALIAS_KEY`: the key sent is an old name of the setting `key`.
+  - `CHANGED_AND_RESET`: the key is both in `changes` and in `reset`.
+  - `EXPECTED_WITHOUT_CHANGE`: the key is in `expected` only.
+  - `INVALID_TYPE`: the value doesn't have the key's type, or is `null` for a key that can't
+    be null.
+  - `INVALID_VALUE`: a check of the settings, those of the `build.*` keys included, refused
+    the value.
+
+A 500 means the stored settings can't be read: nothing was saved.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param jobId Job ID
+	@return ApiPatchJobAdvancedSettingsRequest
+*/
+func (a *JobConfigurationAPIService) PatchJobAdvancedSettings(ctx context.Context, jobId string) ApiPatchJobAdvancedSettingsRequest {
+	return ApiPatchJobAdvancedSettingsRequest{
+		ApiService: a,
+		ctx:        ctx,
+		jobId:      jobId,
+	}
+}
+
+// Execute executes the request
+//
+//	@return JobAdvancedSettings
+func (a *JobConfigurationAPIService) PatchJobAdvancedSettingsExecute(r ApiPatchJobAdvancedSettingsRequest) (*JobAdvancedSettings, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodPatch
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *JobAdvancedSettings
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "JobConfigurationAPIService.PatchJobAdvancedSettings")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/job/{jobId}/advancedSettings"
+	localVarPath = strings.Replace(localVarPath, "{"+"jobId"+"}", url.PathEscape(parameterValueToString(r.jobId, "jobId")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.advancedSettingsPatchRequest == nil {
+		return localVarReturnValue, nil, reportError("advancedSettingsPatchRequest is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json", "application/problem+json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.advancedSettingsPatchRequest
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["ApiKeyAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Authorization"] = key
+			}
+		}
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v AdvancedSettingsProblemResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v ForbiddenErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 409 {
+			var v AdvancedSettingsConflictProblemResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
+			var v AdvancedSettingsProblemResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}

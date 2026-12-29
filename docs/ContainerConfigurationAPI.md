@@ -9,6 +9,7 @@ Method | HTTP request | Description
 [**GetContainerAdvancedSettings**](ContainerConfigurationAPI.md#GetContainerAdvancedSettings) | **Get** /container/{containerId}/advancedSettings | Get advanced settings
 [**GetContainerAdvancedSettingsContext**](ContainerConfigurationAPI.md#GetContainerAdvancedSettingsContext) | **Get** /v1/organization/{organizationId}/container/{containerId}/advancedSettings/context | Get advanced settings context
 [**GetContainerNetwork**](ContainerConfigurationAPI.md#GetContainerNetwork) | **Get** /container/{containerId}/network | Get Container Network information
+[**PatchContainerAdvancedSettings**](ContainerConfigurationAPI.md#PatchContainerAdvancedSettings) | **Patch** /container/{containerId}/advancedSettings | Change some advanced settings
 
 
 
@@ -363,6 +364,78 @@ Name | Type | Description  | Notes
 
 - **Content-Type**: Not defined
 - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## PatchContainerAdvancedSettings
+
+> ContainerAdvancedSettings PatchContainerAdvancedSettings(ctx, containerId).AdvancedSettingsPatchRequest(advancedSettingsPatchRequest).Execute()
+
+Change some advanced settings
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/qovery/qovery-client-go"
+)
+
+func main() {
+	containerId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Container ID
+	advancedSettingsPatchRequest := *openapiclient.NewAdvancedSettingsPatchRequest() // AdvancedSettingsPatchRequest | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.ContainerConfigurationAPI.PatchContainerAdvancedSettings(context.Background(), containerId).AdvancedSettingsPatchRequest(advancedSettingsPatchRequest).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ContainerConfigurationAPI.PatchContainerAdvancedSettings``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `PatchContainerAdvancedSettings`: ContainerAdvancedSettings
+	fmt.Fprintf(os.Stdout, "Response from `ContainerConfigurationAPI.PatchContainerAdvancedSettings`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**containerId** | **string** | Container ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiPatchContainerAdvancedSettingsRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **advancedSettingsPatchRequest** | [**AdvancedSettingsPatchRequest**](AdvancedSettingsPatchRequest.md) |  | 
+
+### Return type
+
+[**ContainerAdvancedSettings**](ContainerAdvancedSettings.md)
+
+### Authorization
+
+[ApiKeyAuth](../README.md#ApiKeyAuth), [bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json, application/problem+json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
 [[Back to Model list]](../README.md#documentation-for-models)

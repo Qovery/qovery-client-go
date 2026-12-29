@@ -65,4 +65,18 @@ func Test_qovery_HelmConfigurationAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test HelmConfigurationAPIService PatchHelmAdvancedSettings", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		var helmId string
+
+		resp, httpRes, err := apiClient.HelmConfigurationAPI.PatchHelmAdvancedSettings(context.Background(), helmId).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 }

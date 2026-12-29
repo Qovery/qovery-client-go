@@ -3463,6 +3463,128 @@ paths:
       summary: Get advanced settings
       tags:
       - Clusters
+    patch:
+      description: |
+        Saves only the keys of `changes` and `reset`: every other setting keeps its stored value. A
+        key of `reset` goes back to its default for a new cluster of the same cloud provider,
+        `kubernetes` type and `production` value. A body with no key in either saves nothing and
+        returns the settings.
+
+        Put in `expected` the value you read for each key you change: when another save changed one
+        since, nothing is saved and the API answers 409.
+
+        The settings are checked as they would be saved, with the rules of the PUT. Cluster
+        administrator permission is required, as for the PUT.
+
+        The codes in the `errors` of a 400:
+        * `INVALID_BODY`: the body isn't a JSON object of at most 1 MiB, without duplicate keys or
+          more than 10 levels of nesting, holding only `changes` (an object), `reset` (a list of
+          keys) and `expected` (an object); or a key is twice in `reset`.
+        * `UNKNOWN_KEY`: `key`, as sent, is not a cluster setting.
+        * `ALIAS_KEY`: the key sent is an old name of the setting `key`.
+        * `CHANGED_AND_RESET`: the key is both in `changes` and in `reset`.
+        * `EXPECTED_WITHOUT_CHANGE`: the key is in `expected` only.
+        * `INVALID_TYPE`: the value doesn't have the key's type, or is `null` for a key that can't
+          be null.
+        * `RESET_NOT_ALLOWED`: `k8s.deploy_api_gateway`, `k8s.remove_nginx` and
+          `k8s.use_api_gateway` can't be reset, only set in `changes`.
+        * `NOT_EDITABLE`: the platform catalog manages the cluster (`is_catalog_managed`), and the
+          key is not one of the few left to edit there.
+        * `INVALID_VALUE`: a check of the settings refused the value, or the `tls_key` of
+          `envoy.custom_certificate` is a `sha256:` fingerprint instead of the private key. On a
+          cluster the catalog manages, a check's error about a setting outside the few left to edit
+          has `key` set to `""` and a message that doesn't name it, and `related_keys` lists only
+          settings left to edit.
+
+        A 500 means the stored settings can't be read: nothing was saved.
+      operationId: patchClusterAdvancedSettings
+      parameters:
+      - description: Organization ID
+        explode: false
+        in: path
+        name: organizationId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: Cluster ID
+        explode: false
+        in: path
+        name: clusterId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            example:
+              changes:
+                aws.vpc.flow_logs_retention_days: 30
+              reset:
+              - loki.log_retention_in_week
+              expected:
+                aws.vpc.flow_logs_retention_days: 365
+            schema:
+              $ref: '#/components/schemas/AdvancedSettingsPatchRequest'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClusterAdvancedSettings'
+          description: "The advanced settings as saved, as the GET returns them"
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/AdvancedSettingsProblemResponse'
+          description: "Bad request: nothing was saved. `errors` lists the refused\
+            \ keys with a code each; the operation's description says which codes\
+            \ it sends."
+        "401":
+          description: Access token is missing or invalid
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenErrorResponse'
+          description: Access forbidden. The body is optional. A request made with
+            an API or policy token from an address outside the token's `allowed_cidrs`
+            gets a JSON body with `error` set to `IP_NOT_ALLOWED`.
+        "404":
+          description: Resource not found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/AdvancedSettingsConflictProblemResponse'
+          description: "Another save changed a key of `expected` since the client\
+            \ read it: nothing was saved. `conflicts` lists every such key with the\
+            \ value it holds now. Read the settings again, then send the request with\
+            \ the new `expected`."
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/AdvancedSettingsProblemResponse'
+          description: "Another save of the same settings held them for about 5 seconds:\
+            \ nothing was saved. Send the request again after `Retry-After`. The body\
+            \ is a problem detail without `errors`."
+          headers:
+            Retry-After:
+              description: Seconds to wait before sending the request again.
+              explode: false
+              schema:
+                example: 2
+                type: integer
+              style: simple
+      summary: Change some advanced settings
+      tags:
+      - Clusters
     put:
       description: Edit advanced settings by returning table of advanced settings.
       operationId: editClusterAdvancedSettings
@@ -17175,6 +17297,107 @@ paths:
       summary: Get advanced settings
       tags:
       - Application Configuration
+    patch:
+      description: |
+        Saves only the keys of `changes` and `reset`: every other setting keeps its stored value. A
+        key of `reset` goes back to the value a new application on the same cluster gets. A body
+        with no key in either saves nothing and returns the settings.
+
+        Put in `expected` the value you read for each key you change: when another save changed one
+        since, nothing is saved and the API answers 409.
+
+        The settings are checked as they would be saved, with the rules of the PUT. The caller needs
+        the manager permission on the project and the viewer permission on the cluster, as for the
+        PUT. Changing or resetting `network.ingress.nginx_controller_server_snippet` or
+        `network.ingress.nginx_controller_configuration_snippet` also needs the admin permission on
+        the project and on the cluster.
+
+        The codes in the `errors` of a 400:
+        * `INVALID_BODY`: the body isn't a JSON object of at most 1 MiB, without duplicate keys or
+          more than 10 levels of nesting, holding only `changes` (an object), `reset` (a list of
+          keys) and `expected` (an object); or a key is twice in `reset`.
+        * `UNKNOWN_KEY`: `key`, as sent, is not an application setting.
+        * `ALIAS_KEY`: the key sent is an old name of the setting `key`.
+        * `CHANGED_AND_RESET`: the key is both in `changes` and in `reset`.
+        * `EXPECTED_WITHOUT_CHANGE`: the key is in `expected` only.
+        * `INVALID_TYPE`: the value doesn't have the key's type, or is `null` for a key that can't
+          be null.
+        * `INVALID_VALUE`: a check of the settings, those of the `build.*` keys included, refused
+          the value.
+
+        A 500 means the stored settings can't be read: nothing was saved.
+      operationId: patchApplicationAdvancedSettings
+      parameters:
+      - description: Application ID
+        explode: false
+        in: path
+        name: applicationId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdvancedSettingsPatchRequest'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationAdvancedSettings'
+          description: "The advanced settings as saved, as the GET returns them"
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/AdvancedSettingsProblemResponse'
+          description: "Bad request: nothing was saved. `errors` lists the refused\
+            \ keys with a code each; the operation's description says which codes\
+            \ it sends."
+        "401":
+          description: Access token is missing or invalid
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenErrorResponse'
+          description: Access forbidden. The body is optional. A request made with
+            an API or policy token from an address outside the token's `allowed_cidrs`
+            gets a JSON body with `error` set to `IP_NOT_ALLOWED`.
+        "404":
+          description: Resource not found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/AdvancedSettingsConflictProblemResponse'
+          description: "Another save changed a key of `expected` since the client\
+            \ read it: nothing was saved. `conflicts` lists every such key with the\
+            \ value it holds now. Read the settings again, then send the request with\
+            \ the new `expected`."
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/AdvancedSettingsProblemResponse'
+          description: "Another save of the same settings held them for about 5 seconds:\
+            \ nothing was saved. Send the request again after `Retry-After`. The body\
+            \ is a problem detail without `errors`."
+          headers:
+            Retry-After:
+              description: Seconds to wait before sending the request again.
+              explode: false
+              schema:
+                example: 2
+                type: integer
+              style: simple
+      summary: Change some advanced settings
+      tags:
+      - Application Configuration
     put:
       description: Edit advanced settings by returning table of advanced settings.
       operationId: editAdvancedSettings
@@ -17615,6 +17838,106 @@ paths:
         "404":
           description: Resource not found
       summary: Get advanced settings
+      tags:
+      - Container Configuration
+    patch:
+      description: |
+        Saves only the keys of `changes` and `reset`: every other setting keeps its stored value. A
+        key of `reset` goes back to the value a new container on the same cluster gets. A body with
+        no key in either saves nothing and returns the settings.
+
+        Put in `expected` the value you read for each key you change: when another save changed one
+        since, nothing is saved and the API answers 409.
+
+        The settings are checked as they would be saved, with the rules of the PUT. The caller needs
+        the manager permission on the project and the viewer permission on the cluster, as for the
+        PUT. Changing or resetting `network.ingress.nginx_controller_server_snippet` or
+        `network.ingress.nginx_controller_configuration_snippet` also needs the admin permission on
+        the project and on the cluster.
+
+        The codes in the `errors` of a 400:
+        * `INVALID_BODY`: the body isn't a JSON object of at most 1 MiB, without duplicate keys or
+          more than 10 levels of nesting, holding only `changes` (an object), `reset` (a list of
+          keys) and `expected` (an object); or a key is twice in `reset`.
+        * `UNKNOWN_KEY`: `key`, as sent, is not a container setting.
+        * `ALIAS_KEY`: the key sent is an old name of the setting `key`.
+        * `CHANGED_AND_RESET`: the key is both in `changes` and in `reset`.
+        * `EXPECTED_WITHOUT_CHANGE`: the key is in `expected` only.
+        * `INVALID_TYPE`: the value doesn't have the key's type, or is `null` for a key that can't
+          be null.
+        * `INVALID_VALUE`: a check of the settings refused the value.
+
+        A 500 means the stored settings can't be read: nothing was saved.
+      operationId: patchContainerAdvancedSettings
+      parameters:
+      - description: Container ID
+        explode: false
+        in: path
+        name: containerId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdvancedSettingsPatchRequest'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContainerAdvancedSettings'
+          description: "The advanced settings as saved, as the GET returns them"
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/AdvancedSettingsProblemResponse'
+          description: "Bad request: nothing was saved. `errors` lists the refused\
+            \ keys with a code each; the operation's description says which codes\
+            \ it sends."
+        "401":
+          description: Access token is missing or invalid
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenErrorResponse'
+          description: Access forbidden. The body is optional. A request made with
+            an API or policy token from an address outside the token's `allowed_cidrs`
+            gets a JSON body with `error` set to `IP_NOT_ALLOWED`.
+        "404":
+          description: Resource not found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/AdvancedSettingsConflictProblemResponse'
+          description: "Another save changed a key of `expected` since the client\
+            \ read it: nothing was saved. `conflicts` lists every such key with the\
+            \ value it holds now. Read the settings again, then send the request with\
+            \ the new `expected`."
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/AdvancedSettingsProblemResponse'
+          description: "Another save of the same settings held them for about 5 seconds:\
+            \ nothing was saved. Send the request again after `Retry-After`. The body\
+            \ is a problem detail without `errors`."
+          headers:
+            Retry-After:
+              description: Seconds to wait before sending the request again.
+              explode: false
+              schema:
+                example: 2
+                type: integer
+              style: simple
+      summary: Change some advanced settings
       tags:
       - Container Configuration
     put:
@@ -20274,6 +20597,113 @@ paths:
       summary: Get advanced settings
       tags:
       - Helm Configuration
+    patch:
+      description: |
+        Saves only the keys of `changes` and `reset`: every other setting keeps its stored value. A
+        key of `reset` goes back to the value a new Helm service on the same cluster gets. A body
+        with no key in either saves nothing and returns the settings.
+
+        Put in `expected` the value you read for each key you change: when another save changed one
+        since, nothing is saved and the API answers 409.
+
+        The settings are checked as they would be saved, with the rules of the PUT. The caller needs
+        the manager permission on the project and the viewer permission on the cluster, as for the
+        PUT. Changing or resetting `network.ingress.nginx_controller_server_snippet` or
+        `network.ingress.nginx_controller_configuration_snippet` also needs the admin permission on
+        the project and on the cluster.
+
+        The codes in the `errors` of a 400:
+        * `INVALID_BODY`: the body isn't a JSON object of at most 1 MiB, without duplicate keys or
+          more than 10 levels of nesting, holding only `changes` (an object), `reset` (a list of
+          keys) and `expected` (an object); or a key is twice in `reset`.
+        * `UNKNOWN_KEY`: `key`, as sent, is not a Helm service setting.
+        * `ALIAS_KEY`: the key sent is an old name of the setting `key`.
+        * `CHANGED_AND_RESET`: the key is both in `changes` and in `reset`.
+        * `EXPECTED_WITHOUT_CHANGE`: the key is in `expected` only.
+        * `INVALID_TYPE`: the value doesn't have the key's type, or is `null` for a key that can't
+          be null.
+        * `INVALID_VALUE`: a check of the settings refused the value.
+
+        A 500 means the stored settings can't be read: nothing was saved.
+      operationId: patchHelmAdvancedSettings
+      parameters:
+      - description: Helm ID
+        explode: false
+        in: path
+        name: helmId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            example:
+              changes:
+                network.ingress.proxy_body_size_mb: 200
+              reset:
+              - network.ingress.proxy_read_timeout_seconds
+              expected:
+                network.ingress.proxy_body_size_mb: 100
+            schema:
+              $ref: '#/components/schemas/AdvancedSettingsPatchRequest'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HelmAdvancedSettings'
+          description: "The advanced settings as saved, as the GET returns them"
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/AdvancedSettingsProblemResponse'
+          description: "Bad request: nothing was saved. `errors` lists the refused\
+            \ keys with a code each; the operation's description says which codes\
+            \ it sends."
+        "401":
+          description: Access token is missing or invalid
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenErrorResponse'
+          description: Access forbidden. The body is optional. A request made with
+            an API or policy token from an address outside the token's `allowed_cidrs`
+            gets a JSON body with `error` set to `IP_NOT_ALLOWED`.
+        "404":
+          description: Resource not found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/AdvancedSettingsConflictProblemResponse'
+          description: "Another save changed a key of `expected` since the client\
+            \ read it: nothing was saved. `conflicts` lists every such key with the\
+            \ value it holds now. Read the settings again, then send the request with\
+            \ the new `expected`."
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/AdvancedSettingsProblemResponse'
+          description: "Another save of the same settings held them for about 5 seconds:\
+            \ nothing was saved. Send the request again after `Retry-After`. The body\
+            \ is a problem detail without `errors`."
+          headers:
+            Retry-After:
+              description: Seconds to wait before sending the request again.
+              explode: false
+              schema:
+                example: 2
+                type: integer
+              style: simple
+      summary: Change some advanced settings
+      tags:
+      - Helm Configuration
     put:
       description: Edit advanced settings by returning table of advanced settings.
       operationId: editHelmAdvancedSettings
@@ -21720,6 +22150,105 @@ paths:
         "404":
           description: Resource not found
       summary: Get advanced settings
+      tags:
+      - Job Configuration
+    patch:
+      description: |
+        Saves only the keys of `changes` and `reset`: every other setting keeps its stored value. A
+        key of `reset` goes back to the value a new job on the same cluster gets. A body with no key
+        in either saves nothing and returns the settings.
+
+        Put in `expected` the value you read for each key you change: when another save changed one
+        since, nothing is saved and the API answers 409.
+
+        The settings are checked as they would be saved, with the rules of the PUT. The caller needs
+        the manager permission on the project and the viewer permission on the cluster, as for the
+        PUT.
+
+        The codes in the `errors` of a 400:
+        * `INVALID_BODY`: the body isn't a JSON object of at most 1 MiB, without duplicate keys or
+          more than 10 levels of nesting, holding only `changes` (an object), `reset` (a list of
+          keys) and `expected` (an object); or a key is twice in `reset`.
+        * `UNKNOWN_KEY`: `key`, as sent, is not a job setting.
+        * `ALIAS_KEY`: the key sent is an old name of the setting `key`.
+        * `CHANGED_AND_RESET`: the key is both in `changes` and in `reset`.
+        * `EXPECTED_WITHOUT_CHANGE`: the key is in `expected` only.
+        * `INVALID_TYPE`: the value doesn't have the key's type, or is `null` for a key that can't
+          be null.
+        * `INVALID_VALUE`: a check of the settings, those of the `build.*` keys included, refused
+          the value.
+
+        A 500 means the stored settings can't be read: nothing was saved.
+      operationId: patchJobAdvancedSettings
+      parameters:
+      - description: Job ID
+        explode: false
+        in: path
+        name: jobId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdvancedSettingsPatchRequest'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobAdvancedSettings'
+          description: "The advanced settings as saved, as the GET returns them"
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/AdvancedSettingsProblemResponse'
+          description: "Bad request: nothing was saved. `errors` lists the refused\
+            \ keys with a code each; the operation's description says which codes\
+            \ it sends."
+        "401":
+          description: Access token is missing or invalid
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenErrorResponse'
+          description: Access forbidden. The body is optional. A request made with
+            an API or policy token from an address outside the token's `allowed_cidrs`
+            gets a JSON body with `error` set to `IP_NOT_ALLOWED`.
+        "404":
+          description: Resource not found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/AdvancedSettingsConflictProblemResponse'
+          description: "Another save changed a key of `expected` since the client\
+            \ read it: nothing was saved. `conflicts` lists every such key with the\
+            \ value it holds now. Read the settings again, then send the request with\
+            \ the new `expected`."
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/AdvancedSettingsProblemResponse'
+          description: "Another save of the same settings held them for about 5 seconds:\
+            \ nothing was saved. Send the request again after `Retry-After`. The body\
+            \ is a problem detail without `errors`."
+          headers:
+            Retry-After:
+              description: Seconds to wait before sending the request again.
+              explode: false
+              schema:
+                example: 2
+                type: integer
+              style: simple
+      summary: Change some advanced settings
       tags:
       - Job Configuration
     put:
@@ -26149,6 +26678,104 @@ paths:
       - Terraform Configuration
       x-stoplight:
         id: hth6esl7sqliu
+    patch:
+      description: |
+        Saves only the keys of `changes` and `reset`: every other setting keeps its stored value. A
+        key of `reset` goes back to the value a new Terraform service on the same cluster gets. A
+        body with no key in either saves nothing and returns the settings.
+
+        Put in `expected` the value you read for each key you change: when another save changed one
+        since, nothing is saved and the API answers 409.
+
+        The settings are checked as they would be saved, with the rules of the PUT. The caller needs
+        the manager permission on the project and the viewer permission on the cluster, as for the
+        PUT.
+
+        The codes in the `errors` of a 400:
+        * `INVALID_BODY`: the body isn't a JSON object of at most 1 MiB, without duplicate keys or
+          more than 10 levels of nesting, holding only `changes` (an object), `reset` (a list of
+          keys) and `expected` (an object); or a key is twice in `reset`.
+        * `UNKNOWN_KEY`: `key`, as sent, is not a Terraform service setting.
+        * `ALIAS_KEY`: the key sent is an old name of the setting `key`.
+        * `CHANGED_AND_RESET`: the key is both in `changes` and in `reset`.
+        * `EXPECTED_WITHOUT_CHANGE`: the key is in `expected` only.
+        * `INVALID_TYPE`: the value doesn't have the key's type, or is `null` for a key that can't
+          be null.
+        * `INVALID_VALUE`: a check of the settings, those of the `build.*` keys included, refused
+          the value.
+
+        A 500 means the stored settings can't be read: nothing was saved.
+      operationId: patchTerraformAdvancedSettings
+      parameters:
+      - explode: false
+        in: path
+        name: terraformId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdvancedSettingsPatchRequest'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TerraformAdvancedSettings'
+          description: "The advanced settings as saved, as the GET returns them"
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/AdvancedSettingsProblemResponse'
+          description: "Bad request: nothing was saved. `errors` lists the refused\
+            \ keys with a code each; the operation's description says which codes\
+            \ it sends."
+        "401":
+          description: Access token is missing or invalid
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenErrorResponse'
+          description: Access forbidden. The body is optional. A request made with
+            an API or policy token from an address outside the token's `allowed_cidrs`
+            gets a JSON body with `error` set to `IP_NOT_ALLOWED`.
+        "404":
+          description: Resource not found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/AdvancedSettingsConflictProblemResponse'
+          description: "Another save changed a key of `expected` since the client\
+            \ read it: nothing was saved. `conflicts` lists every such key with the\
+            \ value it holds now. Read the settings again, then send the request with\
+            \ the new `expected`."
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/AdvancedSettingsProblemResponse'
+          description: "Another save of the same settings held them for about 5 seconds:\
+            \ nothing was saved. Send the request again after `Retry-After`. The body\
+            \ is a problem detail without `errors`."
+          headers:
+            Retry-After:
+              description: Seconds to wait before sending the request again.
+              explode: false
+              schema:
+                example: 2
+                type: integer
+              style: simple
+      summary: Change some advanced settings
+      tags:
+      - Terraform Configuration
     put:
       operationId: editTerraformAdvancedSettings
       parameters:
@@ -28908,6 +29535,37 @@ components:
         \ concern the whole request (`TOO_MANY_SOURCES`, `NOT_AVAILABLE_YET`), with\
         \ a null `index`, and every refused entry among those checked: after `TOO_MANY_SOURCES`\
         \ no entry is checked, and after `NOT_AVAILABLE_YET` no added entry is."
+    AdvancedSettingsRefused:
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/AdvancedSettingsProblemResponse'
+      description: "Bad request: nothing was saved. `errors` lists the refused keys\
+        \ with a code each; the operation's description says which codes it sends."
+    AdvancedSettingsConflict:
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/AdvancedSettingsConflictProblemResponse'
+      description: "Another save changed a key of `expected` since the client read\
+        \ it: nothing was saved. `conflicts` lists every such key with the value it\
+        \ holds now. Read the settings again, then send the request with the new `expected`."
+    AdvancedSettingsBusy:
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/AdvancedSettingsProblemResponse'
+      description: "Another save of the same settings held them for about 5 seconds:\
+        \ nothing was saved. Send the request again after `Retry-After`. The body\
+        \ is a problem detail without `errors`."
+      headers:
+        Retry-After:
+          description: Seconds to wait before sending the request again.
+          explode: false
+          schema:
+            example: 2
+            type: integer
+          style: simple
     PaymentRequired:
       content:
         application/problem+json:
@@ -56163,6 +56821,170 @@ components:
         request_id:
           description: "Id of the request, to give Qovery support."
           type: string
+      type: object
+    AdvancedSettingsPatchRequest:
+      description: "The keys to change or reset, named as in the resource's advanced\
+        \ settings schema, and the values the client read for them. Only these keys\
+        \ are saved. The API reads the body first, then compares `expected`, then\
+        \ checks the settings: a 409, or an `INVALID_VALUE` from the settings checks,\
+        \ comes only once the body passes."
+      example:
+        changes:
+          deployment.termination_grace_period_seconds: 120
+        reset:
+        - deployment.affinity.node.required
+        expected:
+          deployment.termination_grace_period_seconds: 60
+      properties:
+        changes:
+          additionalProperties: {}
+          description: "The new value of each key. Each value can be a boolean, a\
+            \ number, a text, a list, an object or null, and must have the type the\
+            \ settings schema gives the key: `null` only for a key that can be null.\
+            \ A value replaces the stored one whole: send the whole list or object.\
+            \ For `envoy.custom_certificate`, `tls_key` takes the private key itself:\
+            \ its `sha256:` fingerprint, as a 409 shows it, is refused."
+          type: object
+        reset:
+          description: "The keys to set back to their default value, which the operation's\
+            \ description gives. A key can't be both here and in `changes`."
+          items:
+            type: string
+          type: array
+        expected:
+          additionalProperties: {}
+          description: "The value the client read for keys of `changes` or `reset`.\
+            \ Each value can be a boolean, a number, a text, a list, an object or\
+            \ null. When a key's stored value is no longer this one, nothing is saved\
+            \ and the API answers 409. A key whose stored value already is the one\
+            \ the request sets is no conflict, so a request that succeeded can be\
+            \ sent again. For `envoy.custom_certificate`, `tls_key` can be the private\
+            \ key or its `sha256:` fingerprint."
+          type: object
+      type: object
+    AdvancedSettingsErrorResponse:
+      description: "A key an advanced settings save refused, and why."
+      properties:
+        key:
+          description: "The setting key the error is about. `\"\"` when the error\
+            \ concerns no single key, such as a body that isn't JSON."
+          example: deployment.termination_grace_period_seconds
+          type: string
+        related_keys:
+          description: "The other settings the problem ties `key` to, such as the\
+            \ minimum a maximum must not go below. Empty when there are none."
+          items:
+            type: string
+          type: array
+        code:
+          description: "Why the key is refused. Today `INVALID_BODY`, `UNKNOWN_KEY`,\
+            \ `ALIAS_KEY`, `CHANGED_AND_RESET`, `EXPECTED_WITHOUT_CHANGE`, `INVALID_TYPE`,\
+            \ `RESET_NOT_ALLOWED`, `NOT_EDITABLE` or `INVALID_VALUE`; more values\
+            \ can appear. The operation's description says which codes it sends and\
+            \ what they mean."
+          example: INVALID_VALUE
+          type: string
+        message:
+          description: "What to fix, in English, to show to the user who sent the\
+            \ request. It can quote the refused value."
+          type: string
+        source:
+          description: "`request` when the request brings the error. `stored` when\
+            \ the stored settings already fail the same check, so leaving the key\
+            \ out of the request doesn't fix it. More values can appear."
+          example: request
+          type: string
+      required:
+      - key
+      type: object
+    AdvancedSettingsProblemResponse:
+      description: A problem detail (RFC 9457) for a refused advanced settings save.
+        Nothing was saved. `detail` is always present.
+      properties:
+        type:
+          description: A URI that identifies the problem type.
+          example: about:blank
+          type: string
+        title:
+          description: A short summary of the problem.
+          example: Bad Request
+          type: string
+        status:
+          description: The HTTP status code.
+          example: 400
+          type: integer
+        detail:
+          description: Why nothing was saved. Always present.
+          example: "Some settings were refused, nothing was saved: see errors"
+          type: string
+        instance:
+          description: The path of the request.
+          type: string
+        errors:
+          description: "The refused keys, sorted by key, the errors that concern no\
+            \ single key first. Absent for a refusal outside the advanced settings\
+            \ checks, and on a 503."
+          items:
+            $ref: '#/components/schemas/AdvancedSettingsErrorResponse'
+          type: array
+      type: object
+    AdvancedSettingsConflictResponse:
+      description: A key of `expected` whose stored value is no longer the one the
+        client read.
+      properties:
+        key:
+          description: The setting key.
+          example: deployment.termination_grace_period_seconds
+          type: string
+        current_value:
+          description: "The value the key holds now. It can be a boolean, a number,\
+            \ a text, a list, an object or null. For `envoy.custom_certificate`, `tls_key`\
+            \ is its `sha256:` fingerprint: `expected` accepts it as it is."
+        changed_at:
+          description: "When a save set the key to `current_value`, if a save of the\
+            \ last 3 days did. Null otherwise."
+          format: date-time
+          nullable: true
+          type: string
+        origin:
+          description: "The client the change came from, as that client reported it,\
+            \ not a verified identity. Today `API`, `CLI`, `CONSOLE`, `GIT`, `QOVERY_INTERNAL`,\
+            \ `SKILL`, `TERRAFORM_PROVIDER` or `UNKNOWN`, which goes with a null `changed_at`;\
+            \ more values can appear."
+          example: CONSOLE
+          type: string
+      required:
+      - key
+      type: object
+    AdvancedSettingsConflictProblemResponse:
+      description: A problem detail (RFC 9457) for an advanced settings save that
+        conflicts with another save. Nothing was saved. `detail` is always present.
+      properties:
+        type:
+          description: A URI that identifies the problem type.
+          example: about:blank
+          type: string
+        title:
+          description: A short summary of the problem.
+          example: Conflict
+          type: string
+        status:
+          description: The HTTP status code.
+          example: 409
+          type: integer
+        detail:
+          description: Why nothing was saved. Always present.
+          example: "Some settings changed since they were read, nothing was saved:\
+            \ see conflicts"
+          type: string
+        instance:
+          description: The path of the request.
+          type: string
+        conflicts:
+          description: "Every key of `expected` in conflict, sorted by key."
+          items:
+            $ref: '#/components/schemas/AdvancedSettingsConflictResponse'
+          type: array
       type: object
     OrganizationAvailableRole:
       example:
