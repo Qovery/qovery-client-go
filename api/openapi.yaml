@@ -26,6 +26,11 @@ tags:
 - name: Admin
 - name: ArgoCD
 - name: Agentic Workflows
+- description: "What each cluster and service advanced setting is: its texts, its\
+    \ type, its limits and choices, its default and where it applies. The same answer\
+    \ for every caller. A cluster's or a service's own values are read and changed\
+    \ through that resource's advanced settings routes."
+  name: Advanced Settings
 - name: Application
 - name: Application Actions
 - name: Application Build Analysis
@@ -15335,6 +15340,120 @@ paths:
       summary: List default helm advanced settings
       tags:
       - Helms
+  /v1/advancedSettings/cluster/definitions:
+    get:
+      description: |-
+        Describe every cluster advanced setting, to show and explain it: its label and texts, its category and topic, the field to draw (`kind`) and the value's shape (`stored_as`), the limits and rules the API checks, its choices, its default and where it applies. It holds no value of any cluster: read those with `getClusterAdvancedSettings`. Any authenticated caller can call it, and every caller gets the same answer.
+
+        The answer changes only with a new version of the API. It carries an `ETag` and lets the caller keep it for 5 minutes (`Cache-Control`). After that, send the ETag back in `If-None-Match` to get a 304 with no body while the copy is still current. A 500 means this version of the API can't serve the definitions; the other advanced settings routes keep working.
+      operationId: getClusterAdvancedSettingsDefinitions
+      parameters:
+      - description: "The ETag of the caller's cached copy of the definitions. When\
+          \ it matches the current ETag, the response is a 304 with no body. A weak\
+          \ tag (`W/` before the quotes), a comma-separated list holding the ETag,\
+          \ and `*` match too."
+        explode: false
+        in: header
+        name: If-None-Match
+        required: false
+        schema:
+          example: '"6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"'
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClusterAdvancedSettingsDefinitionsResponse'
+          description: "The definition of every cluster advanced setting, in the order\
+            \ to show them"
+          headers:
+            ETag:
+              $ref: '#/components/headers/AdvancedSettingsDefinitionsETag'
+            Cache-Control:
+              $ref: '#/components/headers/AdvancedSettingsDefinitionsCacheControl'
+        "304":
+          description: "`If-None-Match` holds the current ETag, so the cached copy\
+            \ is still current. No body. Generated clients surface this status as\
+            \ an error: check for a 304 there, or send no `If-None-Match` to always\
+            \ get a 200."
+          headers:
+            ETag:
+              $ref: '#/components/headers/AdvancedSettingsDefinitionsETag'
+            Cache-Control:
+              $ref: '#/components/headers/AdvancedSettingsDefinitionsCacheControl'
+        "401":
+          description: Access token is missing or invalid
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenErrorResponse'
+          description: Access forbidden. The body is optional. A request made with
+            an API or policy token from an address outside the token's `allowed_cidrs`
+            gets a JSON body with `error` set to `IP_NOT_ALLOWED`.
+      summary: List the definitions of the cluster advanced settings
+      tags:
+      - Advanced Settings
+  /v1/advancedSettings/service/definitions:
+    get:
+      description: |-
+        Describe every advanced setting of applications, containers, Helm charts, jobs and Terraform services, to show and explain it: its label and texts, its category and topic, the field to draw (`kind`) and the value's shape (`stored_as`), the limits and rules the API checks, its choices, the service types that have it and their defaults, and the cluster setting it inherits from. It holds no value of any service: read those with each service's advanced settings route (`getAdvancedSettings` for an application, `getContainerAdvancedSettings`, `getHelmAdvancedSettings`, `getJobAdvancedSettings`, `getTerraformAdvancedSettings`). Any authenticated caller can call it, and every caller gets the same answer.
+
+        Read a service's default in `default_by_type`, under its type, never in `default` alone: `default` is null when the types' defaults differ.
+
+        The answer changes only with a new version of the API. It carries an `ETag` and lets the caller keep it for 5 minutes (`Cache-Control`). After that, send the ETag back in `If-None-Match` to get a 304 with no body while the copy is still current. A 500 means this version of the API can't serve the definitions; the other advanced settings routes keep working.
+      operationId: getServiceAdvancedSettingsDefinitions
+      parameters:
+      - description: "The ETag of the caller's cached copy of the definitions. When\
+          \ it matches the current ETag, the response is a 304 with no body. A weak\
+          \ tag (`W/` before the quotes), a comma-separated list holding the ETag,\
+          \ and `*` match too."
+        explode: false
+        in: header
+        name: If-None-Match
+        required: false
+        schema:
+          example: '"6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"'
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceAdvancedSettingsDefinitionsResponse'
+          description: "The definition of every service advanced setting, in the order\
+            \ to show them"
+          headers:
+            ETag:
+              $ref: '#/components/headers/AdvancedSettingsDefinitionsETag'
+            Cache-Control:
+              $ref: '#/components/headers/AdvancedSettingsDefinitionsCacheControl'
+        "304":
+          description: "`If-None-Match` holds the current ETag, so the cached copy\
+            \ is still current. No body. Generated clients surface this status as\
+            \ an error: check for a 304 there, or send no `If-None-Match` to always\
+            \ get a 200."
+          headers:
+            ETag:
+              $ref: '#/components/headers/AdvancedSettingsDefinitionsETag'
+            Cache-Control:
+              $ref: '#/components/headers/AdvancedSettingsDefinitionsCacheControl'
+        "401":
+          description: Access token is missing or invalid
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenErrorResponse'
+          description: Access forbidden. The body is optional. A request made with
+            an API or policy token from an address outside the token's `allowed_cidrs`
+            gets a JSON body with `error` set to `IP_NOT_ALLOWED`.
+      summary: List the definitions of the service advanced settings
+      tags:
+      - Advanced Settings
   /application/{applicationId}:
     delete:
       description: To delete the application you must have the admin permission
@@ -28927,6 +29046,25 @@ components:
         example: '"role-0193f1c2-6b1e-7c3a-9a4f-2d5e8b7c1a90-3"'
         type: string
       style: simple
+    AdvancedSettingsDefinitionsETag:
+      description: "Strong ETag of the definitions, the same for every caller. It\
+        \ changes only when a new version of the API changes the definitions. Opaque:\
+        \ compare it, don't parse it. Today it is the SHA-256 of the body in hexadecimal,\
+        \ in quotes."
+      explode: false
+      schema:
+        example: '"6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"'
+        type: string
+      style: simple
+    AdvancedSettingsDefinitionsCacheControl:
+      description: "Always the directives `private` and `max-age=300`: the caller\
+        \ may keep the answer for 5 minutes, and no shared cache or proxy may keep\
+        \ it, since the call needs a token."
+      explode: false
+      schema:
+        example: "max-age=300, private"
+        type: string
+      style: simple
   parameters:
     dbType:
       description: Managed database type
@@ -29075,6 +29213,19 @@ components:
       required: false
       schema:
         example: '"role-0193f1c2-6b1e-7c3a-9a4f-2d5e8b7c1a90-3"'
+        type: string
+      style: simple
+    advancedSettingsDefinitionsIfNoneMatch:
+      description: "The ETag of the caller's cached copy of the definitions. When\
+        \ it matches the current ETag, the response is a 304 with no body. A weak\
+        \ tag (`W/` before the quotes), a comma-separated list holding the ETag, and\
+        \ `*` match too."
+      explode: false
+      in: header
+      name: If-None-Match
+      required: false
+      schema:
+        example: '"6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"'
         type: string
       style: simple
     deploymentRequestId:
@@ -34357,57 +34508,97 @@ components:
       example:
         deployment.affinity.node.required:
           key: deployment.affinity.node.required
+        deployment.update_strategy.rolling_update.max_surge_percent: 1
+        network.ingress.keepalive_time_seconds: 2
+        network.gateway_api.circuit_breaker.max_parallel_requests: 6
+        network.gateway_api.cors_allow_methods: network.gateway_api.cors_allow_methods
+        deployment.termination_grace_period_seconds: 0
+        network.ingress.grpc_send_timeout_seconds: 6
+        network.gateway_api.retry.retry_on: network.gateway_api.retry.retry_on
+        network.ingress.denylist_source_range: network.ingress.denylist_source_range
+        network.ingress.nginx_custom_http_errors: network.ingress.nginx_custom_http_errors
+        build.cpu_max_in_milli: 5
+        network.gateway_api.retry.num_retries: 0
+        deployment.custom_domain_check_enabled: true
+        network.ingress.enable_cors: true
+        security.automount_service_account_token: true
+        network.ingress.proxy_request_buffering: network.ingress.proxy_request_buffering
+        network.gateway_api.tcp_keepalive_interval_seconds: 6
+        network.dns.ndots: 0
+        network.gateway_api.enable_sticky_session: true
+        build.ram_max_in_gib: 2
+        network.gateway_api.proxy_set_headers:
+          key: network.gateway_api.proxy_set_headers
+        network.ingress.basic_auth_env_var: network.ingress.basic_auth_env_var
+        network.ingress.proxy_body_size_mb: 9
+        network.gateway_api.retry.per_try_timeout_seconds: 1
+        network.ingress.cors_allow_headers: network.ingress.cors_allow_headers
+        network.ingress.keepalive_timeout_seconds: 4
+        network.ingress.proxy_connect_timeout_seconds: 1
+        network.ingress.nginx_limit_burst_multiplier: 5
+        network.ingress.proxy_buffer_size_kb: 3
+        network.ingress.proxy_read_timeout_seconds: 1
+        network.ingress.nginx_limit_rpm: 1
+        network.gateway_api.add_headers:
+          key: network.gateway_api.add_headers
+        network.gateway_api.circuit_breaker.max_connections: 8
+        network.ingress.nginx_limit_rps: 4
+        network.ingress.nginx_limit_connections: 9
+        network.gateway_api.http_request_timeout_seconds: 0
+        security.read_only_root_filesystem: true
+        deployment.update_strategy.rolling_update.max_unavailable_percent: 6
+        network.gateway_api.retry.http_status_codes: network.gateway_api.retry.http_status_codes
+        resources.override.limit.cpu_in_milli: 3
+        network.ingress.cors_allow_origin: network.ingress.cors_allow_origin
+        network.ingress.nginx_controller_configuration_snippet: network.ingress.nginx_controller_configuration_snippet
+        build.skip_git_submodules: true
+        build.ephemeral_storage_in_gib: 7
+        network.gateway_api.force_ssl_redirect: true
         network.ingress.send_timeout_seconds: 7
         deployment.lifecycle.pre_stop_exec_command:
         - deployment.lifecycle.pre_stop_exec_command
         - deployment.lifecycle.pre_stop_exec_command
         deployment.antiaffinity.pod: Preferred
         network.ingress.proxy_send_timeout_seconds: 1
+        network.gateway_api.circuit_breaker.max_pending_requests: 9
+        network.gateway_api.tcp_keepalive_idle_time_seconds: 3
         deployment.lifecycle.post_start_exec_command:
         - deployment.lifecycle.post_start_exec_command
         - deployment.lifecycle.post_start_exec_command
+        network.gateway_api.route_limit_rps: 6
         deployment.update_strategy.type: RollingUpdate
+        network.gateway_api.denylist_source_range: network.gateway_api.denylist_source_range
         build.disable_buildkit_cache: true
-        hpa.memory.average_utilization_percent: 6
-        deployment.update_strategy.rolling_update.max_surge_percent: 1
-        network.ingress.keepalive_time_seconds: 2
-        deployment.termination_grace_period_seconds: 0
-        network.ingress.grpc_send_timeout_seconds: 6
-        network.gateway_api.retry.retry_on: network.gateway_api.retry.retry_on
-        network.ingress.denylist_source_range: network.ingress.denylist_source_range
-        build.cpu_max_in_milli: 5
-        network.gateway_api.retry.num_retries: 0
-        deployment.custom_domain_check_enabled: true
-        network.ingress.enable_cors: true
+        network.ingress.proxy_set_headers:
+          key: network.ingress.proxy_set_headers
+        hpa.memory.average_utilization_percent: 3
+        network.ingress.add_headers:
+          key: network.ingress.add_headers
+        network.gateway_api.route_limit_rpm: 9
+        network.gateway_api.route_limit_source_cidrs: network.gateway_api.route_limit_source_cidrs
         network.ingress.enable_sticky_session: true
-        security.automount_service_account_token: true
+        resources.override.limit.ram_in_mib: 7
         network.ingress.whitelist_source_range: network.ingress.whitelist_source_range
-        build.ram_max_in_gib: 2
-        network.ingress.basic_auth_env_var: network.ingress.basic_auth_env_var
-        network.ingress.proxy_body_size_mb: 9
+        network.gateway_api.cors_allow_origin: network.gateway_api.cors_allow_origin
+        network.gateway_api.basic_auth_env_var: network.gateway_api.basic_auth_env_var
+        network.gateway_api.enable_cors: true
         network.gateway_api.http_connection_idle_timeout_seconds: 0
-        network.gateway_api.retry.per_try_timeout_seconds: 1
+        network.gateway_api.whitelist_source_range: network.gateway_api.whitelist_source_range
         deployment.topology_spread.zone: Disabled
         network.ingress.force_ssl_redirect: true
-        network.ingress.cors_allow_headers: network.ingress.cors_allow_headers
-        hpa.cpu.average_utilization_percent: 9
-        network.ingress.keepalive_timeout_seconds: 4
-        network.ingress.proxy_connect_timeout_seconds: 1
+        hpa.cpu.average_utilization_percent: 6
+        network.gateway_api.cors_allow_headers: network.gateway_api.cors_allow_headers
+        network.gateway_api.http_max_stream_duration_seconds: 6
         network.ingress.proxy_buffering: network.ingress.proxy_buffering
-        network.ingress.proxy_buffer_size_kb: 3
-        network.ingress.proxy_read_timeout_seconds: 1
+        network.ingress.nginx_controller_server_snippet: network.ingress.nginx_controller_server_snippet
+        network.gateway_api.custom_http_errors: network.gateway_api.custom_http_errors
         build.timeout_max_sec: 5
-        network.gateway_api.http_request_timeout_seconds: 0
         network.ingress.grpc_read_timeout_seconds: 7
-        security.read_only_root_filesystem: true
-        deployment.update_strategy.rolling_update.max_unavailable_percent: 6
-        network.gateway_api.retry.http_status_codes: network.gateway_api.retry.http_status_codes
+        network.gateway_api.route_limit_headers: network.gateway_api.route_limit_headers
         security.service_account_name: security.service_account_name
-        network.ingress.cors_allow_origin: network.ingress.cors_allow_origin
-        build.skip_git_submodules: true
+        network.gateway_api.sticky_session_type: network.gateway_api.sticky_session_type
         network.ingress.extra_headers: "{\"X-Frame-Options\":\"DENY \",\"X-Content-Type-Options\"\
           :\"nosniff\"}"
-        build.ephemeral_storage_in_gib: 7
         network.ingress.cors_allow_methods: network.ingress.cors_allow_methods
       properties:
         deployment.custom_domain_check_enabled:
@@ -34554,6 +34745,12 @@ components:
         network.ingress.proxy_buffering:
           description: Allows to enable or disable nginx `proxy-request-buffering`
           type: string
+        network.ingress.proxy_request_buffering:
+          description: |
+            An NGINX ingress setting: `on` or `off`, whether NGINX buffers the body of a client
+            request before it forwards it (nginx `proxy-request-buffering`). Turn it `off` for
+            streaming or for large uploads sent in parts. Defaults to `on`.
+          type: string
         network.ingress.whitelist_source_range:
           description: "list of source ranges to allow access to ingress proxy. \n\
             This property can be used to whitelist source IP ranges for ingress proxy.\n\
@@ -34587,6 +34784,235 @@ components:
           example: "{\"X-Frame-Options\":\"DENY \",\"X-Content-Type-Options\":\"nosniff\"\
             }"
           type: string
+        network.ingress.add_headers:
+          additionalProperties:
+            type: string
+          description: |
+            An NGINX ingress setting: the headers added to every response sent to visitors, header
+            name to value, such as `X-Frame-Options` or `Content-Security-Policy`. Defaults to `{}`.
+
+            Don't put credentials in it: it is stored and returned as written to everyone who can
+            read this service.
+          type: object
+        network.ingress.proxy_set_headers:
+          additionalProperties:
+            type: string
+          description: |
+            An NGINX ingress setting: the headers set on every request forwarded to the service,
+            header name to value. Defaults to `{}`.
+
+            Don't put credentials in it: it is stored and returned as written to everyone who can
+            read this service.
+          type: object
+        network.ingress.nginx_limit_rpm:
+          description: |
+            An NGINX ingress setting: the rate limit, in requests per minute. `null` (the default):
+            no limit.
+          nullable: true
+          type: integer
+        network.ingress.nginx_limit_rps:
+          description: |
+            An NGINX ingress setting: the rate limit, in requests per second. `null` (the default):
+            no limit.
+          nullable: true
+          type: integer
+        network.ingress.nginx_limit_burst_multiplier:
+          description: |
+            An NGINX ingress setting: the burst size of the rate limits, as a multiple of
+            `network.ingress.nginx_limit_rps` or `network.ingress.nginx_limit_rpm`: how many
+            requests over the limit a client may send in a short burst. `null` (the default):
+            NGINX's default.
+          nullable: true
+          type: integer
+        network.ingress.nginx_limit_connections:
+          description: |
+            An NGINX ingress setting: the most connections open at once from one IP address. `null`
+            (the default): no limit.
+          nullable: true
+          type: integer
+        network.ingress.nginx_controller_server_snippet:
+          description: |
+            An NGINX ingress setting: NGINX configuration added to the `server` block of the
+            service's ingress, which NGINX runs as written. `null` (the default): none.
+
+            Changing it needs the admin permission on the project and on the cluster, otherwise the
+            API answers 403.
+
+            Don't put credentials in it: it is stored and returned as written to everyone who can
+            read this service.
+          nullable: true
+          type: string
+        network.ingress.nginx_controller_configuration_snippet:
+          description: |
+            An NGINX ingress setting: NGINX configuration added to the `location` block of the
+            service's ingress, which NGINX runs as written. `null` (the default): none.
+
+            Changing it needs the admin permission on the project and on the cluster, otherwise the
+            API answers 403.
+
+            Don't put credentials in it: it is stored and returned as written to everyone who can
+            read this service.
+          nullable: true
+          type: string
+        network.ingress.nginx_custom_http_errors:
+          description: |
+            An NGINX ingress setting: the HTTP status codes, from 100 to 599 and separated by
+            commas, for which NGINX serves its own error page instead of the service's response.
+            `null` (the default): none.
+          nullable: true
+          type: string
+        network.gateway_api.enable_sticky_session:
+          description: |
+            Sends every request of a visitor to the same instance (session affinity) through the
+            Gateway API route. `network.gateway_api.sticky_session_type` sets how a visitor is
+            recognised. Defaults to false.
+          type: boolean
+        network.gateway_api.sticky_session_type:
+          description: |
+            How the Gateway API route recognises a visitor when
+            `network.gateway_api.enable_sticky_session` is true: `Cookie` (the gateway sets a cookie
+            in the browser), `SourceIP` (visitors behind the same address share an instance), or a
+            request header, written `{"Header":{"name":"X-Header"}}`. A bare header name, as older
+            settings hold it, is read as a header too. Defaults to `Cookie`.
+          type: string
+        network.gateway_api.force_ssl_redirect:
+          description: |
+            Redirects every HTTP request to its HTTPS URL with a 301 through the Gateway API route.
+            Defaults to true.
+          type: boolean
+        network.gateway_api.enable_cors:
+          description: |
+            Adds CORS headers to the responses of the Gateway API route, from
+            `network.gateway_api.cors_allow_origin`, `network.gateway_api.cors_allow_methods` and
+            `network.gateway_api.cors_allow_headers`, so that websites on other domains can call the
+            service from a browser. Defaults to false.
+          type: boolean
+        network.gateway_api.cors_allow_origin:
+          description: |
+            The origins allowed to call the service from a browser when
+            `network.gateway_api.enable_cors` is true, separated by commas: the
+            `Access-Control-Allow-Origin` header. Defaults to `*`, every origin. Don't put
+            credentials in it.
+          type: string
+        network.gateway_api.cors_allow_methods:
+          description: |
+            The HTTP methods allowed in cross-origin requests when `network.gateway_api.enable_cors`
+            is true, separated by commas: the `Access-Control-Allow-Methods` header. Defaults to
+            `GET, PUT, POST, DELETE, PATCH, OPTIONS`. Don't put credentials in it.
+          type: string
+        network.gateway_api.cors_allow_headers:
+          description: |
+            The request headers allowed in cross-origin requests when
+            `network.gateway_api.enable_cors` is true, separated by commas: the
+            `Access-Control-Allow-Headers` header. Defaults to
+            `DNT,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization`.
+            Don't put credentials in it.
+          type: string
+        network.gateway_api.whitelist_source_range:
+          description: |
+            The IPv4 or IPv6 addresses or CIDR ranges allowed to reach the service through the
+            Gateway API route, separated by commas: every other source is refused. Defaults to
+            `0.0.0.0/0, ::/0`, everyone. Empty: everyone.
+          type: string
+        network.gateway_api.denylist_source_range:
+          description: |
+            The IPv4 or IPv6 addresses or CIDR ranges refused by the Gateway API route, separated by
+            commas: every other source is allowed. Empty (the default): nobody is refused.
+          type: string
+        network.gateway_api.basic_auth_env_var:
+          description: |
+            The name of an environment variable of the service that holds the users of HTTP basic
+            authentication on the Gateway API route, as plain `htpasswd` content (not base64), one
+            `username:{SHA}...` entry per line. Visitors must then give a user name and a password.
+            Empty (the default): no password.
+
+            It names the variable and never holds credentials: put the `htpasswd` content in a
+            secret variable of the service.
+          type: string
+        network.gateway_api.route_limit_rpm:
+          description: |
+            The most requests per minute the service accepts through the Gateway API route: the
+            others get a 429. `null` (the default) or 0: no limit.
+          nullable: true
+          type: integer
+        network.gateway_api.route_limit_rps:
+          description: |
+            The most requests per second the service accepts through the Gateway API route: the
+            others get a 429. `null` (the default) or 0: no limit.
+          nullable: true
+          type: integer
+        network.gateway_api.route_limit_source_cidrs:
+          description: |
+            The IPv4 or IPv6 addresses or CIDR ranges that `network.gateway_api.route_limit_rpm` and
+            `network.gateway_api.route_limit_rps` apply to, separated by commas: traffic from other
+            sources isn't limited. Empty (the default): the limits apply to every visitor.
+          type: string
+        network.gateway_api.route_limit_headers:
+          description: |
+            The request headers, separated by commas, whose values
+            `network.gateway_api.route_limit_rpm` and `network.gateway_api.route_limit_rps` count
+            requests by (for example the header that carries an API key), instead of the source IP
+            address. Empty (the default): counted by source IP address. Don't put credentials in it.
+          type: string
+        network.gateway_api.add_headers:
+          additionalProperties:
+            type: string
+          description: |
+            The headers added to every response the Gateway API route sends to visitors, header name
+            to value. Names use `[-a-zA-Z0-9]` only, values printable ASCII characters. Defaults to
+            `{}`.
+
+            Don't put credentials in it: it is stored and returned as written to everyone who can
+            read this service.
+          type: object
+        network.gateway_api.proxy_set_headers:
+          additionalProperties:
+            type: string
+          description: |
+            The headers set on every request the Gateway API route forwards to the service, header
+            name to value: each replaces a header of the same name. Names use `[-a-zA-Z0-9]` only,
+            values printable ASCII characters. Defaults to `{}`.
+
+            Don't put credentials in it: it is stored and returned as written to everyone who can
+            read this service.
+          type: object
+        network.gateway_api.custom_http_errors:
+          description: |
+            The HTTP status codes, from 100 to 599 and separated by commas, for which the Gateway
+            API route serves its own error page instead of the service's response. `null` (the
+            default): none.
+          nullable: true
+          type: string
+        network.gateway_api.circuit_breaker.max_connections:
+          description: |
+            The most connections open at once from the Gateway API route to all the instances of the
+            service: new ones get a 503. `null` (the default) or 0: no limit.
+          nullable: true
+          type: integer
+        network.gateway_api.circuit_breaker.max_pending_requests:
+          description: |
+            The most requests the Gateway API route holds while they wait for a connection to the
+            service: new ones get a 503. `null` (the default) or 0: no limit.
+          nullable: true
+          type: integer
+        network.gateway_api.circuit_breaker.max_parallel_requests:
+          description: |
+            The most requests, active and waiting, the Gateway API route has open at once to the
+            service: new ones get a 503. `null` (the default) or 0: no limit.
+          nullable: true
+          type: integer
+        network.gateway_api.tcp_keepalive_idle_time_seconds:
+          description: |
+            How long, in seconds, a connection from the Gateway API route to the service stays idle
+            before the first TCP keepalive probe. `null` (the default) or 0: the gateway's default.
+          nullable: true
+          type: integer
+        network.gateway_api.tcp_keepalive_interval_seconds:
+          description: |
+            The time, in seconds, between two TCP keepalive probes on an idle connection from the
+            Gateway API route to the service. `null` (the default) or 0: the gateway's default.
+          nullable: true
+          type: integer
         network.gateway_api.http_request_timeout_seconds:
           description: Sets a timeout (in seconds) for requests proxied through the
             Gateway API route.
@@ -34597,6 +35023,15 @@ components:
           description: Sets the idle timeout (in seconds) for HTTP connections proxied
             through the Gateway API route.
           minimum: 0
+          nullable: true
+          type: integer
+        network.gateway_api.http_max_stream_duration_seconds:
+          description: |
+            How long, in seconds, an HTTP stream proxied through the Gateway API route may last,
+            even while data goes through it: the gateway closes it after that (Envoy's
+            `max_stream_duration`). `null` (the default) or 0: the cluster's
+            `envoy.gateway_api.http_max_stream_duration_seconds`, or the gateway's default when the
+            cluster has none.
           nullable: true
           type: integer
         network.gateway_api.retry.num_retries:
@@ -34642,6 +35077,31 @@ components:
           description: |
             Mounts the container's root filesystem as read-only
           type: boolean
+        resources.override.limit.cpu_in_milli:
+          description: |
+            The most CPU one instance of the service may use, in millicores (1000 is one vCPU). It
+            must be at least the CPU the service reserves, or -1 to remove the limit: the instance
+            may then use all the CPU of its node. `null` (the default): the CPU the service
+            reserves. Setting it needs the cluster setting `allow_service_cpu_overcommit` to be
+            true.
+          nullable: true
+          type: integer
+        resources.override.limit.ram_in_mib:
+          description: |
+            The most memory one instance of the service may use, in MiB: above it, the instance is
+            killed. It must be at least the memory the service reserves. `null` (the default): the
+            memory the service reserves. Setting it needs the cluster setting
+            `allow_service_ram_overcommit` to be true.
+          nullable: true
+          type: integer
+        network.dns.ndots:
+          description: |
+            The DNS `ndots` option of the service's pods: a name with fewer dots than this is first
+            looked up with the cluster's search domains appended. A value of 1 saves DNS queries for
+            a service that mostly calls outside domains. `null` (the default): the Kubernetes
+            default, 5.
+          nullable: true
+          type: integer
       type: object
     Application:
       allOf:
@@ -39140,6 +39600,1189 @@ components:
             $ref: '#/components/schemas/Cluster'
           type: array
       type: object
+    ClusterAdvancedSettingsDefinitionsResponse:
+      description: "What the API says about every cluster advanced setting: the categories\
+        \ and topics that group them, the ready searches to offer, and one definition\
+        \ per setting."
+      example:
+        settings:
+        - legacy: true
+          when_zero: when_zero
+          cloud_providers:
+          - cloud_providers
+          - cloud_providers
+          pattern: pattern
+          conflicts_with:
+          - conflicts_with
+          - conflicts_with
+          boolean_texts:
+            "off": "off"
+            "on": "on"
+          when_unset: when_unset
+          docs_url: docs_url
+          default: ""
+          min: 6.027456183070403
+          details: details
+          when_empty: when_empty
+          locked:
+            reason: reason
+            type: type
+          search_words:
+          - search_words
+          - search_words
+          key: key
+          max_items: 5
+          summary: summary
+          max: 1.4658129805029452
+          most_chosen: ""
+          kind: kind
+          impact:
+          - text: text
+            type: type
+          - text: text
+            type: type
+          label: label
+          can_be_unset: true
+          cluster_kinds:
+          - cluster_kinds
+          - cluster_kinds
+          common_values:
+          - explanation: explanation
+            value: ""
+          - explanation: explanation
+            value: ""
+          stored_as: stored_as
+          popular_rank: 5
+          use_case: use_case
+          unit: unit
+          special_values:
+          - meaning: meaning
+            value: ""
+          - meaning: meaning
+            value: ""
+          topic: topic
+          accepts_other_values: true
+          position: 0
+          category: category
+          choices:
+          - when_to_use: when_to_use
+            title: title
+            explanation: explanation
+            value: ""
+            caution: caution
+          - when_to_use: when_to_use
+            title: title
+            explanation: explanation
+            value: ""
+            caution: caution
+          secret_fields:
+          - secret_fields
+          - secret_fields
+          requires:
+          - scope: scope
+            value: ""
+            key: key
+          - scope: scope
+            value: ""
+            key: key
+        - legacy: true
+          when_zero: when_zero
+          cloud_providers:
+          - cloud_providers
+          - cloud_providers
+          pattern: pattern
+          conflicts_with:
+          - conflicts_with
+          - conflicts_with
+          boolean_texts:
+            "off": "off"
+            "on": "on"
+          when_unset: when_unset
+          docs_url: docs_url
+          default: ""
+          min: 6.027456183070403
+          details: details
+          when_empty: when_empty
+          locked:
+            reason: reason
+            type: type
+          search_words:
+          - search_words
+          - search_words
+          key: key
+          max_items: 5
+          summary: summary
+          max: 1.4658129805029452
+          most_chosen: ""
+          kind: kind
+          impact:
+          - text: text
+            type: type
+          - text: text
+            type: type
+          label: label
+          can_be_unset: true
+          cluster_kinds:
+          - cluster_kinds
+          - cluster_kinds
+          common_values:
+          - explanation: explanation
+            value: ""
+          - explanation: explanation
+            value: ""
+          stored_as: stored_as
+          popular_rank: 5
+          use_case: use_case
+          unit: unit
+          special_values:
+          - meaning: meaning
+            value: ""
+          - meaning: meaning
+            value: ""
+          topic: topic
+          accepts_other_values: true
+          position: 0
+          category: category
+          choices:
+          - when_to_use: when_to_use
+            title: title
+            explanation: explanation
+            value: ""
+            caution: caution
+          - when_to_use: when_to_use
+            title: title
+            explanation: explanation
+            value: ""
+            caution: caution
+          secret_fields:
+          - secret_fields
+          - secret_fields
+          requires:
+          - scope: scope
+            value: ""
+            key: key
+          - scope: scope
+            value: ""
+            key: key
+        common_needs:
+        - search: search
+          text: text
+        - search: search
+          text: text
+        categories:
+        - topics:
+          - description: description
+            id: id
+            title: title
+            search_words:
+            - search_words
+            - search_words
+          - description: description
+            id: id
+            title: title
+            search_words:
+            - search_words
+            - search_words
+          id: id
+          title: title
+        - topics:
+          - description: description
+            id: id
+            title: title
+            search_words:
+            - search_words
+            - search_words
+          - description: description
+            id: id
+            title: title
+            search_words:
+            - search_words
+            - search_words
+          id: id
+          title: title
+      properties:
+        categories:
+          description: "The categories that group the settings, in the order to show\
+            \ them, each with its topics."
+          items:
+            $ref: '#/components/schemas/AdvancedSettingCategory'
+          type: array
+        common_needs:
+          description: "Ready searches to offer before people type, in the order to\
+            \ show them."
+          items:
+            $ref: '#/components/schemas/AdvancedSettingCommonNeed'
+          type: array
+        settings:
+          description: "One definition per cluster advanced setting, sorted by `position`."
+          items:
+            $ref: '#/components/schemas/ClusterAdvancedSettingDefinition'
+          type: array
+      type: object
+    ServiceAdvancedSettingsDefinitionsResponse:
+      description: "What the API says about every advanced setting of applications,\
+        \ containers, Helm charts, jobs and Terraform services: the categories and\
+        \ topics that group them, the ready searches to offer, and one definition\
+        \ per setting, which lists the service types that have it."
+      example:
+        settings:
+        - legacy: true
+          when_zero: when_zero
+          pattern: pattern
+          conflicts_with:
+          - conflicts_with
+          - conflicts_with
+          boolean_texts:
+            "off": "off"
+            "on": "on"
+          when_unset: when_unset
+          docs_url: docs_url
+          default: ""
+          min: 6.027456183070403
+          details: details
+          when_empty: when_empty
+          locked:
+            reason: reason
+            type: type
+          search_words:
+          - search_words
+          - search_words
+          key: key
+          max_items: 5
+          summary: summary
+          max: 1.4658129805029452
+          most_chosen: ""
+          kind: kind
+          impact:
+          - text: text
+            type: type
+          - text: text
+            type: type
+          label: label
+          can_be_unset: true
+          common_values:
+          - explanation: explanation
+            value: ""
+          - explanation: explanation
+            value: ""
+          stored_as: stored_as
+          popular_rank: 5
+          use_case: use_case
+          unit: unit
+          special_values:
+          - meaning: meaning
+            value: ""
+          - meaning: meaning
+            value: ""
+          inherits_from: inherits_from
+          shown_elsewhere: shown_elsewhere
+          default_by_type:
+            key: ""
+          topic: topic
+          accepts_other_values: true
+          service_types:
+          - service_types
+          - service_types
+          position: 0
+          category: category
+          choices:
+          - when_to_use: when_to_use
+            title: title
+            explanation: explanation
+            value: ""
+            caution: caution
+          - when_to_use: when_to_use
+            title: title
+            explanation: explanation
+            value: ""
+            caution: caution
+          secret_fields:
+          - secret_fields
+          - secret_fields
+          requires:
+          - scope: scope
+            value: ""
+            key: key
+          - scope: scope
+            value: ""
+            key: key
+        - legacy: true
+          when_zero: when_zero
+          pattern: pattern
+          conflicts_with:
+          - conflicts_with
+          - conflicts_with
+          boolean_texts:
+            "off": "off"
+            "on": "on"
+          when_unset: when_unset
+          docs_url: docs_url
+          default: ""
+          min: 6.027456183070403
+          details: details
+          when_empty: when_empty
+          locked:
+            reason: reason
+            type: type
+          search_words:
+          - search_words
+          - search_words
+          key: key
+          max_items: 5
+          summary: summary
+          max: 1.4658129805029452
+          most_chosen: ""
+          kind: kind
+          impact:
+          - text: text
+            type: type
+          - text: text
+            type: type
+          label: label
+          can_be_unset: true
+          common_values:
+          - explanation: explanation
+            value: ""
+          - explanation: explanation
+            value: ""
+          stored_as: stored_as
+          popular_rank: 5
+          use_case: use_case
+          unit: unit
+          special_values:
+          - meaning: meaning
+            value: ""
+          - meaning: meaning
+            value: ""
+          inherits_from: inherits_from
+          shown_elsewhere: shown_elsewhere
+          default_by_type:
+            key: ""
+          topic: topic
+          accepts_other_values: true
+          service_types:
+          - service_types
+          - service_types
+          position: 0
+          category: category
+          choices:
+          - when_to_use: when_to_use
+            title: title
+            explanation: explanation
+            value: ""
+            caution: caution
+          - when_to_use: when_to_use
+            title: title
+            explanation: explanation
+            value: ""
+            caution: caution
+          secret_fields:
+          - secret_fields
+          - secret_fields
+          requires:
+          - scope: scope
+            value: ""
+            key: key
+          - scope: scope
+            value: ""
+            key: key
+        common_needs:
+        - search: search
+          text: text
+        - search: search
+          text: text
+        categories:
+        - topics:
+          - description: description
+            id: id
+            title: title
+            search_words:
+            - search_words
+            - search_words
+          - description: description
+            id: id
+            title: title
+            search_words:
+            - search_words
+            - search_words
+          id: id
+          title: title
+        - topics:
+          - description: description
+            id: id
+            title: title
+            search_words:
+            - search_words
+            - search_words
+          - description: description
+            id: id
+            title: title
+            search_words:
+            - search_words
+            - search_words
+          id: id
+          title: title
+      properties:
+        categories:
+          description: "The categories that group the settings, in the order to show\
+            \ them, each with its topics."
+          items:
+            $ref: '#/components/schemas/AdvancedSettingCategory'
+          type: array
+        common_needs:
+          description: "Ready searches to offer before people type, in the order to\
+            \ show them."
+          items:
+            $ref: '#/components/schemas/AdvancedSettingCommonNeed'
+          type: array
+        settings:
+          description: "One definition per service advanced setting, sorted by `position`.\
+            \ A key that several service types have is listed once."
+          items:
+            $ref: '#/components/schemas/ServiceAdvancedSettingDefinition'
+          type: array
+      type: object
+    ClusterAdvancedSettingDefinition:
+      description: "One cluster advanced setting. Every field is always sent: texts\
+        \ are `\"\"` when empty, lists are `[]`, and the other fields are null when\
+        \ absent. A null `default` with `can_be_unset` false means Qovery sets the\
+        \ value per cluster, as `when_unset` says."
+      example:
+        legacy: true
+        when_zero: when_zero
+        cloud_providers:
+        - cloud_providers
+        - cloud_providers
+        pattern: pattern
+        conflicts_with:
+        - conflicts_with
+        - conflicts_with
+        boolean_texts:
+          "off": "off"
+          "on": "on"
+        when_unset: when_unset
+        docs_url: docs_url
+        default: ""
+        min: 6.027456183070403
+        details: details
+        when_empty: when_empty
+        locked:
+          reason: reason
+          type: type
+        search_words:
+        - search_words
+        - search_words
+        key: key
+        max_items: 5
+        summary: summary
+        max: 1.4658129805029452
+        most_chosen: ""
+        kind: kind
+        impact:
+        - text: text
+          type: type
+        - text: text
+          type: type
+        label: label
+        can_be_unset: true
+        cluster_kinds:
+        - cluster_kinds
+        - cluster_kinds
+        common_values:
+        - explanation: explanation
+          value: ""
+        - explanation: explanation
+          value: ""
+        stored_as: stored_as
+        popular_rank: 5
+        use_case: use_case
+        unit: unit
+        special_values:
+        - meaning: meaning
+          value: ""
+        - meaning: meaning
+          value: ""
+        topic: topic
+        accepts_other_values: true
+        position: 0
+        category: category
+        choices:
+        - when_to_use: when_to_use
+          title: title
+          explanation: explanation
+          value: ""
+          caution: caution
+        - when_to_use: when_to_use
+          title: title
+          explanation: explanation
+          value: ""
+          caution: caution
+        secret_fields:
+        - secret_fields
+        - secret_fields
+        requires:
+        - scope: scope
+          value: ""
+          key: key
+        - scope: scope
+          value: ""
+          key: key
+      properties:
+        key:
+          description: "The setting's key, as in the cluster's advanced settings (`getClusterAdvancedSettings`),\
+            \ for example `envoy.gateway_api.http_request_timeout_seconds`."
+          type: string
+        label:
+          description: "Short name to show, for example \"Request timeout\"."
+          type: string
+        summary:
+          description: One or two sentences on what the setting does. Can be empty.
+          type: string
+        details:
+          description: "The longer explanation, in plain text, with a blank line between\
+            \ paragraphs. Can be empty."
+          type: string
+        use_case:
+          description: When to change the setting. Can be empty.
+          type: string
+        category:
+          description: "The `id` of its category in `categories`. Today `traffic`,\
+            \ `security_and_access`, `logs_and_audit`, `compute_and_cost` or `nginx_legacy`;\
+            \ more values can appear."
+          type: string
+        topic:
+          description: "The `id` of its topic, one of the `topics` of its category,\
+            \ for example `timeouts_and_retries`; more values can appear."
+          type: string
+        position:
+          description: "Its place in the order to show the settings, from 1."
+          type: integer
+        kind:
+          description: "The field to draw, which can differ from how the value is\
+            \ stored (`stored_as`). Today `TOGGLE`, `CHOICE`, `MULTI_CHOICE`, `NUMBER`,\
+            \ `DURATION`, `PERCENT` (a fraction from 0 to 1: 0.8 is 80 %), `TEXT`,\
+            \ `LONG_TEXT`, `IP_LIST`, `TEXT_LIST`, `STATUS_CODES`, `KEY_VALUE`, `COMMAND`,\
+            \ `CERTIFICATE` or `CERTIFICATE_LIST`; more values can appear. A client\
+            \ that doesn't know a kind can draw the field from `stored_as`."
+          type: string
+        stored_as:
+          description: "The value's shape on the wire, as the advanced settings routes,\
+            \ the CLI and Terraform send it. Today `BOOLEAN`, `BOOLEAN_TEXT` (a text\
+            \ holding one of the two `boolean_texts`), `NUMBER`, `TEXT`, `TEXT_LIST`,\
+            \ `NUMBER_LIST`, `COMMA_TEXT` (one text of comma-separated values), `MAP`\
+            \ (an object of texts), `OBJECT` or `OBJECT_LIST`; more values can appear."
+          type: string
+        boolean_texts:
+          $ref: '#/components/schemas/ClusterAdvancedSettingDefinition_boolean_texts'
+        unit:
+          description: "The unit of a number. Today `seconds`, `days`, `weeks`, `mCPU`,\
+            \ `MiB`, `GiB` or `percent` (a whole number: 80 is 80 %); more values\
+            \ can appear. Null when the value has no unit."
+          nullable: true
+          type: string
+        min:
+          description: "The smallest value the API accepts; on a list, for each entry.\
+            \ Null when the API checks no minimum. It holds on every cluster kind\
+            \ the setting applies to, and one of them may check a stricter one."
+          nullable: true
+          type: number
+        max:
+          description: "The largest value the API accepts; on a list, for each entry.\
+            \ Null when the API checks no maximum. It holds on every cluster kind\
+            \ the setting applies to, and one of them may check a stricter one."
+          nullable: true
+          type: number
+        max_items:
+          description: The most entries a list setting accepts. Null when the API
+            checks no limit.
+          nullable: true
+          type: integer
+        pattern:
+          description: "The Java regular expression the API matches a non-empty value\
+            \ against; on a list, each entry. Null when the API checks none."
+          nullable: true
+          type: string
+        default:
+          description: "The default value: a boolean, a number, a text, a list, an\
+            \ object or null. Null when the setting is unset by default (`can_be_unset`\
+            \ true), or when Qovery sets the value per cluster (`can_be_unset` false,\
+            \ see `when_unset`)."
+        can_be_unset:
+          description: "Whether the setting accepts null, which leaves it unset (see\
+            \ `when_unset`)."
+          type: boolean
+        when_unset:
+          description: "What happens while the setting is null, or what Qovery picks\
+            \ when it sets the value per cluster. Can be empty."
+          type: string
+        when_empty:
+          description: What an empty text or an empty list means. Can be empty.
+          type: string
+        when_zero:
+          description: What 0 means. Empty on every cluster setting today.
+          type: string
+        special_values:
+          description: "Values with a meaning of their own, such as -1 for \"No limit\"\
+            . Empty on every cluster setting today."
+          items:
+            $ref: '#/components/schemas/AdvancedSettingSpecialValue'
+          type: array
+        choices:
+          description: "The values to offer, in the order to show them; on a list\
+            \ setting, each choice is one entry. Unless `accepts_other_values` is\
+            \ true, the API accepts no other value. Empty when the setting has no\
+            \ choices."
+          items:
+            $ref: '#/components/schemas/AdvancedSettingChoice'
+          type: array
+        accepts_other_values:
+          description: "True when `choices` are only suggestions, and other values\
+            \ are accepted too."
+          type: boolean
+        common_values:
+          description: "Values people often pick, each with a short explanation, such\
+            \ as 60 for \"One minute\"."
+          items:
+            $ref: '#/components/schemas/AdvancedSettingCommonValue'
+          type: array
+        most_chosen:
+          description: "The value most people pick, when it is known: a boolean, a\
+            \ number, a text, a list or an object. Null when it is not known."
+        popular_rank:
+          description: "From 1 to 10 for the settings people change most, 1 being\
+            \ the most. Null for the others."
+          nullable: true
+          type: integer
+        search_words:
+          description: "Words and error codes people type to find the setting, such\
+            \ as `504` or `timeout`."
+          items:
+            type: string
+          type: array
+        requires:
+          description: "What other settings must hold while this one holds a value\
+            \ (on, set, not empty). The API refuses a change that breaks it."
+          items:
+            $ref: '#/components/schemas/AdvancedSettingRequirement'
+          type: array
+        conflicts_with:
+          description: Keys of the cluster settings that can't be used at the same
+            time as this one. The API refuses a change that uses both.
+          items:
+            type: string
+          type: array
+        cloud_providers:
+          description: "The cloud providers the setting works on. Today `AWS`, `SCW`,\
+            \ `GCP` or `AZURE`; more values can appear. Empty means every provider."
+          items:
+            type: string
+          type: array
+        cluster_kinds:
+          description: "The kinds of cluster the setting works on. Today `EKS`, `DOKS`,\
+            \ `SCW_KAPSULE`, `GKE`, `AKS`, `EKS_SELF_MANAGED`, `SCW_SELF_MANAGED`,\
+            \ `GKE_SELF_MANAGED`, `AKS_SELF_MANAGED`, `EKS_ANYWHERE` or `SELF_MANAGED`;\
+            \ more values can appear. Empty means every kind."
+          items:
+            type: string
+          type: array
+        impact:
+          description: "What changing the setting causes, each with the sentence to\
+            \ show. Empty when it causes nothing to warn about."
+          items:
+            $ref: '#/components/schemas/AdvancedSettingImpact'
+          type: array
+        locked:
+          $ref: '#/components/schemas/ClusterAdvancedSettingDefinition_locked'
+        secret_fields:
+          description: "The fields of the value that hold a secret: a client masks\
+            \ them, and never shows or logs them. Today only `tls_key`, on `envoy.custom_certificate`."
+          items:
+            type: string
+          type: array
+        docs_url:
+          description: A link to the setting's page on a Qovery documentation site.
+            Null when there is none.
+          nullable: true
+          type: string
+        legacy:
+          description: "True for a setting of the NGINX ingress, which Envoy Gateway\
+            \ replaces."
+          type: boolean
+      required:
+      - key
+      type: object
+    ServiceAdvancedSettingDefinition:
+      description: "One service advanced setting, the same on every service type of\
+        \ `service_types`. Every field is always sent: texts are `\"\"` when empty,\
+        \ lists are `[]`, maps are `{}`, and the other fields are null when absent.\
+        \ Read a service's default in `default_by_type` under its type, never in `default`\
+        \ alone. An empty `default_by_type` means Qovery sets the value per cluster,\
+        \ as `when_unset` says."
+      example:
+        legacy: true
+        when_zero: when_zero
+        pattern: pattern
+        conflicts_with:
+        - conflicts_with
+        - conflicts_with
+        boolean_texts:
+          "off": "off"
+          "on": "on"
+        when_unset: when_unset
+        docs_url: docs_url
+        default: ""
+        min: 6.027456183070403
+        details: details
+        when_empty: when_empty
+        locked:
+          reason: reason
+          type: type
+        search_words:
+        - search_words
+        - search_words
+        key: key
+        max_items: 5
+        summary: summary
+        max: 1.4658129805029452
+        most_chosen: ""
+        kind: kind
+        impact:
+        - text: text
+          type: type
+        - text: text
+          type: type
+        label: label
+        can_be_unset: true
+        common_values:
+        - explanation: explanation
+          value: ""
+        - explanation: explanation
+          value: ""
+        stored_as: stored_as
+        popular_rank: 5
+        use_case: use_case
+        unit: unit
+        special_values:
+        - meaning: meaning
+          value: ""
+        - meaning: meaning
+          value: ""
+        inherits_from: inherits_from
+        shown_elsewhere: shown_elsewhere
+        default_by_type:
+          key: ""
+        topic: topic
+        accepts_other_values: true
+        service_types:
+        - service_types
+        - service_types
+        position: 0
+        category: category
+        choices:
+        - when_to_use: when_to_use
+          title: title
+          explanation: explanation
+          value: ""
+          caution: caution
+        - when_to_use: when_to_use
+          title: title
+          explanation: explanation
+          value: ""
+          caution: caution
+        secret_fields:
+        - secret_fields
+        - secret_fields
+        requires:
+        - scope: scope
+          value: ""
+          key: key
+        - scope: scope
+          value: ""
+          key: key
+      properties:
+        key:
+          description: "The setting's key, as in the advanced settings of the services\
+            \ that have it, for example `network.gateway_api.http_request_timeout_seconds`."
+          type: string
+        label:
+          description: "Short name to show, for example \"Request timeout\"."
+          type: string
+        summary:
+          description: One or two sentences on what the setting does. Can be empty.
+          type: string
+        details:
+          description: "The longer explanation, in plain text, with a blank line between\
+            \ paragraphs. Can be empty."
+          type: string
+        use_case:
+          description: When to change the setting. Can be empty.
+          type: string
+        category:
+          description: "The `id` of its category in `categories`. Today `traffic`,\
+            \ `reliability`, `resources_and_security`, `build` or `nginx_legacy`;\
+            \ more values can appear."
+          type: string
+        topic:
+          description: "The `id` of its topic, one of the `topics` of its category,\
+            \ for example `timeouts_and_retries`; more values can appear."
+          type: string
+        position:
+          description: "Its place in the order to show the settings, from 1."
+          type: integer
+        kind:
+          description: "The field to draw, which can differ from how the value is\
+            \ stored (`stored_as`). Today `TOGGLE`, `CHOICE`, `MULTI_CHOICE`, `NUMBER`,\
+            \ `DURATION`, `PERCENT` (a fraction from 0 to 1: 0.8 is 80 %), `TEXT`,\
+            \ `LONG_TEXT`, `IP_LIST`, `TEXT_LIST`, `STATUS_CODES`, `KEY_VALUE`, `COMMAND`,\
+            \ `CERTIFICATE` or `CERTIFICATE_LIST`; more values can appear. A client\
+            \ that doesn't know a kind can draw the field from `stored_as`."
+          type: string
+        stored_as:
+          description: "The value's shape on the wire, as the advanced settings routes,\
+            \ the CLI and Terraform send it. Today `BOOLEAN`, `BOOLEAN_TEXT` (a text\
+            \ holding one of the two `boolean_texts`), `NUMBER`, `TEXT`, `TEXT_LIST`,\
+            \ `NUMBER_LIST`, `COMMA_TEXT` (one text of comma-separated values), `MAP`\
+            \ (an object of texts), `OBJECT` or `OBJECT_LIST`; more values can appear."
+          type: string
+        boolean_texts:
+          $ref: '#/components/schemas/ClusterAdvancedSettingDefinition_boolean_texts'
+        unit:
+          description: "The unit of a number. Today `seconds`, `days`, `weeks`, `mCPU`,\
+            \ `MiB`, `GiB` or `percent` (a whole number: 80 is 80 %); more values\
+            \ can appear. Null when the value has no unit."
+          nullable: true
+          type: string
+        min:
+          description: "The smallest value the API accepts; on a list, for each entry.\
+            \ Null when the API checks no minimum. It holds on every service type\
+            \ of `service_types`, and one of them may check a stricter one."
+          nullable: true
+          type: number
+        max:
+          description: "The largest value the API accepts; on a list, for each entry.\
+            \ Null when the API checks no maximum. It holds on every service type\
+            \ of `service_types`, and one of them may check a stricter one."
+          nullable: true
+          type: number
+        max_items:
+          description: The most entries a list setting accepts. Null when the API
+            checks no limit.
+          nullable: true
+          type: integer
+        pattern:
+          description: "The Java regular expression the API matches a non-empty value\
+            \ against; on a list, each entry. Null when the API checks none."
+          nullable: true
+          type: string
+        default:
+          description: "The default that every service type of `service_types` shares:\
+            \ a boolean, a number, a text, a list, an object or null. Null when the\
+            \ types' defaults differ, when the shared default is null (unset), or\
+            \ when Qovery sets the value per cluster. Read a service's default in\
+            \ `default_by_type` instead."
+        default_by_type:
+          additionalProperties: {}
+          description: "The default of each service type of `service_types`, by type\
+            \ (`APPLICATION`, `CONTAINER`, `HELM`, `CRON_JOB`, `LIFECYCLE_JOB`, `TERRAFORM`).\
+            \ Each value can be a boolean, a number, a text, a list, an object or\
+            \ null (unset by default). Empty when Qovery sets the value per cluster,\
+            \ as `when_unset` says."
+          type: object
+        can_be_unset:
+          description: "Whether the setting accepts null, which leaves it unset (see\
+            \ `when_unset`)."
+          type: boolean
+        when_unset:
+          description: "What happens while the setting is null, or what Qovery picks\
+            \ when it sets the value per cluster. Can be empty."
+          type: string
+        when_empty:
+          description: What an empty text or an empty list means. Can be empty.
+          type: string
+        when_zero:
+          description: "What 0 means, for example \"No limit\". Can be empty."
+          type: string
+        special_values:
+          description: "Values with a meaning of their own, such as -1 for \"No limit\"\
+            ."
+          items:
+            $ref: '#/components/schemas/AdvancedSettingSpecialValue'
+          type: array
+        choices:
+          description: "The values to offer, in the order to show them; on a list\
+            \ setting, each choice is one entry. Unless `accepts_other_values` is\
+            \ true, the API accepts no other value. Empty when the setting has no\
+            \ choices."
+          items:
+            $ref: '#/components/schemas/AdvancedSettingChoice'
+          type: array
+        accepts_other_values:
+          description: "True when `choices` are only suggestions, and other values\
+            \ are accepted too."
+          type: boolean
+        common_values:
+          description: "Values people often pick, each with a short explanation, such\
+            \ as 60 for \"Most web apps\"."
+          items:
+            $ref: '#/components/schemas/AdvancedSettingCommonValue'
+          type: array
+        most_chosen:
+          description: "The value most people pick, when it is known: a boolean, a\
+            \ number, a text, a list or an object. Null when it is not known."
+        popular_rank:
+          description: "From 1 to 10 for the settings people change most, 1 being\
+            \ the most. Null for the others."
+          nullable: true
+          type: integer
+        search_words:
+          description: "Words and error codes people type to find the setting, such\
+            \ as `504` or `timeout`."
+          items:
+            type: string
+          type: array
+        requires:
+          description: "What other settings, of the same service or of its cluster,\
+            \ must hold while this one holds a value (on, set, not empty). The API\
+            \ refuses a change that breaks it."
+          items:
+            $ref: '#/components/schemas/AdvancedSettingRequirement'
+          type: array
+        conflicts_with:
+          description: Keys of the service settings that can't be used at the same
+            time as this one. The API refuses a change that uses both.
+          items:
+            type: string
+          type: array
+        service_types:
+          description: "The service types that have the setting. Today `APPLICATION`,\
+            \ `CONTAINER`, `HELM`, `CRON_JOB`, `LIFECYCLE_JOB` or `TERRAFORM`; more\
+            \ values can appear. A cron job and a lifecycle job both keep their settings\
+            \ in the job's advanced settings."
+          items:
+            type: string
+          type: array
+        inherits_from:
+          description: "The key of the cluster advanced setting whose value a service\
+            \ gets while it leaves this one unset, for example `envoy.gateway_api.http_request_timeout_seconds`.\
+            \ Null when there is none."
+          nullable: true
+          type: string
+        impact:
+          description: "What changing the setting causes, each with the sentence to\
+            \ show. Empty when it causes nothing to warn about."
+          items:
+            $ref: '#/components/schemas/AdvancedSettingImpact'
+          type: array
+        locked:
+          $ref: '#/components/schemas/ClusterAdvancedSettingDefinition_locked'
+        secret_fields:
+          description: "The fields of the value that hold a secret: a client masks\
+            \ them, and never shows or logs them. Empty on every service setting today."
+          items:
+            type: string
+          type: array
+        shown_elsewhere:
+          description: "Where else the Console edits the setting. Today `BUILD_SETTINGS`,\
+            \ the build settings of the service; more values can appear. Null when\
+            \ it is edited with the other advanced settings only."
+          nullable: true
+          type: string
+        docs_url:
+          description: A link to the setting's page on a Qovery documentation site.
+            Null when there is none.
+          nullable: true
+          type: string
+        legacy:
+          description: "True for a setting of the NGINX ingress, which Envoy Gateway\
+            \ replaces."
+          type: boolean
+      required:
+      - key
+      type: object
+    AdvancedSettingCategory:
+      description: "A group of advanced settings, such as \"Traffic\", and the topics\
+        \ inside it."
+      example:
+        topics:
+        - description: description
+          id: id
+          title: title
+          search_words:
+          - search_words
+          - search_words
+        - description: description
+          id: id
+          title: title
+          search_words:
+          - search_words
+          - search_words
+        id: id
+        title: title
+      properties:
+        id:
+          description: "The category's identifier, which a setting's `category` names,\
+            \ for example `traffic`."
+          type: string
+        title:
+          description: The title to show.
+          type: string
+        topics:
+          description: "The topics of the category, in the order to show them."
+          items:
+            $ref: '#/components/schemas/AdvancedSettingTopic'
+          type: array
+      type: object
+    AdvancedSettingTopic:
+      description: "A topic inside a category, such as \"Timeouts and retries\"."
+      example:
+        description: description
+        id: id
+        title: title
+        search_words:
+        - search_words
+        - search_words
+      properties:
+        id:
+          description: "The topic's identifier, which a setting's `topic` names, for\
+            \ example `timeouts_and_retries`. No two topics of one answer share it."
+          type: string
+        title:
+          description: The title to show.
+          type: string
+        description:
+          description: One sentence on what the topic's settings are for.
+          type: string
+        search_words:
+          description: "Words and error codes people type to find the topic's settings,\
+            \ such as `504` or `websocket`."
+          items:
+            type: string
+          type: array
+      type: object
+    AdvancedSettingCommonNeed:
+      description: A ready search to offer before people type.
+      example:
+        search: search
+        text: text
+      properties:
+        text:
+          description: "The sentence to show, for example \"Requests time out\"."
+          type: string
+        search:
+          description: "The search it runs, for example `504`."
+          type: string
+      type: object
+    AdvancedSettingBooleanTexts:
+      description: "The two texts a `BOOLEAN_TEXT` setting holds, such as `true` and\
+        \ `false`, or `on` and `off`."
+      properties:
+        "on":
+          description: The text for on.
+          type: string
+        "off":
+          description: The text for off.
+          type: string
+      type: object
+    AdvancedSettingSpecialValue:
+      description: A value with a meaning of its own.
+      example:
+        meaning: meaning
+        value: ""
+      properties:
+        value:
+          description: "The value, for example -1. It can be a boolean, a number,\
+            \ a text, a list, an object or null."
+        meaning:
+          description: "What it means, for example \"No limit\"."
+          type: string
+      type: object
+    AdvancedSettingChoice:
+      description: "A value to offer, with its texts. On a list setting, it is one\
+        \ entry of the list."
+      example:
+        when_to_use: when_to_use
+        title: title
+        explanation: explanation
+        value: ""
+        caution: caution
+      properties:
+        value:
+          description: "The value, as `stored_as` says. It can be a boolean, a number,\
+            \ a text, a list, an object or null."
+        title:
+          description: The title to show.
+          type: string
+        explanation:
+          description: What the value does. Can be empty.
+          type: string
+        when_to_use:
+          description: When to pick it. Can be empty.
+          type: string
+        caution:
+          description: What to check before picking it. Can be empty.
+          type: string
+      type: object
+    AdvancedSettingCommonValue:
+      description: A value people often pick.
+      example:
+        explanation: explanation
+        value: ""
+      properties:
+        value:
+          description: "The value, for example 60. It can be a boolean, a number,\
+            \ a text, a list, an object or null."
+        explanation:
+          description: "A short explanation, for example \"One minute\"."
+          type: string
+      type: object
+    AdvancedSettingRequirement:
+      description: "While its setting holds a value (on, set, not empty), the setting\
+        \ `key` must hold `value`. When `key` is a multi-choice setting, its chosen\
+        \ values must include `value`."
+      example:
+        scope: scope
+        value: ""
+        key: key
+      properties:
+        key:
+          description: "The key of the setting that must hold `value`, in the advanced\
+            \ settings that `scope` names."
+          type: string
+        value:
+          description: "The value `key` must hold. It can be a boolean, a number,\
+            \ a text, a list, an object or null."
+        scope:
+          description: "Where `key` lives: `CLUSTER`, the advanced settings of the\
+            \ cluster (the service's cluster for a service setting), or `SERVICE`,\
+            \ those of the same service; more values can appear."
+          type: string
+      type: object
+    AdvancedSettingImpact:
+      description: What changing a setting causes.
+      example:
+        text: text
+        type: type
+      properties:
+        type:
+          description: "What it causes. Today `DOWNTIME`, `CLOUD_COST`, `SERVICES_REDEPLOY`\
+            \ or `PENDING_INSTANCES`; more values can appear."
+          type: string
+        text:
+          description: The sentence to show.
+          type: string
+      type: object
+    AdvancedSettingLock:
+      description: When a setting stops being editable.
+      properties:
+        type:
+          description: "When it locks. Today `AFTER_FIRST_DEPLOYMENT` (it can't change\
+            \ after the first deployment) or `ONCE_SET` (once it holds a value, it\
+            \ can't be emptied); more values can appear."
+          type: string
+        reason:
+          description: "The sentence to show, which says why and what to do instead."
+          type: string
+      type: object
     ClusterAnalysisKind:
       enum:
       - COST_RECOMMENDATION
@@ -40288,106 +41931,186 @@ components:
       type: object
     ClusterAdvancedSettings:
       example:
-        aws.eks.efs.performance_mode: generalPurpose
-        envoy.enable_post_quantum_key_exchange: false
-        aws.eks.karpenter.preference_policy: Respect
+        aws.metrics_server.replicas: 9
         aws.eks.enable_efs_addon: false
-        nginx.memory.limit_in_mib: 3
-        envoy.gateway_api.retry.per_try_timeout_seconds: 1
-        nginx.hpa.max_number_instances: 0
-        nginx.vcpu.limit_in_milli_cpu: 9
-        envoy.gateway_api.http_request_timeout_seconds: 0
+        nginx.memory.limit_in_mib: 6
         loki.write.cpu_request_m: 9
-        aws.eks.ec2.metadata_imds: optional
         aws.eks.ec2.metadata_hop_limit: 1
+        aws.eks.enable_pod_identity_addon: true
         database.mysql.allowed_cidrs:
         - database.mysql.allowed_cidrs
         - database.mysql.allowed_cidrs
+        k8s.use_api_gateway: true
         k8s.api.pod_access.enabled: false
-        aws.eks.ec2.ami: AmazonLinux2023
-        envoy.proxy.memory.request_in_mib: 5576
-        aws.vpc.flow_logs_retention_days: 6
-        loki.single_binary.memory_request_mib: 2
-        loki.read.memory_request_mib: 1
-        envoy.proxy.vcpu.request_in_milli_cpu: 2418
+        object_storage.enable_logging: true
+        envoy.proxy.vcpu.request_in_milli_cpu: 178
         network.isolation.disable_all_policies: false
         qovery.static_ip_mode: true
-        load_balancer.size: load_balancer.size
         loki.single_binary.cpu_request_m: 5
-        database.mongodb.allowed_cidrs:
-        - database.mongodb.allowed_cidrs
-        - database.mongodb.allowed_cidrs
-        aws.eks.vpc_cni.enable_pod_security_groups: "false"
-        envoy.proxy.memory.limit_in_mib: 5834
-        loki.backend.memory_request_mib: 1
+        envoy.client_ip_detection.x_forwarded_for.number_trusted_hops: 3
+        envoy.proxy.memory.limit_in_mib: 7271
+        aws.eks.alb_controller.replicas: 9
+        nginx.controller.server_snippet: nginx.controller.server_snippet
+        gcp.vpc.flow_logs_sampling: 0.8774076871421566
         registry.mirroring_mode: Service
         aws.eks.enable_alb_controller: true
+        envoy.gateway_api.http_stream_idle_timeout_seconds: 7
         network.isolation.new_environments_isolated: false
-        network.isolation.allowed_cidrs:
-        - network.isolation.allowed_cidrs
-        - network.isolation.allowed_cidrs
-        - network.isolation.allowed_cidrs
-        - network.isolation.allowed_cidrs
-        - network.isolation.allowed_cidrs
         cluster.zones_count: 2
-        database.postgresql.allowed_cidrs:
-        - database.postgresql.allowed_cidrs
-        - database.postgresql.allowed_cidrs
+        envoy.custom_http_errors:
+        - 4
+        - 4
         storageclass.fast_ssd: storageclass.fast_ssd
-        loki.deployment_mode: single_binary
         envoy.gateway_api.retry.num_retries: 0
-        loki.single_binary.cpu_limit_m: 5
+        envoy.enable_compression: true
         aws.eks.efs.transition_to_ia: AFTER_30_DAYS
+        nginx.controller.http_snippet: nginx.controller.http_snippet
+        aws.eks.encrypt_secrets_kms_key_arn: aws.eks.encrypt_secrets_kms_key_arn
+        k8s.remove_nginx: true
+        envoy.gateway_api.path.disable_merge_slashes: true
         network.isolation.allowed_namespaces:
         - network.isolation.allowed_namespaces
         - network.isolation.allowed_namespaces
         - network.isolation.allowed_namespaces
         - network.isolation.allowed_namespaces
         - network.isolation.allowed_namespaces
+        nginx.controller.enable_client_ip: true
         loki.log_retention_in_week: 1
         loki.read.memory_limit_mib: 1
         loki.backend.cpu_limit_m: 7
-        nginx.hpa.cpu_utilization_percentage_threshold: 3
         loki.backend.memory_limit_mib: 4
+        envoy.client_ip_detection.x_forwarded_for.trusted_cidrs:
+        - envoy.client_ip_detection.x_forwarded_for.trusted_cidrs
+        - envoy.client_ip_detection.x_forwarded_for.trusted_cidrs
         pleco.resources_ttl: 6
+        scaleway.enable_private_network_migration: true
         database.mysql.deny_any_access: true
-        loki.backend.cpu_request_m: 6
         database.redis.allowed_cidrs:
         - database.redis.allowed_cidrs
         - database.redis.allowed_cidrs
         aws.eks.karpenter.private_pool.cpu_manager_policy_static: false
-        aws.vpc.enable_s3_flow_logs: true
+        envoy.default_backend.tag: envoy.default_backend.tag
+        envoy.client_validation.ca_certificates:
+        - ca_crt: ca_crt
+          name: name
+        - ca_crt: ca_crt
+          name: name
+        allow_service_cpu_overcommit: true
         loki.read.cpu_request_m: 7
         registry.image_retention_time: 5
+        envoy.gateway_api.http_max_request_headers_count: 321
+        nginx.controller.limit_request_status_code: 9
+        gcp.gke.authenticator_security_group: gcp.gke.authenticator_security_group
+        dns.coredns.extra_config: dns.coredns.extra_config
+        loki.write.cpu_limit_m: 3
+        envoy.hpa.max_number_instances: 3
+        aws.cloudwatch.eks_logs_retention_days: 0
+        aws.eks.node_iam_policy_arns:
+        - aws.eks.node_iam_policy_arns
+        - aws.eks.node_iam_policy_arns
+        aws.iam.sso_role_arn: aws.iam.sso_role_arn
+        envoy.vcpu.request_in_milli_cpu: 0
+        nginx.controller.log_format_upstream: nginx.controller.log_format_upstream
+        envoy.gateway_api.retry.http_status_codes: envoy.gateway_api.retry.http_status_codes
+        database.postgresql.deny_any_access: true
+        aws.eks.alb_controller.vpa.memory.max_in_mib: 9
+        envoy.gateway_api.http_connection_idle_timeout_seconds: 0
+        nginx.hpa.min_number_instances: 4
+        nginx.default_backend.enabled: true
+        loki.single_binary.memory_limit_mib: 7
+        aws.eks.efs.throughput_mode: elastic
+        k8s.gateway.load_balancer_ip_allocation_ids:
+        - k8s.gateway.load_balancer_ip_allocation_ids
+        - k8s.gateway.load_balancer_ip_allocation_ids
+        aws.eks.efs.performance_mode: generalPurpose
+        envoy.enable_post_quantum_key_exchange: false
+        aws.eks.karpenter.preference_policy: Respect
+        nginx.controller.use_forwarded_headers: true
+        cluster.profile: cluster.profile
+        envoy.gateway_api.retry.per_try_timeout_seconds: 1
+        nginx.hpa.max_number_instances: 7
+        nginx.vcpu.limit_in_milli_cpu: 2
+        envoy.gateway_api.http_request_timeout_seconds: 0
+        aws.eks.ec2.metadata_imds: optional
+        aws.eks.alb_controller.load_balancer_source_ranges:
+        - aws.eks.alb_controller.load_balancer_source_ranges
+        - aws.eks.alb_controller.load_balancer_source_ranges
+        gcp.vpc.enable_flow_logs: true
+        envoy.memory.limit_in_mib: 0
+        aws.eks.ec2.ami: AmazonLinux2023
+        envoy.hpa.min_number_instances: 3
+        envoy.proxy.memory.request_in_mib: 5516
+        aws.vpc.flow_logs_retention_days: 6
+        envoy.vcpu.limit_in_milli_cpu: 7
+        loki.single_binary.memory_request_mib: 2
+        loki.read.memory_request_mib: 1
+        load_balancer.size: load_balancer.size
+        database.mongodb.allowed_cidrs:
+        - database.mongodb.allowed_cidrs
+        - database.mongodb.allowed_cidrs
+        envoy.hpa.memory_average_utilization_percentage_threshold: 6.704019297950036
+        aws.eks.vpc_cni.enable_pod_security_groups: "false"
+        envoy.gateway_api.http_max_stream_duration_seconds: 3
+        nginx.default_backend.image_repository: nginx.default_backend.image_repository
+        loki.backend.memory_request_mib: 1
+        aws.eks.alb_controller.load_balancer_scheme: aws.eks.alb_controller.load_balancer_scheme
+        network.isolation.allowed_cidrs:
+        - network.isolation.allowed_cidrs
+        - network.isolation.allowed_cidrs
+        - network.isolation.allowed_cidrs
+        - network.isolation.allowed_cidrs
+        - network.isolation.allowed_cidrs
+        nginx.default_backend.image_tag: nginx.default_backend.image_tag
+        database.postgresql.allowed_cidrs:
+        - database.postgresql.allowed_cidrs
+        - database.postgresql.allowed_cidrs
+        envoy.gateway_controller.replicas: 7
+        envoy.gateway_api.path.escaped_slashes_action: envoy.gateway_api.path.escaped_slashes_action
+        loki.deployment_mode: single_binary
+        loki.single_binary.cpu_limit_m: 5
+        envoy.hpa.cpu_average_utilization_percentage_threshold: 5.944895607614016
+        envoy.default_backend.enable: true
+        envoy.custom_certificate:
+          tls_key: tls_key
+          tls_crt: tls_crt
+        nginx.hpa.cpu_utilization_percentage_threshold: 1
+        nginx.controller.log_format_escaping: nginx.controller.log_format_escaping
+        loki.backend.cpu_request_m: 6
+        allow_service_ram_overcommit: true
+        aws.vpc.enable_s3_flow_logs: true
         loki.write.memory_limit_mib: 4
-        envoy.gateway_api.http_max_request_headers_count: 375
+        envoy.default_backend.image: envoy.default_backend.image
         nginx.memory.request_in_mib: 6
         aws.vpc.enable_nat_gateway_secondary_eip: true
+        aws.eks.alb_controller.vpa.memory.min_in_mib: 8
         database.mongodb.deny_any_access: true
-        loki.write.cpu_limit_m: 3
-        aws.cloudwatch.eks_logs_retention_days: 0
+        envoy.memory.request_in_mib: 6
+        nginx.controller.compute_full_forwarded_for: true
         aws.iam.admin_group: aws.iam.admin_group
         aws.cloudwatch.eks_logs_types:
         - api
         - api
         aws.eks.vpc_cni.network_policy_log_level: info
-        nginx.vcpu.request_in_milli_cpu: 8
+        nginx.vcpu.request_in_milli_cpu: 1
+        aws.ecr.enable_pull_through_cache: true
         k8s.api.allowed_public_access_cidrs:
         - k8s.api.allowed_public_access_cidrs
         - k8s.api.allowed_public_access_cidrs
-        envoy.gateway_api.retry.http_status_codes: envoy.gateway_api.retry.http_status_codes
+        nginx.controller.enable_compression: true
+        aws.iam.enable_admin_group_sync: true
         cloud_provider.container_registry.tags:
           key: cloud_provider.container_registry.tags
         database.redis.deny_any_access: true
         loki.read.cpu_limit_m: 1
-        database.postgresql.deny_any_access: true
-        envoy.gateway_api.http_connection_idle_timeout_seconds: 0
+        aws.eks.alb_controller.vpa.vcpu.max_in_milli_cpu: 6
         envoy.gateway_api.retry.retry_on: envoy.gateway_api.retry.retry_on
-        nginx.hpa.min_number_instances: 7
-        loki.single_binary.memory_limit_mib: 7
+        nginx.controller.custom_http_errors: nginx.controller.custom_http_errors
+        envoy.log_format: envoy.log_format
         aws.eks.vpc_cni.enable_policy_event_logs: "false"
+        k8s.deploy_api_gateway: true
+        aws.iam.enable_sso: true
         loki.write.memory_request_mib: 2
-        aws.eks.efs.throughput_mode: elastic
+        aws.eks.alb_controller.vpa.vcpu.min_in_milli_cpu: 9
       properties:
         aws.cloudwatch.eks_logs_retention_days:
           description: Set the number of retention days for EKS Cloudwatch logs
@@ -40515,6 +42238,47 @@ components:
           type: boolean
           x-stoplight:
             id: m2nc6klof8mvh
+        aws.eks.alb_controller.replicas:
+          description: |
+            AWS only. Number of replicas of the AWS Load Balancer Controller. At least 1; 2 or more on a production cluster, for high availability.
+            Default: 2.
+          type: integer
+        aws.eks.alb_controller.vpa.vcpu.min_in_milli_cpu:
+          description: |
+            AWS only. Minimum CPU, in millicores, the vertical pod autoscaler gives the AWS Load Balancer Controller. At most `aws.eks.alb_controller.vpa.vcpu.max_in_milli_cpu`.
+            Default: 250.
+          type: integer
+        aws.eks.alb_controller.vpa.vcpu.max_in_milli_cpu:
+          description: |
+            AWS only. Maximum CPU, in millicores, the vertical pod autoscaler gives the AWS Load Balancer Controller. At least `aws.eks.alb_controller.vpa.vcpu.min_in_milli_cpu`.
+            Default: 250.
+          type: integer
+        aws.eks.alb_controller.vpa.memory.min_in_mib:
+          description: |
+            AWS only. Minimum memory, in MiB, the vertical pod autoscaler gives the AWS Load Balancer Controller. At most `aws.eks.alb_controller.vpa.memory.max_in_mib`.
+            Default: 128.
+          type: integer
+        aws.eks.alb_controller.vpa.memory.max_in_mib:
+          description: |
+            AWS only. Maximum memory, in MiB, the vertical pod autoscaler gives the AWS Load Balancer Controller. At least `aws.eks.alb_controller.vpa.memory.min_in_mib`.
+            Default: 128.
+          type: integer
+        aws.eks.alb_controller.load_balancer_source_ranges:
+          description: |
+            AWS only. IP ranges, IPv4 or IPv6 in CIDR notation, allowed to reach the cluster's network load balancer. They apply to every service behind it.
+            A range added to the list must be in canonical form, with no host bits set.
+            Default: an empty list.
+          items:
+            type: string
+          type: array
+        aws.eks.alb_controller.load_balancer_scheme:
+          description: |
+            AWS only. Whether the cluster's load balancer can be reached from the internet:
+              * `internet-facing`: reachable from the internet
+              * `internal`: reachable only from the cluster's VPC, for example for internal tools behind a VPN
+            Changing it replaces the load balancer, with up to a few minutes of downtime.
+            Default: `internet-facing`.
+          type: string
         aws.eks.enable_efs_addon:
           default: false
           description: Enable the AWS EFS CSI driver EKS add-on to provision EFS-backed
@@ -40556,6 +42320,15 @@ components:
         load_balancer.size:
           description: Select the size of the main load_balancer (only effective for
             Scaleway)
+          type: string
+        cluster.profile:
+          description: |
+            Sizing profile of the cluster, which sets its default resource allocation. One of:
+              * `Small`: 3 to 5 nodes, 12 to 20 vCPUs, about 50 to 100 pods (development, staging, small internal tools)
+              * `Medium`: 6 to 10 nodes, 48 to 80 vCPUs, about 200 to 400 pods (most production apps)
+              * `Large`: 11 to 20 nodes, 176 to 320 vCPUs, about 500 to 1,000 pods (high traffic, many microservices)
+              * `ExtraLarge`: more than 20 nodes, 400 vCPUs and 1,000 pods (intensive data processing, AI workloads)
+            Default: `Medium`.
           type: string
         cluster.zones_count:
           default: 3
@@ -40611,8 +42384,23 @@ components:
           items:
             type: string
           type: array
+        aws.iam.enable_admin_group_sync:
+          description: |
+            AWS EKS only. Members of the AWS IAM group `aws.iam.admin_group` become administrators of the cluster. `aws.iam.admin_group` must be set when it is true.
+            Default: true.
+          type: boolean
         aws.iam.admin_group:
           description: AWS IAM group name with cluster access
+          type: string
+        aws.iam.enable_sso:
+          description: |
+            AWS EKS only. Lets IAM users connect to the cluster with AWS SSO, through the role `aws.iam.sso_role_arn`, which must be set when it is true.
+            Default: false.
+          type: boolean
+        aws.iam.sso_role_arn:
+          description: |
+            AWS only. ARN of the SSO role your team connects to the cluster with, when `aws.iam.enable_sso` is true. Don't put credentials in it.
+            Default: empty.
           type: string
         aws.eks.ec2.metadata_imds:
           description: |
@@ -40710,6 +42498,32 @@ components:
           - Respect
           - Ignore
           type: string
+        aws.eks.encrypt_secrets_kms_key_arn:
+          description: |
+            AWS only. ARN of your AWS KMS key, `arn:aws:kms:<region>:<account-id>:key/<key-id>`, that encrypts the cluster's Kubernetes secrets. Don't put credentials in it.
+            Once set, it can't be removed: going back needs a new cluster.
+            Default: empty, no encryption with your own key.
+          type: string
+        aws.eks.enable_pod_identity_addon:
+          description: |
+            AWS EKS only. Turns on the EKS Pod Identity add-on, so pods can get AWS permissions through EKS Pod Identity.
+            Default: false.
+          type: boolean
+        aws.ecr.enable_pull_through_cache:
+          description: |
+            AWS EKS with Karpenter only. Caches the public ECR images of the Qovery-managed infrastructure components in the private ECR registry of the cluster's AWS account and region, so nodes pull less through the NAT gateway.
+            On a VPC managed by Qovery, the cluster must use NAT gateways.
+            Default: false.
+          type: boolean
+        aws.eks.node_iam_policy_arns:
+          description: |
+            AWS EKS only. Customer-managed IAM policies attached to the Qovery-managed EKS worker and Karpenter node roles, each listed once as an ARN: `arn:<aws-partition>:iam::<account-id>:policy/<name>`.
+            Qovery manages the attachments across cluster updates; you create and manage the policies in your AWS account. Nodes using either role get their permissions, and so do pods that use the node's role: scope each policy to what those nodes need.
+            Don't put credentials in it.
+            Default: an empty list.
+          items:
+            type: string
+          type: array
         pleco.resources_ttl:
           deprecated: true
           type: integer
@@ -40727,6 +42541,82 @@ components:
         nginx.memory.limit_in_mib:
           description: memory limit in MiB
           type: integer
+        k8s.use_api_gateway:
+          description: |
+            Sends the cluster's traffic through Envoy Gateway (Gateway API) instead of the NGINX ingress controller. Requires `k8s.deploy_api_gateway` set to true.
+            Turning it on can cause 30 seconds to 3 minutes of downtime on custom domains while DNS propagates. New services are then exposed through Envoy Gateway; NGINX stays deployed, but routes nothing.
+            Default: false; Qovery sets it to true when it creates a cluster.
+          type: boolean
+        k8s.deploy_api_gateway:
+          description: |
+            Deploys Envoy Gateway (Gateway API) on the cluster next to the NGINX ingress controller: both run, and services also get a URL served by Envoy Gateway.
+            Default: false; Qovery sets it to true when it creates a cluster.
+          type: boolean
+        k8s.remove_nginx:
+          description: |
+            Uninstalls the NGINX ingress controller, once all the traffic goes through Envoy Gateway.
+            Default: false; Qovery sets it to true when it creates a cluster.
+          type: boolean
+        k8s.gateway.load_balancer_ip_allocation_ids:
+          description: |
+            Static public IPs that you own, for the load balancer of the cluster's Envoy Gateway. Qovery maps them to the cloud provider's Kubernetes Service annotations. Each value is non-empty and listed once:
+              * AWS EKS: up to 3 Elastic IP allocation IDs (`eipalloc-...`)
+              * GCP GKE: up to 2 address resource names, for single or dual stack
+              * Azure AKS: up to 2 IP addresses without a prefix length, one IPv4 and one IPv6
+              * Scaleway Kapsule: up to 2 IP IDs (UUIDs)
+            Refused on other cluster kinds. Changing it can recreate the Service and the cloud load balancer before the new IPs are used: plan a maintenance window, for tens of seconds to a few minutes of downtime.
+            Don't put credentials in it.
+            Default: an empty list.
+          items:
+            type: string
+          type: array
+        envoy.hpa.cpu_average_utilization_percentage_threshold:
+          description: |
+            Average CPU use of the Envoy proxies that serve the cluster's traffic above which the horizontal pod autoscaler adds proxies. A fraction from 0.0 to 1.0: 0.8 means 80 %.
+            Default: null, not set.
+          nullable: true
+          type: number
+        envoy.hpa.memory_average_utilization_percentage_threshold:
+          description: |
+            Average memory use of the Envoy proxies that serve the cluster's traffic above which the horizontal pod autoscaler adds proxies. A fraction from 0.0 to 1.0: 0.8 means 80 %.
+            Default: null, not set.
+          nullable: true
+          type: number
+        envoy.hpa.min_number_instances:
+          description: |
+            Minimum number of Envoy proxies that serve the cluster's traffic, even when traffic is low. At least 1, and at most `envoy.hpa.max_number_instances`. For example 2, so that one can fail, or 3, one per zone on 3 zones.
+            Default: 2; Qovery sets it to 1 when it creates a non-production cluster.
+          type: integer
+        envoy.hpa.max_number_instances:
+          description: |
+            Maximum number of Envoy proxies that serve the cluster's traffic, even at peak. At least 1, and at least `envoy.hpa.min_number_instances`.
+            Default: 25.
+          type: integer
+        envoy.gateway_controller.replicas:
+          description: |
+            Number of replicas of the Envoy Gateway controller, which carries the gateway's configuration, not your traffic. At least 1.
+            Default: 2; Qovery sets it to 1 when it creates a non-production cluster.
+          type: integer
+        envoy.vcpu.request_in_milli_cpu:
+          description: |
+            CPU request, in millicores, of each Envoy Gateway controller pod, which carries the gateway's configuration, not your traffic. Not negative, at most `envoy.vcpu.limit_in_milli_cpu`, and at least 500 on GKE.
+            Default: 250; Qovery sets it to 500 when it creates a GKE cluster.
+          type: integer
+        envoy.vcpu.limit_in_milli_cpu:
+          description: |
+            CPU limit, in millicores, of each Envoy Gateway controller pod, which carries the gateway's configuration, not your traffic. At least `envoy.vcpu.request_in_milli_cpu`.
+            Default: 250; Qovery sets it to 500 when it creates a GKE cluster.
+          type: integer
+        envoy.memory.request_in_mib:
+          description: |
+            Memory request, in MiB, of each Envoy Gateway controller pod, which carries the gateway's configuration, not your traffic. Not negative, and at most `envoy.memory.limit_in_mib`.
+            Default: 768.
+          type: integer
+        envoy.memory.limit_in_mib:
+          description: |
+            Memory limit, in MiB, of each Envoy Gateway controller pod, which carries the gateway's configuration, not your traffic. At least `envoy.memory.request_in_mib`.
+            Default: 768.
+          type: integer
         envoy.gateway_api.http_request_timeout_seconds:
           description: Sets the default request timeout (in seconds) applied to Gateway
             API routes when the service does not override it.
@@ -40737,6 +42627,20 @@ components:
           description: Sets the default idle connection timeout (in seconds) applied
             to Gateway API routes when the service does not override it.
           minimum: 0
+          nullable: true
+          type: integer
+        envoy.gateway_api.http_stream_idle_timeout_seconds:
+          description: |
+            Stream idle timeout, in seconds, of the cluster's Envoy Gateway (Envoy `stream_idle_timeout`): a stream, such as a WebSocket or live updates, is closed when no data goes through it for this long. Not negative.
+            After a change, redeploy the cluster's services to apply it.
+            Default: null: Qovery sets none, and Envoy Gateway's default applies.
+          nullable: true
+          type: integer
+        envoy.gateway_api.http_max_stream_duration_seconds:
+          description: |
+            Default maximum stream duration, in seconds, applied to Gateway API routes when the service does not override it with `network.gateway_api.http_max_stream_duration_seconds` (Envoy `max_stream_duration`): a stream is closed after this long, even when it is in use. Not negative.
+            After a change, redeploy the cluster's services to apply it.
+            Default: null: Qovery sets none, and Envoy Gateway's default applies.
           nullable: true
           type: integer
         envoy.gateway_api.retry.num_retries:
@@ -40774,6 +42678,65 @@ components:
           minimum: 100
           nullable: true
           type: integer
+        envoy.gateway_api.path.disable_merge_slashes:
+          description: |
+            When true, the cluster's Envoy Gateway keeps repeated slashes in request paths, such as `//`, instead of merging them into one.
+            Default: false.
+          type: boolean
+        envoy.gateway_api.path.escaped_slashes_action:
+          description: |
+            What the cluster's Envoy Gateway does with escaped slashes and backslashes in request paths (`%2F`, `%2f`, `%5C`, `%5c`), for example `/files/a%2Fb`. One of:
+              * `KeepUnchanged`: the service receives `/files/a%2Fb`, for apps that rely on encoded slashes
+              * `UnescapeAndForward`: the service receives `/files/a/b`, with no redirect
+              * `UnescapeAndRedirect`: the visitor is redirected to `/files/a/b`
+              * `RejectRequest`: the gateway refuses the request with an error
+            Default: `UnescapeAndRedirect`.
+          type: string
+        envoy.client_ip_detection.x_forwarded_for.number_trusted_hops:
+          description: |
+            Number of proxies in front of the cluster's Envoy Gateway, such as a CDN or a firewall, trusted in the `X-Forwarded-For` header, so services see the visitor's IP: for example 1 behind a CDN, 2 behind a CDN and a firewall. Not negative.
+            Can't be set together with `envoy.client_ip_detection.x_forwarded_for.trusted_cidrs`: set only one of them.
+            Default: null, no proxy in front.
+          nullable: true
+          type: integer
+        envoy.client_ip_detection.x_forwarded_for.trusted_cidrs:
+          description: |
+            IP ranges, IPv4 or IPv6 in CIDR notation, of the proxies in front of the cluster's Envoy Gateway, used to find the visitor's IP in the `X-Forwarded-For` header.
+            Can't be set together with `envoy.client_ip_detection.x_forwarded_for.number_trusted_hops`: set only one of them.
+            Default: an empty list.
+          items:
+            type: string
+          type: array
+        envoy.client_validation.ca_certificates:
+          description: |
+            CA certificates that client certificates must be signed by to connect to the cluster's shared Envoy Gateway listener (mTLS), for example for a CDN's authenticated origin pulls. Qovery keeps each one in a Kubernetes Secret of the `qovery` namespace. Each name is used once.
+            An entry holds CA certificates only: never put a private key in it.
+            Default: an empty list.
+          items:
+            $ref: '#/components/schemas/EnvoyClientValidationCaCertificate'
+          type: array
+        envoy.log_format:
+          description: |
+            Format of the cluster's Envoy Gateway access logs: a JSON object, sent as a string, of Envoy command operators. Keep these two fields, or Qovery can't tie the logs to services and environments:
+              * `"qovery_com_associated_service_id": "%DYNAMIC_METADATA(envoy.lb:qovery_com_associated_service_id)%"`
+              * `"qovery_com_environment_id": "%DYNAMIC_METADATA(envoy.lb:qovery_com_environment_id)%"`
+            Don't put credentials in it.
+            Default: null, not set.
+          nullable: true
+          type: string
+        envoy.custom_http_errors:
+          description: |
+            HTTP status codes, from 100 to 599, for which the cluster's Envoy Gateway serves its own built-in error page instead of the service's answer.
+            Default: null, not set.
+          items:
+            type: integer
+          nullable: true
+          type: array
+        envoy.enable_compression:
+          description: |
+            Compresses HTTP responses in the cluster's Envoy Gateway, to cut bandwidth.
+            Default: true.
+          type: boolean
         envoy.enable_post_quantum_key_exchange:
           default: false
           description: |
@@ -40783,6 +42746,25 @@ components:
             Changing it makes long-lived connections (WebSocket, gRPC, SSE) on the affected listeners reconnect once.
             Not available on catalog-managed clusters: the key is not returned and is not kept if sent.
           type: boolean
+        envoy.default_backend.enable:
+          description: |
+            Turns on the default backend of the cluster's Envoy Gateway, which serves a page to requests that match no route: a generic error page, or your own with `envoy.default_backend.image` and `envoy.default_backend.tag`.
+            Default: false.
+          type: boolean
+        envoy.default_backend.image:
+          description: |
+            Container image of the Envoy Gateway default backend (`envoy.default_backend.enable`), to serve your own page to requests that match no route. Don't put credentials in it.
+            Default: null, not set.
+          nullable: true
+          type: string
+        envoy.default_backend.tag:
+          description: |
+            Tag of the image `envoy.default_backend.image`. Don't put credentials in it.
+            Default: null, not set.
+          nullable: true
+          type: string
+        envoy.custom_certificate:
+          $ref: '#/components/schemas/ClusterAdvancedSettings_envoy_custom_certificate'
         envoy.proxy.vcpu.request_in_milli_cpu:
           description: |
             CPU request, in millicores, of each Envoy proxy behind the cluster's public gateway. It sizes neither the Envoy Gateway controller (`envoy.vcpu.*`) nor any other Gateway.
@@ -40826,6 +42808,113 @@ components:
         nginx.hpa.max_number_instances:
           description: hpa maximum number of instances
           type: integer
+        nginx.controller.enable_client_ip:
+          description: |
+            NGINX ingress controller: turns on the `ngx_http_realip_module` module, to get the real client IP address.
+            Default: false.
+          type: boolean
+        nginx.controller.use_forwarded_headers:
+          description: |
+            NGINX ingress controller: passes the incoming `X-Forwarded-For` header upstream (NGINX `use-forwarded-headers`).
+            Default: false.
+          type: boolean
+        nginx.controller.compute_full_forwarded_for:
+          description: |
+            NGINX ingress controller: appends the remote address to the `X-Forwarded-For` header instead of replacing it (NGINX `compute-full-forwarded-for`).
+            Default: false.
+          type: boolean
+        nginx.controller.log_format_upstream:
+          description: |
+            NGINX ingress controller: access log format (NGINX `log-format-upstream`). Don't put credentials in it.
+            Default: null, not set.
+          nullable: true
+          type: string
+        nginx.controller.log_format_escaping:
+          description: |
+            NGINX ingress controller: escaping of the access log format (NGINX `log-format-escaping`), one of `Default`, `None` or `JSON`.
+            Default: `Default`.
+          type: string
+        nginx.controller.http_snippet:
+          description: |
+            NGINX ingress controller: configuration added at `http` level (NGINX `http-snippet`), for every service of the cluster, for example rate limiting. Don't put credentials in it.
+            Default: null, not set.
+          nullable: true
+          type: string
+        nginx.controller.server_snippet:
+          description: |
+            NGINX ingress controller: configuration added at `server` level (NGINX `server-snippet`). Don't put credentials in it.
+            Default: null, not set.
+          nullable: true
+          type: string
+        nginx.controller.limit_request_status_code:
+          description: |
+            NGINX ingress controller: HTTP status code, from 100 to 599, answered to requests over a rate limit (NGINX `limit-req-status-code`), commonly 429 (Too Many Requests).
+            Default: null, not set.
+          nullable: true
+          type: integer
+        nginx.controller.custom_http_errors:
+          description: |
+            NGINX ingress controller: HTTP status codes for which NGINX serves its own error pages (NGINX `custom-http-errors`), comma-separated in one text, for example `"404,503"`.
+            Default: null, not set.
+          nullable: true
+          type: string
+        nginx.controller.enable_compression:
+          description: |
+            NGINX ingress controller: compresses HTTP responses with Brotli. When false, responses are not compressed, which uses more bandwidth and less CPU.
+            Default: true.
+          type: boolean
+        nginx.default_backend.enabled:
+          description: |
+            NGINX ingress controller: turns on its default backend. Without your own image (`nginx.default_backend.image_repository` and `nginx.default_backend.image_tag`), the cluster needs nodes with the amd64 architecture.
+            Default: null, not set.
+          nullable: true
+          type: boolean
+        nginx.default_backend.image_repository:
+          description: |
+            NGINX ingress controller: image repository of its default backend. Don't put credentials in it.
+            Default: null, not set.
+          nullable: true
+          type: string
+        nginx.default_backend.image_tag:
+          description: |
+            NGINX ingress controller: image tag of its default backend. Don't put credentials in it.
+            Default: null, not set.
+          nullable: true
+          type: string
+        scaleway.enable_private_network_migration:
+          description: |
+            Scaleway only. When true, the cluster's next deploy gives it a Scaleway private network, also when it was created without one.
+            Default: false.
+          type: boolean
+        allow_service_ram_overcommit:
+          description: |
+            Lets the cluster's services set a memory limit above their memory request, with the service setting `resources.override.limit.ram_in_mib`, so their pods can use spare memory on their node.
+            A pod over its memory limit is killed (OOM), and a node can become unstable when several pods go over their requests at once.
+            Default: false.
+          type: boolean
+        allow_service_cpu_overcommit:
+          description: |
+            Lets the cluster's services set a CPU limit above their CPU request, or no CPU limit with -1, with the service setting `resources.override.limit.cpu_in_milli`, so their pods can use spare CPU on their node.
+            Under pressure, this can throttle the CPU and make latency unpredictable.
+            Default: false.
+          type: boolean
+        gcp.vpc.enable_flow_logs:
+          description: |
+            GCP only. Turns on flow logs on each subnetwork of the cluster's VPC, which record the traffic going in and out of it.
+            Default: false.
+          type: boolean
+        gcp.vpc.flow_logs_sampling:
+          description: |
+            GCP only. Share of the traffic the VPC flow logs record (`gcp.vpc.enable_flow_logs`). A fraction from 0.0 to 1.0: 0.8 means 80 %, 0 records nothing, 1 records everything.
+            Default: 0.0.
+          type: number
+        gcp.gke.authenticator_security_group:
+          description: |
+            GCP GKE only. The Google group, `gke-security-groups@<your-domain>`, whose members can be given access to the cluster with Kubernetes roles. Don't put credentials in it.
+            When null or empty: if Qovery had set a group on the deployed cluster, it turns the group off; otherwise it leaves the cluster's group as it is.
+            Default: null.
+          nullable: true
+          type: string
         storageclass.fast_ssd:
           description: storage class name to use to provision pvc
           type: string
@@ -40855,6 +42944,22 @@ components:
             Laptops must reach the cluster's API endpoint: see `qovery.static_ip_mode` and `k8s.api.allowed_public_access_cidrs`.
             When false or absent, `POST /service/{serviceId}/podAccessCredential` answers 409 with reason `setting_off` (`flag_off` first, when the organization doesn't have direct pod access), and every shell and port-forward goes through the relay.
           type: boolean
+        object_storage.enable_logging:
+          description: |
+            AWS, GCP and Azure only. Logs the access to the cluster's buckets into a `<bucket>-log` bucket.
+            Default: false.
+          type: boolean
+        dns.coredns.extra_config:
+          description: |
+            AWS, Scaleway and Azure only. Configuration appended to the cluster's CoreDNS Corefile, to change how names are resolved inside the cluster, for example to forward some domains to your own DNS servers. Don't put credentials in it.
+            Default: null, not set.
+          nullable: true
+          type: string
+        aws.metrics_server.replicas:
+          description: |
+            AWS only. Number of replicas of the metrics server, which autoscaling depends on. At least 1; 2 or more on a production cluster, for high availability.
+            Default: 1.
+          type: integer
         network.isolation.new_environments_isolated:
           default: false
           description: |
@@ -40902,6 +43007,42 @@ components:
             type: string
           maxItems: 50
           type: array
+      type: object
+    EnvoyCustomCertificate:
+      description: "A TLS certificate and its private key, that the cluster's Envoy\
+        \ Gateway serves HTTPS traffic with."
+      properties:
+        tls_crt:
+          description: "The certificate chain, PEM encoded."
+          type: string
+        tls_key:
+          description: |
+            The certificate's private key, PEM encoded. A secret: never log it or show it.
+            A 409 of the advanced settings PATCH shows it as its `sha256:` fingerprint. In the PATCH's `expected`, it can be the private key or that fingerprint; in its `changes`, only the private key: a fingerprint is refused.
+          format: password
+          type: string
+      required:
+      - tls_crt
+      - tls_key
+      type: object
+    EnvoyClientValidationCaCertificate:
+      description: A CA certificate the cluster's Envoy Gateway validates client certificates
+        with. It never holds a private key.
+      example:
+        ca_crt: ca_crt
+        name: name
+      properties:
+        name:
+          description: |
+            Name of the certificate, used once in the list. A Kubernetes DNS-1123 label of at most 39 characters: lowercase letters, digits and `-`, starting and ending with a letter or a digit. Qovery prefixes it with `envoy-client-validation-` to name its Kubernetes Secret.
+          type: string
+        ca_crt:
+          description: "The CA certificate, or a bundle of them, PEM encoded. Never\
+            \ a private key."
+          type: string
+      required:
+      - ca_crt
+      - name
       type: object
     Commit:
       example:
@@ -40999,44 +43140,89 @@ components:
       example:
         deployment.affinity.node.required:
           key: deployment.affinity.node.required
-        network.ingress.send_timeout_seconds: 9
-        deployment.antiaffinity.pod: Preferred
-        network.ingress.proxy_send_timeout_seconds: 2
-        deployment.update_strategy.type: RollingUpdate
-        hpa.memory.average_utilization_percent: 4
         deployment.update_strategy.rolling_update.max_surge_percent: 1
         network.ingress.keepalive_time_seconds: 2
+        network.gateway_api.circuit_breaker.max_parallel_requests: 9
+        network.gateway_api.cors_allow_methods: network.gateway_api.cors_allow_methods
         deployment.termination_grace_period_seconds: 0
         network.ingress.grpc_send_timeout_seconds: 7
         network.gateway_api.retry.retry_on: network.gateway_api.retry.retry_on
         network.ingress.denylist_source_range: network.ingress.denylist_source_range
+        network.ingress.nginx_custom_http_errors: network.ingress.nginx_custom_http_errors
         network.gateway_api.retry.num_retries: 0
         deployment.custom_domain_check_enabled: true
         network.ingress.enable_cors: true
-        network.ingress.enable_sticky_session: true
         security.automount_service_account_token: true
-        network.ingress.whitelist_source_range: network.ingress.whitelist_source_range
         network.ingress.proxy_request_buffering: network.ingress.proxy_request_buffering
+        network.gateway_api.tcp_keepalive_interval_seconds: 8
+        network.dns.ndots: 6
+        network.gateway_api.enable_sticky_session: true
+        network.gateway_api.proxy_set_headers:
+          key: network.gateway_api.proxy_set_headers
         network.ingress.basic_auth_env_var: network.ingress.basic_auth_env_var
         network.ingress.proxy_body_size_mb: 5
-        network.gateway_api.http_connection_idle_timeout_seconds: 0
         network.gateway_api.retry.per_try_timeout_seconds: 1
-        deployment.topology_spread.zone: Disabled
-        network.ingress.force_ssl_redirect: true
         network.ingress.cors_allow_headers: network.ingress.cors_allow_headers
-        hpa.cpu.average_utilization_percent: 1
         network.ingress.keepalive_timeout_seconds: 7
         network.ingress.proxy_connect_timeout_seconds: 3
-        network.ingress.proxy_buffering: network.ingress.proxy_buffering
+        network.ingress.nginx_limit_burst_multiplier: 6
         network.ingress.proxy_buffer_size_kb: 5
         network.ingress.proxy_read_timeout_seconds: 4
+        network.ingress.nginx_limit_rpm: 1
+        network.gateway_api.add_headers:
+          key: network.gateway_api.add_headers
+        network.gateway_api.circuit_breaker.max_connections: 5
+        network.ingress.nginx_limit_rps: 1
+        network.ingress.nginx_limit_connections: 7
         network.gateway_api.http_request_timeout_seconds: 0
-        network.ingress.grpc_read_timeout_seconds: 1
         security.read_only_root_filesystem: true
         deployment.update_strategy.rolling_update.max_unavailable_percent: 6
         network.gateway_api.retry.http_status_codes: network.gateway_api.retry.http_status_codes
-        security.service_account_name: security.service_account_name
+        resources.override.limit.cpu_in_milli: 6
         network.ingress.cors_allow_origin: network.ingress.cors_allow_origin
+        network.ingress.nginx_controller_configuration_snippet: network.ingress.nginx_controller_configuration_snippet
+        network.gateway_api.force_ssl_redirect: true
+        network.ingress.send_timeout_seconds: 9
+        deployment.lifecycle.pre_stop_exec_command:
+        - deployment.lifecycle.pre_stop_exec_command
+        - deployment.lifecycle.pre_stop_exec_command
+        deployment.antiaffinity.pod: Preferred
+        network.ingress.proxy_send_timeout_seconds: 2
+        network.gateway_api.circuit_breaker.max_pending_requests: 9
+        network.gateway_api.tcp_keepalive_idle_time_seconds: 6
+        deployment.lifecycle.post_start_exec_command:
+        - deployment.lifecycle.post_start_exec_command
+        - deployment.lifecycle.post_start_exec_command
+        network.gateway_api.route_limit_rps: 4
+        deployment.update_strategy.type: RollingUpdate
+        network.gateway_api.denylist_source_range: network.gateway_api.denylist_source_range
+        network.ingress.proxy_set_headers:
+          key: network.ingress.proxy_set_headers
+        hpa.memory.average_utilization_percent: 6
+        network.ingress.add_headers:
+          key: network.ingress.add_headers
+        network.gateway_api.route_limit_rpm: 1
+        network.gateway_api.route_limit_source_cidrs: network.gateway_api.route_limit_source_cidrs
+        network.ingress.enable_sticky_session: true
+        resources.override.limit.ram_in_mib: 5
+        network.ingress.whitelist_source_range: network.ingress.whitelist_source_range
+        network.gateway_api.cors_allow_origin: network.gateway_api.cors_allow_origin
+        network.gateway_api.basic_auth_env_var: network.gateway_api.basic_auth_env_var
+        network.gateway_api.enable_cors: true
+        network.gateway_api.http_connection_idle_timeout_seconds: 0
+        network.gateway_api.whitelist_source_range: network.gateway_api.whitelist_source_range
+        deployment.topology_spread.zone: Disabled
+        network.ingress.force_ssl_redirect: true
+        hpa.cpu.average_utilization_percent: 2
+        network.gateway_api.cors_allow_headers: network.gateway_api.cors_allow_headers
+        network.gateway_api.http_max_stream_duration_seconds: 3
+        network.ingress.proxy_buffering: network.ingress.proxy_buffering
+        network.ingress.nginx_controller_server_snippet: network.ingress.nginx_controller_server_snippet
+        network.gateway_api.custom_http_errors: network.gateway_api.custom_http_errors
+        network.ingress.grpc_read_timeout_seconds: 1
+        network.gateway_api.route_limit_headers: network.gateway_api.route_limit_headers
+        security.service_account_name: security.service_account_name
+        network.gateway_api.sticky_session_type: network.gateway_api.sticky_session_type
         network.ingress.extra_headers: "{\"X-Frame-Options\":\"DENY \",\"X-Content-Type-Options\"\
           :\"nosniff\"}"
         network.ingress.cors_allow_methods: network.ingress.cors_allow_methods
@@ -41093,6 +43279,30 @@ components:
           description: Define the percentage of the maximum number of pods that can
             be created over the desired number of pods
           type: integer
+        deployment.lifecycle.post_start_exec_command:
+          description: |
+            A command run in the container right after it starts, as a list of arguments (for
+            example `["/bin/sh", "-c", "touch /tmp/started"]`). It runs next to the main process and
+            doesn't hold back traffic by itself. Empty (the default): no command.
+
+            Don't put credentials in it: it is stored and returned as written to everyone who can
+            read this service.
+          items:
+            type: string
+          type: array
+        deployment.lifecycle.pre_stop_exec_command:
+          description: |
+            A command run in the container before Kubernetes stops it (scale-down, deployment, node
+            drain), as a list of arguments, to let the service drain its requests and close its
+            connections. It must end within `deployment.termination_grace_period_seconds`, or
+            Kubernetes kills the pod first. Defaults to `["/bin/sh", "-c", "sleep 15"]`, which gives
+            traffic 15 seconds to move away. Empty: no command.
+
+            Don't put credentials in it: it is stored and returned as written to everyone who can
+            read this service.
+          items:
+            type: string
+          type: array
         network.ingress.proxy_body_size_mb:
           type: integer
         network.ingress.force_ssl_redirect:
@@ -41167,6 +43377,235 @@ components:
           example: "{\"X-Frame-Options\":\"DENY \",\"X-Content-Type-Options\":\"nosniff\"\
             }"
           type: string
+        network.ingress.add_headers:
+          additionalProperties:
+            type: string
+          description: |
+            An NGINX ingress setting: the headers added to every response sent to visitors, header
+            name to value, such as `X-Frame-Options` or `Content-Security-Policy`. Defaults to `{}`.
+
+            Don't put credentials in it: it is stored and returned as written to everyone who can
+            read this service.
+          type: object
+        network.ingress.proxy_set_headers:
+          additionalProperties:
+            type: string
+          description: |
+            An NGINX ingress setting: the headers set on every request forwarded to the service,
+            header name to value. Defaults to `{}`.
+
+            Don't put credentials in it: it is stored and returned as written to everyone who can
+            read this service.
+          type: object
+        network.ingress.nginx_limit_rpm:
+          description: |
+            An NGINX ingress setting: the rate limit, in requests per minute. `null` (the default):
+            no limit.
+          nullable: true
+          type: integer
+        network.ingress.nginx_limit_rps:
+          description: |
+            An NGINX ingress setting: the rate limit, in requests per second. `null` (the default):
+            no limit.
+          nullable: true
+          type: integer
+        network.ingress.nginx_limit_burst_multiplier:
+          description: |
+            An NGINX ingress setting: the burst size of the rate limits, as a multiple of
+            `network.ingress.nginx_limit_rps` or `network.ingress.nginx_limit_rpm`: how many
+            requests over the limit a client may send in a short burst. `null` (the default):
+            NGINX's default.
+          nullable: true
+          type: integer
+        network.ingress.nginx_limit_connections:
+          description: |
+            An NGINX ingress setting: the most connections open at once from one IP address. `null`
+            (the default): no limit.
+          nullable: true
+          type: integer
+        network.ingress.nginx_controller_server_snippet:
+          description: |
+            An NGINX ingress setting: NGINX configuration added to the `server` block of the
+            service's ingress, which NGINX runs as written. `null` (the default): none.
+
+            Changing it needs the admin permission on the project and on the cluster, otherwise the
+            API answers 403.
+
+            Don't put credentials in it: it is stored and returned as written to everyone who can
+            read this service.
+          nullable: true
+          type: string
+        network.ingress.nginx_controller_configuration_snippet:
+          description: |
+            An NGINX ingress setting: NGINX configuration added to the `location` block of the
+            service's ingress, which NGINX runs as written. `null` (the default): none.
+
+            Changing it needs the admin permission on the project and on the cluster, otherwise the
+            API answers 403.
+
+            Don't put credentials in it: it is stored and returned as written to everyone who can
+            read this service.
+          nullable: true
+          type: string
+        network.ingress.nginx_custom_http_errors:
+          description: |
+            An NGINX ingress setting: the HTTP status codes, from 100 to 599 and separated by
+            commas, for which NGINX serves its own error page instead of the service's response.
+            `null` (the default): none.
+          nullable: true
+          type: string
+        network.gateway_api.enable_sticky_session:
+          description: |
+            Sends every request of a visitor to the same instance (session affinity) through the
+            Gateway API route. `network.gateway_api.sticky_session_type` sets how a visitor is
+            recognised. Defaults to false.
+          type: boolean
+        network.gateway_api.sticky_session_type:
+          description: |
+            How the Gateway API route recognises a visitor when
+            `network.gateway_api.enable_sticky_session` is true: `Cookie` (the gateway sets a cookie
+            in the browser), `SourceIP` (visitors behind the same address share an instance), or a
+            request header, written `{"Header":{"name":"X-Header"}}`. A bare header name, as older
+            settings hold it, is read as a header too. Defaults to `Cookie`.
+          type: string
+        network.gateway_api.force_ssl_redirect:
+          description: |
+            Redirects every HTTP request to its HTTPS URL with a 301 through the Gateway API route.
+            Defaults to true.
+          type: boolean
+        network.gateway_api.enable_cors:
+          description: |
+            Adds CORS headers to the responses of the Gateway API route, from
+            `network.gateway_api.cors_allow_origin`, `network.gateway_api.cors_allow_methods` and
+            `network.gateway_api.cors_allow_headers`, so that websites on other domains can call the
+            service from a browser. Defaults to false.
+          type: boolean
+        network.gateway_api.cors_allow_origin:
+          description: |
+            The origins allowed to call the service from a browser when
+            `network.gateway_api.enable_cors` is true, separated by commas: the
+            `Access-Control-Allow-Origin` header. Defaults to `*`, every origin. Don't put
+            credentials in it.
+          type: string
+        network.gateway_api.cors_allow_methods:
+          description: |
+            The HTTP methods allowed in cross-origin requests when `network.gateway_api.enable_cors`
+            is true, separated by commas: the `Access-Control-Allow-Methods` header. Defaults to
+            `GET, PUT, POST, DELETE, PATCH, OPTIONS`. Don't put credentials in it.
+          type: string
+        network.gateway_api.cors_allow_headers:
+          description: |
+            The request headers allowed in cross-origin requests when
+            `network.gateway_api.enable_cors` is true, separated by commas: the
+            `Access-Control-Allow-Headers` header. Defaults to
+            `DNT,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization`.
+            Don't put credentials in it.
+          type: string
+        network.gateway_api.whitelist_source_range:
+          description: |
+            The IPv4 or IPv6 addresses or CIDR ranges allowed to reach the service through the
+            Gateway API route, separated by commas: every other source is refused. Defaults to
+            `0.0.0.0/0, ::/0`, everyone. Empty: everyone.
+          type: string
+        network.gateway_api.denylist_source_range:
+          description: |
+            The IPv4 or IPv6 addresses or CIDR ranges refused by the Gateway API route, separated by
+            commas: every other source is allowed. Empty (the default): nobody is refused.
+          type: string
+        network.gateway_api.basic_auth_env_var:
+          description: |
+            The name of an environment variable of the service that holds the users of HTTP basic
+            authentication on the Gateway API route, as plain `htpasswd` content (not base64), one
+            `username:{SHA}...` entry per line. Visitors must then give a user name and a password.
+            Empty (the default): no password.
+
+            It names the variable and never holds credentials: put the `htpasswd` content in a
+            secret variable of the service.
+          type: string
+        network.gateway_api.route_limit_rpm:
+          description: |
+            The most requests per minute the service accepts through the Gateway API route: the
+            others get a 429. `null` (the default) or 0: no limit.
+          nullable: true
+          type: integer
+        network.gateway_api.route_limit_rps:
+          description: |
+            The most requests per second the service accepts through the Gateway API route: the
+            others get a 429. `null` (the default) or 0: no limit.
+          nullable: true
+          type: integer
+        network.gateway_api.route_limit_source_cidrs:
+          description: |
+            The IPv4 or IPv6 addresses or CIDR ranges that `network.gateway_api.route_limit_rpm` and
+            `network.gateway_api.route_limit_rps` apply to, separated by commas: traffic from other
+            sources isn't limited. Empty (the default): the limits apply to every visitor.
+          type: string
+        network.gateway_api.route_limit_headers:
+          description: |
+            The request headers, separated by commas, whose values
+            `network.gateway_api.route_limit_rpm` and `network.gateway_api.route_limit_rps` count
+            requests by (for example the header that carries an API key), instead of the source IP
+            address. Empty (the default): counted by source IP address. Don't put credentials in it.
+          type: string
+        network.gateway_api.add_headers:
+          additionalProperties:
+            type: string
+          description: |
+            The headers added to every response the Gateway API route sends to visitors, header name
+            to value. Names use `[-a-zA-Z0-9]` only, values printable ASCII characters. Defaults to
+            `{}`.
+
+            Don't put credentials in it: it is stored and returned as written to everyone who can
+            read this service.
+          type: object
+        network.gateway_api.proxy_set_headers:
+          additionalProperties:
+            type: string
+          description: |
+            The headers set on every request the Gateway API route forwards to the service, header
+            name to value: each replaces a header of the same name. Names use `[-a-zA-Z0-9]` only,
+            values printable ASCII characters. Defaults to `{}`.
+
+            Don't put credentials in it: it is stored and returned as written to everyone who can
+            read this service.
+          type: object
+        network.gateway_api.custom_http_errors:
+          description: |
+            The HTTP status codes, from 100 to 599 and separated by commas, for which the Gateway
+            API route serves its own error page instead of the service's response. `null` (the
+            default): none.
+          nullable: true
+          type: string
+        network.gateway_api.circuit_breaker.max_connections:
+          description: |
+            The most connections open at once from the Gateway API route to all the instances of the
+            service: new ones get a 503. `null` (the default) or 0: no limit.
+          nullable: true
+          type: integer
+        network.gateway_api.circuit_breaker.max_pending_requests:
+          description: |
+            The most requests the Gateway API route holds while they wait for a connection to the
+            service: new ones get a 503. `null` (the default) or 0: no limit.
+          nullable: true
+          type: integer
+        network.gateway_api.circuit_breaker.max_parallel_requests:
+          description: |
+            The most requests, active and waiting, the Gateway API route has open at once to the
+            service: new ones get a 503. `null` (the default) or 0: no limit.
+          nullable: true
+          type: integer
+        network.gateway_api.tcp_keepalive_idle_time_seconds:
+          description: |
+            How long, in seconds, a connection from the Gateway API route to the service stays idle
+            before the first TCP keepalive probe. `null` (the default) or 0: the gateway's default.
+          nullable: true
+          type: integer
+        network.gateway_api.tcp_keepalive_interval_seconds:
+          description: |
+            The time, in seconds, between two TCP keepalive probes on an idle connection from the
+            Gateway API route to the service. `null` (the default) or 0: the gateway's default.
+          nullable: true
+          type: integer
         network.gateway_api.http_request_timeout_seconds:
           description: Sets a timeout (in seconds) for requests proxied through the
             Gateway API route.
@@ -41177,6 +43616,15 @@ components:
           description: Sets the idle timeout (in seconds) for HTTP connections proxied
             through the Gateway API route.
           minimum: 0
+          nullable: true
+          type: integer
+        network.gateway_api.http_max_stream_duration_seconds:
+          description: |
+            How long, in seconds, an HTTP stream proxied through the Gateway API route may last,
+            even while data goes through it: the gateway closes it after that (Envoy's
+            `max_stream_duration`). `null` (the default) or 0: the cluster's
+            `envoy.gateway_api.http_max_stream_duration_seconds`, or the gateway's default when the
+            cluster has none.
           nullable: true
           type: integer
         network.gateway_api.retry.num_retries:
@@ -41231,6 +43679,31 @@ components:
           description: |
             Mounts the container's root filesystem as read-only
           type: boolean
+        resources.override.limit.cpu_in_milli:
+          description: |
+            The most CPU one instance of the service may use, in millicores (1000 is one vCPU). It
+            must be at least the CPU the service reserves, or -1 to remove the limit: the instance
+            may then use all the CPU of its node. `null` (the default): the CPU the service
+            reserves. Setting it needs the cluster setting `allow_service_cpu_overcommit` to be
+            true.
+          nullable: true
+          type: integer
+        resources.override.limit.ram_in_mib:
+          description: |
+            The most memory one instance of the service may use, in MiB: above it, the instance is
+            killed. It must be at least the memory the service reserves. `null` (the default): the
+            memory the service reserves. Setting it needs the cluster setting
+            `allow_service_ram_overcommit` to be true.
+          nullable: true
+          type: integer
+        network.dns.ndots:
+          description: |
+            The DNS `ndots` option of the service's pods: a name with fewer dots than this is first
+            looked up with the cluster's search domains appended. A value of 1 saves DNS queries for
+            a service that mostly calls outside domains. `null` (the default): the Kubernetes
+            default, 5.
+          nullable: true
+          type: integer
       type: object
     ContainerNetwork:
       example:
@@ -54919,11 +57392,14 @@ components:
         build.timeout_max_sec: 0
         build.cpu_max_in_milli: 6
         security.read_only_root_filesystem: true
+        resources.override.limit.cpu_in_milli: 3
         security.service_account_name: security.service_account_name
         cronjob.failed_jobs_history_limit: 7
         security.automount_service_account_token: true
+        resources.override.limit.ram_in_mib: 2
         cronjob.concurrency_policy: cronjob.concurrency_policy
         build.skip_git_submodules: true
+        network.dns.ndots: 4
         build.ephemeral_storage_in_gib: 5
         build.ram_max_in_gib: 1
       properties:
@@ -54983,6 +57459,31 @@ components:
           description: |
             Mounts the container's root filesystem as read-only
           type: boolean
+        resources.override.limit.cpu_in_milli:
+          description: |
+            The most CPU one instance of the service may use, in millicores (1000 is one vCPU). It
+            must be at least the CPU the service reserves, or -1 to remove the limit: the instance
+            may then use all the CPU of its node. `null` (the default): the CPU the service
+            reserves. Setting it needs the cluster setting `allow_service_cpu_overcommit` to be
+            true.
+          nullable: true
+          type: integer
+        resources.override.limit.ram_in_mib:
+          description: |
+            The most memory one instance of the service may use, in MiB: above it, the instance is
+            killed. It must be at least the memory the service reserves. `null` (the default): the
+            memory the service reserves. Setting it needs the cluster setting
+            `allow_service_ram_overcommit` to be true.
+          nullable: true
+          type: integer
+        network.dns.ndots:
+          description: |
+            The DNS `ndots` option of the service's pods: a name with fewer dots than this is first
+            looked up with the cluster's search domains appended. A value of 1 saves DNS queries for
+            a service that mostly calls outside domains. `null` (the default): the Kubernetes
+            default, 5.
+          nullable: true
+          type: integer
       type: object
     JobDeployRequest:
       example:
@@ -55686,33 +58187,69 @@ components:
       type: object
     HelmAdvancedSettings:
       example:
-        network.ingress.send_timeout_seconds: 5
-        network.ingress.proxy_send_timeout_seconds: 7
         network.ingress.keepalive_time_seconds: 1
+        network.gateway_api.circuit_breaker.max_parallel_requests: 4
+        network.gateway_api.cors_allow_methods: network.gateway_api.cors_allow_methods
         network.ingress.grpc_send_timeout_seconds: 3
         network.gateway_api.retry.retry_on: network.gateway_api.retry.retry_on
         network.ingress.denylist_source_range: network.ingress.denylist_source_range
+        network.ingress.nginx_custom_http_errors: network.ingress.nginx_custom_http_errors
         network.gateway_api.retry.num_retries: 0
         deployment.custom_domain_check_enabled: true
         network.ingress.enable_cors: true
-        network.ingress.enable_sticky_session: true
-        network.ingress.whitelist_source_range: network.ingress.whitelist_source_range
         network.ingress.proxy_request_buffering: network.ingress.proxy_request_buffering
+        network.gateway_api.tcp_keepalive_interval_seconds: 9
+        network.gateway_api.enable_sticky_session: true
+        network.gateway_api.proxy_set_headers:
+          key: network.gateway_api.proxy_set_headers
         network.ingress.basic_auth_env_var: network.ingress.basic_auth_env_var
         network.ingress.proxy_body_size_mb: 0
-        network.gateway_api.http_connection_idle_timeout_seconds: 0
         network.gateway_api.retry.per_try_timeout_seconds: 1
-        network.ingress.force_ssl_redirect: true
         network.ingress.cors_allow_headers: network.ingress.cors_allow_headers
         network.ingress.keepalive_timeout_seconds: 5
         network.ingress.proxy_connect_timeout_seconds: 2
-        network.ingress.proxy_buffering: network.ingress.proxy_buffering
+        network.ingress.nginx_limit_burst_multiplier: 1
         network.ingress.proxy_buffer_size_kb: 6
         network.ingress.proxy_read_timeout_seconds: 9
+        network.ingress.nginx_limit_rpm: 4
+        network.gateway_api.add_headers:
+          key: network.gateway_api.add_headers
+        network.gateway_api.circuit_breaker.max_connections: 7
+        network.ingress.nginx_limit_rps: 7
+        network.ingress.nginx_limit_connections: 1
         network.gateway_api.http_request_timeout_seconds: 0
-        network.ingress.grpc_read_timeout_seconds: 2
         network.gateway_api.retry.http_status_codes: network.gateway_api.retry.http_status_codes
         network.ingress.cors_allow_origin: network.ingress.cors_allow_origin
+        network.ingress.nginx_controller_configuration_snippet: network.ingress.nginx_controller_configuration_snippet
+        network.gateway_api.force_ssl_redirect: true
+        network.ingress.send_timeout_seconds: 5
+        network.ingress.proxy_send_timeout_seconds: 7
+        network.gateway_api.circuit_breaker.max_pending_requests: 1
+        network.gateway_api.tcp_keepalive_idle_time_seconds: 5
+        network.gateway_api.route_limit_rps: 6
+        network.gateway_api.denylist_source_range: network.gateway_api.denylist_source_range
+        network.ingress.proxy_set_headers:
+          key: network.ingress.proxy_set_headers
+        network.ingress.add_headers:
+          key: network.ingress.add_headers
+        network.gateway_api.route_limit_rpm: 1
+        network.gateway_api.route_limit_source_cidrs: network.gateway_api.route_limit_source_cidrs
+        network.ingress.enable_sticky_session: true
+        network.ingress.whitelist_source_range: network.ingress.whitelist_source_range
+        network.gateway_api.cors_allow_origin: network.gateway_api.cors_allow_origin
+        network.gateway_api.basic_auth_env_var: network.gateway_api.basic_auth_env_var
+        network.gateway_api.enable_cors: true
+        network.gateway_api.http_connection_idle_timeout_seconds: 0
+        network.gateway_api.whitelist_source_range: network.gateway_api.whitelist_source_range
+        network.ingress.force_ssl_redirect: true
+        network.gateway_api.cors_allow_headers: network.gateway_api.cors_allow_headers
+        network.gateway_api.http_max_stream_duration_seconds: 8
+        network.ingress.proxy_buffering: network.ingress.proxy_buffering
+        network.ingress.nginx_controller_server_snippet: network.ingress.nginx_controller_server_snippet
+        network.gateway_api.custom_http_errors: network.gateway_api.custom_http_errors
+        network.ingress.grpc_read_timeout_seconds: 2
+        network.gateway_api.route_limit_headers: network.gateway_api.route_limit_headers
+        network.gateway_api.sticky_session_type: network.gateway_api.sticky_session_type
         network.ingress.extra_headers: "{\"X-Frame-Options\":\"DENY \",\"X-Content-Type-Options\"\
           :\"nosniff\"}"
         network.ingress.cors_allow_methods: network.ingress.cors_allow_methods
@@ -55803,6 +58340,235 @@ components:
             Enable the load balancer to bind a user's session to a specific target.
             This ensures that all requests from the user during the session are sent to the same target
           type: boolean
+        network.ingress.add_headers:
+          additionalProperties:
+            type: string
+          description: |
+            An NGINX ingress setting: the headers added to every response sent to visitors, header
+            name to value, such as `X-Frame-Options` or `Content-Security-Policy`. Defaults to `{}`.
+
+            Don't put credentials in it: it is stored and returned as written to everyone who can
+            read this service.
+          type: object
+        network.ingress.proxy_set_headers:
+          additionalProperties:
+            type: string
+          description: |
+            An NGINX ingress setting: the headers set on every request forwarded to the service,
+            header name to value. Defaults to `{}`.
+
+            Don't put credentials in it: it is stored and returned as written to everyone who can
+            read this service.
+          type: object
+        network.ingress.nginx_limit_rpm:
+          description: |
+            An NGINX ingress setting: the rate limit, in requests per minute. `null` (the default):
+            no limit.
+          nullable: true
+          type: integer
+        network.ingress.nginx_limit_rps:
+          description: |
+            An NGINX ingress setting: the rate limit, in requests per second. `null` (the default):
+            no limit.
+          nullable: true
+          type: integer
+        network.ingress.nginx_limit_burst_multiplier:
+          description: |
+            An NGINX ingress setting: the burst size of the rate limits, as a multiple of
+            `network.ingress.nginx_limit_rps` or `network.ingress.nginx_limit_rpm`: how many
+            requests over the limit a client may send in a short burst. `null` (the default):
+            NGINX's default.
+          nullable: true
+          type: integer
+        network.ingress.nginx_limit_connections:
+          description: |
+            An NGINX ingress setting: the most connections open at once from one IP address. `null`
+            (the default): no limit.
+          nullable: true
+          type: integer
+        network.ingress.nginx_controller_server_snippet:
+          description: |
+            An NGINX ingress setting: NGINX configuration added to the `server` block of the
+            service's ingress, which NGINX runs as written. `null` (the default): none.
+
+            Changing it needs the admin permission on the project and on the cluster, otherwise the
+            API answers 403.
+
+            Don't put credentials in it: it is stored and returned as written to everyone who can
+            read this service.
+          nullable: true
+          type: string
+        network.ingress.nginx_controller_configuration_snippet:
+          description: |
+            An NGINX ingress setting: NGINX configuration added to the `location` block of the
+            service's ingress, which NGINX runs as written. `null` (the default): none.
+
+            Changing it needs the admin permission on the project and on the cluster, otherwise the
+            API answers 403.
+
+            Don't put credentials in it: it is stored and returned as written to everyone who can
+            read this service.
+          nullable: true
+          type: string
+        network.ingress.nginx_custom_http_errors:
+          description: |
+            An NGINX ingress setting: the HTTP status codes, from 100 to 599 and separated by
+            commas, for which NGINX serves its own error page instead of the service's response.
+            `null` (the default): none.
+          nullable: true
+          type: string
+        network.gateway_api.enable_sticky_session:
+          description: |
+            Sends every request of a visitor to the same instance (session affinity) through the
+            Gateway API route. `network.gateway_api.sticky_session_type` sets how a visitor is
+            recognised. Defaults to false.
+          type: boolean
+        network.gateway_api.sticky_session_type:
+          description: |
+            How the Gateway API route recognises a visitor when
+            `network.gateway_api.enable_sticky_session` is true: `Cookie` (the gateway sets a cookie
+            in the browser), `SourceIP` (visitors behind the same address share an instance), or a
+            request header, written `{"Header":{"name":"X-Header"}}`. A bare header name, as older
+            settings hold it, is read as a header too. Defaults to `Cookie`.
+          type: string
+        network.gateway_api.force_ssl_redirect:
+          description: |
+            Redirects every HTTP request to its HTTPS URL with a 301 through the Gateway API route.
+            Defaults to true.
+          type: boolean
+        network.gateway_api.enable_cors:
+          description: |
+            Adds CORS headers to the responses of the Gateway API route, from
+            `network.gateway_api.cors_allow_origin`, `network.gateway_api.cors_allow_methods` and
+            `network.gateway_api.cors_allow_headers`, so that websites on other domains can call the
+            service from a browser. Defaults to false.
+          type: boolean
+        network.gateway_api.cors_allow_origin:
+          description: |
+            The origins allowed to call the service from a browser when
+            `network.gateway_api.enable_cors` is true, separated by commas: the
+            `Access-Control-Allow-Origin` header. Defaults to `*`, every origin. Don't put
+            credentials in it.
+          type: string
+        network.gateway_api.cors_allow_methods:
+          description: |
+            The HTTP methods allowed in cross-origin requests when `network.gateway_api.enable_cors`
+            is true, separated by commas: the `Access-Control-Allow-Methods` header. Defaults to
+            `GET, PUT, POST, DELETE, PATCH, OPTIONS`. Don't put credentials in it.
+          type: string
+        network.gateway_api.cors_allow_headers:
+          description: |
+            The request headers allowed in cross-origin requests when
+            `network.gateway_api.enable_cors` is true, separated by commas: the
+            `Access-Control-Allow-Headers` header. Defaults to
+            `DNT,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization`.
+            Don't put credentials in it.
+          type: string
+        network.gateway_api.whitelist_source_range:
+          description: |
+            The IPv4 or IPv6 addresses or CIDR ranges allowed to reach the service through the
+            Gateway API route, separated by commas: every other source is refused. Defaults to
+            `0.0.0.0/0, ::/0`, everyone. Empty: everyone.
+          type: string
+        network.gateway_api.denylist_source_range:
+          description: |
+            The IPv4 or IPv6 addresses or CIDR ranges refused by the Gateway API route, separated by
+            commas: every other source is allowed. Empty (the default): nobody is refused.
+          type: string
+        network.gateway_api.basic_auth_env_var:
+          description: |
+            The name of an environment variable of the service that holds the users of HTTP basic
+            authentication on the Gateway API route, as plain `htpasswd` content (not base64), one
+            `username:{SHA}...` entry per line. Visitors must then give a user name and a password.
+            Empty (the default): no password.
+
+            It names the variable and never holds credentials: put the `htpasswd` content in a
+            secret variable of the service.
+          type: string
+        network.gateway_api.route_limit_rpm:
+          description: |
+            The most requests per minute the service accepts through the Gateway API route: the
+            others get a 429. `null` (the default) or 0: no limit.
+          nullable: true
+          type: integer
+        network.gateway_api.route_limit_rps:
+          description: |
+            The most requests per second the service accepts through the Gateway API route: the
+            others get a 429. `null` (the default) or 0: no limit.
+          nullable: true
+          type: integer
+        network.gateway_api.route_limit_source_cidrs:
+          description: |
+            The IPv4 or IPv6 addresses or CIDR ranges that `network.gateway_api.route_limit_rpm` and
+            `network.gateway_api.route_limit_rps` apply to, separated by commas: traffic from other
+            sources isn't limited. Empty (the default): the limits apply to every visitor.
+          type: string
+        network.gateway_api.route_limit_headers:
+          description: |
+            The request headers, separated by commas, whose values
+            `network.gateway_api.route_limit_rpm` and `network.gateway_api.route_limit_rps` count
+            requests by (for example the header that carries an API key), instead of the source IP
+            address. Empty (the default): counted by source IP address. Don't put credentials in it.
+          type: string
+        network.gateway_api.add_headers:
+          additionalProperties:
+            type: string
+          description: |
+            The headers added to every response the Gateway API route sends to visitors, header name
+            to value. Names use `[-a-zA-Z0-9]` only, values printable ASCII characters. Defaults to
+            `{}`.
+
+            Don't put credentials in it: it is stored and returned as written to everyone who can
+            read this service.
+          type: object
+        network.gateway_api.proxy_set_headers:
+          additionalProperties:
+            type: string
+          description: |
+            The headers set on every request the Gateway API route forwards to the service, header
+            name to value: each replaces a header of the same name. Names use `[-a-zA-Z0-9]` only,
+            values printable ASCII characters. Defaults to `{}`.
+
+            Don't put credentials in it: it is stored and returned as written to everyone who can
+            read this service.
+          type: object
+        network.gateway_api.custom_http_errors:
+          description: |
+            The HTTP status codes, from 100 to 599 and separated by commas, for which the Gateway
+            API route serves its own error page instead of the service's response. `null` (the
+            default): none.
+          nullable: true
+          type: string
+        network.gateway_api.circuit_breaker.max_connections:
+          description: |
+            The most connections open at once from the Gateway API route to all the instances of the
+            service: new ones get a 503. `null` (the default) or 0: no limit.
+          nullable: true
+          type: integer
+        network.gateway_api.circuit_breaker.max_pending_requests:
+          description: |
+            The most requests the Gateway API route holds while they wait for a connection to the
+            service: new ones get a 503. `null` (the default) or 0: no limit.
+          nullable: true
+          type: integer
+        network.gateway_api.circuit_breaker.max_parallel_requests:
+          description: |
+            The most requests, active and waiting, the Gateway API route has open at once to the
+            service: new ones get a 503. `null` (the default) or 0: no limit.
+          nullable: true
+          type: integer
+        network.gateway_api.tcp_keepalive_idle_time_seconds:
+          description: |
+            How long, in seconds, a connection from the Gateway API route to the service stays idle
+            before the first TCP keepalive probe. `null` (the default) or 0: the gateway's default.
+          nullable: true
+          type: integer
+        network.gateway_api.tcp_keepalive_interval_seconds:
+          description: |
+            The time, in seconds, between two TCP keepalive probes on an idle connection from the
+            Gateway API route to the service. `null` (the default) or 0: the gateway's default.
+          nullable: true
+          type: integer
         network.gateway_api.http_request_timeout_seconds:
           description: Sets a timeout (in seconds) for requests proxied through the
             Gateway API route.
@@ -55813,6 +58579,15 @@ components:
           description: Sets the idle timeout (in seconds) for HTTP connections proxied
             through the Gateway API route.
           minimum: 0
+          nullable: true
+          type: integer
+        network.gateway_api.http_max_stream_duration_seconds:
+          description: |
+            How long, in seconds, an HTTP stream proxied through the Gateway API route may last,
+            even while data goes through it: the gateway closes it after that (Envoy's
+            `max_stream_duration`). `null` (the default) or 0: the cluster's
+            `envoy.gateway_api.http_max_stream_duration_seconds`, or the gateway's default when the
+            cluster has none.
           nullable: true
           type: integer
         network.gateway_api.retry.num_retries:
@@ -65015,6 +67790,7 @@ components:
           key: deployment.affinity.node.required
         security.read_only_root_filesystem: true
         security.service_account_name: security.service_account_name
+        build.disable_buildkit_cache: true
         build.skip_git_submodules: true
         build.ephemeral_storage_in_gib: 5
         build.ram_max_in_gib: 1
@@ -65036,6 +67812,13 @@ components:
           deprecated: true
           description: Ephemeral storage for the build (in GiB)
           type: integer
+        build.disable_buildkit_cache:
+          deprecated: true
+          description: |
+            Disables the BuildKit registry cache during the build: each build starts from scratch
+            instead of reusing the layers of earlier builds. Defaults to false. Set
+            `disable_buildkit_cache` of the service's build settings instead.
+          type: boolean
         build.skip_git_submodules:
           deprecated: true
           description: skip git submodules update when cloning the repository
@@ -70351,6 +73134,24 @@ components:
         value:
           $ref: '#/components/schemas/ClusterRequest_features_inner_value'
       type: object
+    ClusterAdvancedSettingDefinition_boolean_texts:
+      allOf:
+      - $ref: '#/components/schemas/AdvancedSettingBooleanTexts'
+      description: The two texts a `BOOLEAN_TEXT` setting holds. Null for any other
+        `stored_as`.
+      example:
+        "off": "off"
+        "on": "on"
+      nullable: true
+    ClusterAdvancedSettingDefinition_locked:
+      allOf:
+      - $ref: '#/components/schemas/AdvancedSettingLock'
+      description: "When the setting stops being editable, and why. Null when it can\
+        \ always be changed."
+      example:
+        reason: reason
+        type: type
+      nullable: true
     ClusterDeploymentHistory_identifier:
       example:
         execution_id: execution_id
@@ -70409,6 +73210,17 @@ components:
         - names
         - names
         expires_at: 2000-01-23T04:56:07.000+00:00
+      nullable: true
+    ClusterAdvancedSettings_envoy_custom_certificate:
+      allOf:
+      - $ref: '#/components/schemas/EnvoyCustomCertificate'
+      description: |
+        Your own TLS certificate, PEM encoded, that the cluster's Envoy Gateway serves HTTPS traffic with, instead of a Let's Encrypt one. Its `tls_key` is a secret.
+        Changing it after the cluster's first deploy needs a manual intervention and causes downtime: contact Qovery support first.
+        Default: null, a Let's Encrypt certificate.
+      example:
+        tls_key: tls_key
+        tls_crt: tls_crt
       nullable: true
     ContainerRegistryRequest_config:
       description: |
@@ -73190,3 +76002,6 @@ x-tagGroups:
 - name: Cluster
   tags:
   - Secret Manager Access
+- name: Advanced Settings
+  tags:
+  - Advanced Settings

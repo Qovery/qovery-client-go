@@ -72,6 +72,20 @@ type ClusterAdvancedSettings struct {
 	CloudProviderContainerRegistryTags *map[string]string `json:"cloud_provider.container_registry.tags,omitempty"`
 	// Enable the AWS ALB controller to manage the load balancer for the cluster. Note: Changing this feature will create a 10 min max downtime on your application's public access (time to delete, replace and propagate DNS of the new load balancer) and will requiere to update all services with TCP/UDP open ports.
 	AwsEksEnableAlbController *bool `json:"aws.eks.enable_alb_controller,omitempty"`
+	// AWS only. Number of replicas of the AWS Load Balancer Controller. At least 1; 2 or more on a production cluster, for high availability. Default: 2.
+	AwsEksAlbControllerReplicas *int32 `json:"aws.eks.alb_controller.replicas,omitempty"`
+	// AWS only. Minimum CPU, in millicores, the vertical pod autoscaler gives the AWS Load Balancer Controller. At most `aws.eks.alb_controller.vpa.vcpu.max_in_milli_cpu`. Default: 250.
+	AwsEksAlbControllerVpaVcpuMinInMilliCpu *int32 `json:"aws.eks.alb_controller.vpa.vcpu.min_in_milli_cpu,omitempty"`
+	// AWS only. Maximum CPU, in millicores, the vertical pod autoscaler gives the AWS Load Balancer Controller. At least `aws.eks.alb_controller.vpa.vcpu.min_in_milli_cpu`. Default: 250.
+	AwsEksAlbControllerVpaVcpuMaxInMilliCpu *int32 `json:"aws.eks.alb_controller.vpa.vcpu.max_in_milli_cpu,omitempty"`
+	// AWS only. Minimum memory, in MiB, the vertical pod autoscaler gives the AWS Load Balancer Controller. At most `aws.eks.alb_controller.vpa.memory.max_in_mib`. Default: 128.
+	AwsEksAlbControllerVpaMemoryMinInMib *int32 `json:"aws.eks.alb_controller.vpa.memory.min_in_mib,omitempty"`
+	// AWS only. Maximum memory, in MiB, the vertical pod autoscaler gives the AWS Load Balancer Controller. At least `aws.eks.alb_controller.vpa.memory.min_in_mib`. Default: 128.
+	AwsEksAlbControllerVpaMemoryMaxInMib *int32 `json:"aws.eks.alb_controller.vpa.memory.max_in_mib,omitempty"`
+	// AWS only. IP ranges, IPv4 or IPv6 in CIDR notation, allowed to reach the cluster's network load balancer. They apply to every service behind it. A range added to the list must be in canonical form, with no host bits set. Default: an empty list.
+	AwsEksAlbControllerLoadBalancerSourceRanges []string `json:"aws.eks.alb_controller.load_balancer_source_ranges,omitempty"`
+	// AWS only. Whether the cluster's load balancer can be reached from the internet:   * `internet-facing`: reachable from the internet   * `internal`: reachable only from the cluster's VPC, for example for internal tools behind a VPN Changing it replaces the load balancer, with up to a few minutes of downtime. Default: `internet-facing`.
+	AwsEksAlbControllerLoadBalancerScheme *string `json:"aws.eks.alb_controller.load_balancer_scheme,omitempty"`
 	// Enable the AWS EFS CSI driver EKS add-on to provision EFS-backed persistent volumes on the cluster.
 	AwsEksEnableEfsAddon *bool `json:"aws.eks.enable_efs_addon,omitempty"`
 	// EFS throughput mode. \"elastic\" scales automatically (pay-per-use), \"bursting\" uses burst credits based on file system size, \"provisioned\" requires a fixed throughput value.
@@ -82,6 +96,8 @@ type ClusterAdvancedSettings struct {
 	AwsEksEfsTransitionToIa *string `json:"aws.eks.efs.transition_to_ia,omitempty"`
 	// Select the size of the main load_balancer (only effective for Scaleway)
 	LoadBalancerSize *string `json:"load_balancer.size,omitempty"`
+	// Sizing profile of the cluster, which sets its default resource allocation. One of:   * `Small`: 3 to 5 nodes, 12 to 20 vCPUs, about 50 to 100 pods (development, staging, small internal tools)   * `Medium`: 6 to 10 nodes, 48 to 80 vCPUs, about 200 to 400 pods (most production apps)   * `Large`: 11 to 20 nodes, 176 to 320 vCPUs, about 500 to 1,000 pods (high traffic, many microservices)   * `ExtraLarge`: more than 20 nodes, 400 vCPUs and 1,000 pods (intensive data processing, AI workloads) Default: `Medium`.
+	ClusterProfile *string `json:"cluster.profile,omitempty"`
 	// Number of availability zones the cluster nodes run in. A value below 3 is only accepted on AWS EKS clusters with Karpenter, Azure AKS clusters and Scaleway Kapsule clusters. Production clusters run in 2 or 3 zones: a single zone is refused on a production cluster, and a cluster created with a single zone can't be switched to production. AWS: nodes and NAT gateways run in the first zones of the region. The VPC keeps all its subnets in every zone, so managed databases are not affected; the private subnets of the other zones route through the first zone's NAT gateway. Azure: subnets, NAT gateways and node pools are created in the first zones of the region. Scaleway: node pools are created in the cluster zone first, where the public gateway runs. It can only be set before the first deployment of the cluster. When absent, it defaults to 3, which keeps the current zone layout.
 	ClusterZonesCount *int32 `json:"cluster.zones_count,omitempty"`
 	// Deny public access to any PostgreSQL database
@@ -100,8 +116,14 @@ type ClusterAdvancedSettings struct {
 	DatabaseRedisDenyAnyAccess *bool `json:"database.redis.deny_any_access,omitempty"`
 	// List of CIDRs allowed to access the Redis database
 	DatabaseRedisAllowedCidrs []string `json:"database.redis.allowed_cidrs,omitempty"`
+	// AWS EKS only. Members of the AWS IAM group `aws.iam.admin_group` become administrators of the cluster. `aws.iam.admin_group` must be set when it is true. Default: true.
+	AwsIamEnableAdminGroupSync *bool `json:"aws.iam.enable_admin_group_sync,omitempty"`
 	// AWS IAM group name with cluster access
 	AwsIamAdminGroup *string `json:"aws.iam.admin_group,omitempty"`
+	// AWS EKS only. Lets IAM users connect to the cluster with AWS SSO, through the role `aws.iam.sso_role_arn`, which must be set when it is true. Default: false.
+	AwsIamEnableSso *bool `json:"aws.iam.enable_sso,omitempty"`
+	// AWS only. ARN of the SSO role your team connects to the cluster with, when `aws.iam.enable_sso` is true. Don't put credentials in it. Default: empty.
+	AwsIamSsoRoleArn *string `json:"aws.iam.sso_role_arn,omitempty"`
 	// Specify the [IMDS](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-metadata.html) version you want to use:   * `required`: IMDS V2 only   * `optional`: IMDS V1 + V2
 	AwsEksEc2MetadataImds *string `json:"aws.eks.ec2.metadata_imds,omitempty"`
 	// AWS EKS only. IMDSv2 response hop limit of the nodes Qovery creates for the cluster (managed node groups and Karpenter node classes). `2`: pods can get a metadata token and read the node's IAM role credentials. `1`: pods outside the host network get no metadata token, so they can't read the node's IAM role credentials, instance metadata or user data. Not covered: host-network, privileged, host-PID and host-path pods. `1` requires `aws.eks.ec2.metadata_imds` set to `required` and is refused on other cluster kinds. Pods that use the node's role, including through `aws.eks.node_iam_policy_arns`, must move to IRSA or EKS Pod Identity first. Nodes get it when they are replaced: managed node groups during the cluster update, Karpenter nodes after it, within the node pools' disruption budgets. Changing it either way replaces every node. When absent, it is 2.
@@ -118,6 +140,14 @@ type ClusterAdvancedSettings struct {
 	AwsEksKarpenterPrivatePoolCpuManagerPolicyStatic *bool `json:"aws.eks.karpenter.private_pool.cpu_manager_policy_static,omitempty"`
 	// AWS EKS with Karpenter only. How Karpenter treats soft scheduling preferences (preferred node and pod affinities and anti-affinities, `ScheduleAnyway` topology spread constraints) when it provisions and consolidates nodes. `Respect` (default) treats them as requirements, relaxed only when a pod can't be scheduled otherwise; `Ignore` lets Karpenter pack pods onto fewer nodes, the way kube-scheduler would place them. Cluster-wide: it also applies to Qovery's own components (Envoy, nginx, CoreDNS), whose replicas can end up on one node or in one zone. Applied on the next cluster deploy, which restarts the Karpenter controller. Not available on catalog-managed clusters: the key is not returned and is not kept if sent.
 	AwsEksKarpenterPreferencePolicy *string `json:"aws.eks.karpenter.preference_policy,omitempty"`
+	// AWS only. ARN of your AWS KMS key, `arn:aws:kms:<region>:<account-id>:key/<key-id>`, that encrypts the cluster's Kubernetes secrets. Don't put credentials in it. Once set, it can't be removed: going back needs a new cluster. Default: empty, no encryption with your own key.
+	AwsEksEncryptSecretsKmsKeyArn *string `json:"aws.eks.encrypt_secrets_kms_key_arn,omitempty"`
+	// AWS EKS only. Turns on the EKS Pod Identity add-on, so pods can get AWS permissions through EKS Pod Identity. Default: false.
+	AwsEksEnablePodIdentityAddon *bool `json:"aws.eks.enable_pod_identity_addon,omitempty"`
+	// AWS EKS with Karpenter only. Caches the public ECR images of the Qovery-managed infrastructure components in the private ECR registry of the cluster's AWS account and region, so nodes pull less through the NAT gateway. On a VPC managed by Qovery, the cluster must use NAT gateways. Default: false.
+	AwsEcrEnablePullThroughCache *bool `json:"aws.ecr.enable_pull_through_cache,omitempty"`
+	// AWS EKS only. Customer-managed IAM policies attached to the Qovery-managed EKS worker and Karpenter node roles, each listed once as an ARN: `arn:<aws-partition>:iam::<account-id>:policy/<name>`. Qovery manages the attachments across cluster updates; you create and manage the policies in your AWS account. Nodes using either role get their permissions, and so do pods that use the node's role: scope each policy to what those nodes need. Don't put credentials in it. Default: an empty list.
+	AwsEksNodeIamPolicyArns []string `json:"aws.eks.node_iam_policy_arns,omitempty"`
 	// Deprecated
 	PlecoResourcesTtl     *int32                     `json:"pleco.resources_ttl,omitempty"`
 	RegistryMirroringMode *RegistryMirroringModeEnum `json:"registry.mirroring_mode,omitempty"`
@@ -129,10 +159,40 @@ type ClusterAdvancedSettings struct {
 	NginxMemoryRequestInMib *int32 `json:"nginx.memory.request_in_mib,omitempty"`
 	// memory limit in MiB
 	NginxMemoryLimitInMib *int32 `json:"nginx.memory.limit_in_mib,omitempty"`
+	// Sends the cluster's traffic through Envoy Gateway (Gateway API) instead of the NGINX ingress controller. Requires `k8s.deploy_api_gateway` set to true. Turning it on can cause 30 seconds to 3 minutes of downtime on custom domains while DNS propagates. New services are then exposed through Envoy Gateway; NGINX stays deployed, but routes nothing. Default: false; Qovery sets it to true when it creates a cluster.
+	K8sUseApiGateway *bool `json:"k8s.use_api_gateway,omitempty"`
+	// Deploys Envoy Gateway (Gateway API) on the cluster next to the NGINX ingress controller: both run, and services also get a URL served by Envoy Gateway. Default: false; Qovery sets it to true when it creates a cluster.
+	K8sDeployApiGateway *bool `json:"k8s.deploy_api_gateway,omitempty"`
+	// Uninstalls the NGINX ingress controller, once all the traffic goes through Envoy Gateway. Default: false; Qovery sets it to true when it creates a cluster.
+	K8sRemoveNginx *bool `json:"k8s.remove_nginx,omitempty"`
+	// Static public IPs that you own, for the load balancer of the cluster's Envoy Gateway. Qovery maps them to the cloud provider's Kubernetes Service annotations. Each value is non-empty and listed once:   * AWS EKS: up to 3 Elastic IP allocation IDs (`eipalloc-...`)   * GCP GKE: up to 2 address resource names, for single or dual stack   * Azure AKS: up to 2 IP addresses without a prefix length, one IPv4 and one IPv6   * Scaleway Kapsule: up to 2 IP IDs (UUIDs) Refused on other cluster kinds. Changing it can recreate the Service and the cloud load balancer before the new IPs are used: plan a maintenance window, for tens of seconds to a few minutes of downtime. Don't put credentials in it. Default: an empty list.
+	K8sGatewayLoadBalancerIpAllocationIds []string `json:"k8s.gateway.load_balancer_ip_allocation_ids,omitempty"`
+	// Average CPU use of the Envoy proxies that serve the cluster's traffic above which the horizontal pod autoscaler adds proxies. A fraction from 0.0 to 1.0: 0.8 means 80 %. Default: null, not set.
+	EnvoyHpaCpuAverageUtilizationPercentageThreshold NullableFloat32 `json:"envoy.hpa.cpu_average_utilization_percentage_threshold,omitempty"`
+	// Average memory use of the Envoy proxies that serve the cluster's traffic above which the horizontal pod autoscaler adds proxies. A fraction from 0.0 to 1.0: 0.8 means 80 %. Default: null, not set.
+	EnvoyHpaMemoryAverageUtilizationPercentageThreshold NullableFloat32 `json:"envoy.hpa.memory_average_utilization_percentage_threshold,omitempty"`
+	// Minimum number of Envoy proxies that serve the cluster's traffic, even when traffic is low. At least 1, and at most `envoy.hpa.max_number_instances`. For example 2, so that one can fail, or 3, one per zone on 3 zones. Default: 2; Qovery sets it to 1 when it creates a non-production cluster.
+	EnvoyHpaMinNumberInstances *int32 `json:"envoy.hpa.min_number_instances,omitempty"`
+	// Maximum number of Envoy proxies that serve the cluster's traffic, even at peak. At least 1, and at least `envoy.hpa.min_number_instances`. Default: 25.
+	EnvoyHpaMaxNumberInstances *int32 `json:"envoy.hpa.max_number_instances,omitempty"`
+	// Number of replicas of the Envoy Gateway controller, which carries the gateway's configuration, not your traffic. At least 1. Default: 2; Qovery sets it to 1 when it creates a non-production cluster.
+	EnvoyGatewayControllerReplicas *int32 `json:"envoy.gateway_controller.replicas,omitempty"`
+	// CPU request, in millicores, of each Envoy Gateway controller pod, which carries the gateway's configuration, not your traffic. Not negative, at most `envoy.vcpu.limit_in_milli_cpu`, and at least 500 on GKE. Default: 250; Qovery sets it to 500 when it creates a GKE cluster.
+	EnvoyVcpuRequestInMilliCpu *int32 `json:"envoy.vcpu.request_in_milli_cpu,omitempty"`
+	// CPU limit, in millicores, of each Envoy Gateway controller pod, which carries the gateway's configuration, not your traffic. At least `envoy.vcpu.request_in_milli_cpu`. Default: 250; Qovery sets it to 500 when it creates a GKE cluster.
+	EnvoyVcpuLimitInMilliCpu *int32 `json:"envoy.vcpu.limit_in_milli_cpu,omitempty"`
+	// Memory request, in MiB, of each Envoy Gateway controller pod, which carries the gateway's configuration, not your traffic. Not negative, and at most `envoy.memory.limit_in_mib`. Default: 768.
+	EnvoyMemoryRequestInMib *int32 `json:"envoy.memory.request_in_mib,omitempty"`
+	// Memory limit, in MiB, of each Envoy Gateway controller pod, which carries the gateway's configuration, not your traffic. At least `envoy.memory.request_in_mib`. Default: 768.
+	EnvoyMemoryLimitInMib *int32 `json:"envoy.memory.limit_in_mib,omitempty"`
 	// Sets the default request timeout (in seconds) applied to Gateway API routes when the service does not override it.
 	EnvoyGatewayApiHttpRequestTimeoutSeconds NullableInt32 `json:"envoy.gateway_api.http_request_timeout_seconds,omitempty"`
 	// Sets the default idle connection timeout (in seconds) applied to Gateway API routes when the service does not override it.
 	EnvoyGatewayApiHttpConnectionIdleTimeoutSeconds NullableInt32 `json:"envoy.gateway_api.http_connection_idle_timeout_seconds,omitempty"`
+	// Stream idle timeout, in seconds, of the cluster's Envoy Gateway (Envoy `stream_idle_timeout`): a stream, such as a WebSocket or live updates, is closed when no data goes through it for this long. Not negative. After a change, redeploy the cluster's services to apply it. Default: null: Qovery sets none, and Envoy Gateway's default applies.
+	EnvoyGatewayApiHttpStreamIdleTimeoutSeconds NullableInt32 `json:"envoy.gateway_api.http_stream_idle_timeout_seconds,omitempty"`
+	// Default maximum stream duration, in seconds, applied to Gateway API routes when the service does not override it with `network.gateway_api.http_max_stream_duration_seconds` (Envoy `max_stream_duration`): a stream is closed after this long, even when it is in use. Not negative. After a change, redeploy the cluster's services to apply it. Default: null: Qovery sets none, and Envoy Gateway's default applies.
+	EnvoyGatewayApiHttpMaxStreamDurationSeconds NullableInt32 `json:"envoy.gateway_api.http_max_stream_duration_seconds,omitempty"`
 	// Sets the default number of retry attempts applied to Gateway API routes when the service does not override it.
 	EnvoyGatewayApiRetryNumRetries NullableInt32 `json:"envoy.gateway_api.retry.num_retries,omitempty"`
 	// Default comma-separated retry triggers applied to Gateway API routes when the service does not override them.
@@ -143,8 +203,31 @@ type ClusterAdvancedSettings struct {
 	EnvoyGatewayApiRetryPerTryTimeoutSeconds NullableInt32 `json:"envoy.gateway_api.retry.per_try_timeout_seconds,omitempty"`
 	// Maximum number of request headers the cluster's public gateway accepts (Envoy `max_headers_count`). When null or absent, Envoy's default of 100 applies. A request with more headers gets a 431 response on HTTP/1.1 and a stream reset on HTTP/2. Applies on the next cluster deploy, not on an environment deploy. Setting or unsetting it drains the open connections on the cluster's public gateway. Only on managed AWS, GCP, Scaleway and Azure clusters with `k8s.deploy_api_gateway` set to true. Not available on catalog-managed clusters: the key is not returned and is not kept if sent. The total request header size limit (60 KiB) still applies.
 	EnvoyGatewayApiHttpMaxRequestHeadersCount NullableInt32 `json:"envoy.gateway_api.http_max_request_headers_count,omitempty"`
+	// When true, the cluster's Envoy Gateway keeps repeated slashes in request paths, such as `//`, instead of merging them into one. Default: false.
+	EnvoyGatewayApiPathDisableMergeSlashes *bool `json:"envoy.gateway_api.path.disable_merge_slashes,omitempty"`
+	// What the cluster's Envoy Gateway does with escaped slashes and backslashes in request paths (`%2F`, `%2f`, `%5C`, `%5c`), for example `/files/a%2Fb`. One of:   * `KeepUnchanged`: the service receives `/files/a%2Fb`, for apps that rely on encoded slashes   * `UnescapeAndForward`: the service receives `/files/a/b`, with no redirect   * `UnescapeAndRedirect`: the visitor is redirected to `/files/a/b`   * `RejectRequest`: the gateway refuses the request with an error Default: `UnescapeAndRedirect`.
+	EnvoyGatewayApiPathEscapedSlashesAction *string `json:"envoy.gateway_api.path.escaped_slashes_action,omitempty"`
+	// Number of proxies in front of the cluster's Envoy Gateway, such as a CDN or a firewall, trusted in the `X-Forwarded-For` header, so services see the visitor's IP: for example 1 behind a CDN, 2 behind a CDN and a firewall. Not negative. Can't be set together with `envoy.client_ip_detection.x_forwarded_for.trusted_cidrs`: set only one of them. Default: null, no proxy in front.
+	EnvoyClientIpDetectionXForwardedForNumberTrustedHops NullableInt32 `json:"envoy.client_ip_detection.x_forwarded_for.number_trusted_hops,omitempty"`
+	// IP ranges, IPv4 or IPv6 in CIDR notation, of the proxies in front of the cluster's Envoy Gateway, used to find the visitor's IP in the `X-Forwarded-For` header. Can't be set together with `envoy.client_ip_detection.x_forwarded_for.number_trusted_hops`: set only one of them. Default: an empty list.
+	EnvoyClientIpDetectionXForwardedForTrustedCidrs []string `json:"envoy.client_ip_detection.x_forwarded_for.trusted_cidrs,omitempty"`
+	// CA certificates that client certificates must be signed by to connect to the cluster's shared Envoy Gateway listener (mTLS), for example for a CDN's authenticated origin pulls. Qovery keeps each one in a Kubernetes Secret of the `qovery` namespace. Each name is used once. An entry holds CA certificates only: never put a private key in it. Default: an empty list.
+	EnvoyClientValidationCaCertificates []EnvoyClientValidationCaCertificate `json:"envoy.client_validation.ca_certificates,omitempty"`
+	// Format of the cluster's Envoy Gateway access logs: a JSON object, sent as a string, of Envoy command operators. Keep these two fields, or Qovery can't tie the logs to services and environments:   * `\"qovery_com_associated_service_id\": \"%DYNAMIC_METADATA(envoy.lb:qovery_com_associated_service_id)%\"`   * `\"qovery_com_environment_id\": \"%DYNAMIC_METADATA(envoy.lb:qovery_com_environment_id)%\"` Don't put credentials in it. Default: null, not set.
+	EnvoyLogFormat NullableString `json:"envoy.log_format,omitempty"`
+	// HTTP status codes, from 100 to 599, for which the cluster's Envoy Gateway serves its own built-in error page instead of the service's answer. Default: null, not set.
+	EnvoyCustomHttpErrors []int32 `json:"envoy.custom_http_errors,omitempty"`
+	// Compresses HTTP responses in the cluster's Envoy Gateway, to cut bandwidth. Default: true.
+	EnvoyEnableCompression *bool `json:"envoy.enable_compression,omitempty"`
 	// Offer the hybrid post-quantum TLS key exchange X25519MLKEM768 to clients on the cluster's Envoy Gateway listeners, before X25519 and P-256. When false or absent, only X25519 and P-256 are offered. Applies on cluster deploy; environments whose services have several custom domains, a wildcard domain, or more than one public HTTP/gRPC port, with a Qovery-generated certificate, need a redeploy. Changing it makes long-lived connections (WebSocket, gRPC, SSE) on the affected listeners reconnect once. Not available on catalog-managed clusters: the key is not returned and is not kept if sent.
 	EnvoyEnablePostQuantumKeyExchange *bool `json:"envoy.enable_post_quantum_key_exchange,omitempty"`
+	// Turns on the default backend of the cluster's Envoy Gateway, which serves a page to requests that match no route: a generic error page, or your own with `envoy.default_backend.image` and `envoy.default_backend.tag`. Default: false.
+	EnvoyDefaultBackendEnable *bool `json:"envoy.default_backend.enable,omitempty"`
+	// Container image of the Envoy Gateway default backend (`envoy.default_backend.enable`), to serve your own page to requests that match no route. Don't put credentials in it. Default: null, not set.
+	EnvoyDefaultBackendImage NullableString `json:"envoy.default_backend.image,omitempty"`
+	// Tag of the image `envoy.default_backend.image`. Don't put credentials in it. Default: null, not set.
+	EnvoyDefaultBackendTag NullableString                                        `json:"envoy.default_backend.tag,omitempty"`
+	EnvoyCustomCertificate NullableClusterAdvancedSettingsEnvoyCustomCertificate `json:"envoy.custom_certificate,omitempty"`
 	// CPU request, in millicores, of each Envoy proxy behind the cluster's public gateway. It sizes neither the Envoy Gateway controller (`envoy.vcpu.*`) nor any other Gateway. When null or absent, Envoy Gateway's default request of 100m applies, also when other `envoy.proxy.*` keys are set. Applies on the next cluster deploy, not on an environment deploy. Setting it, or changing it while an `envoy.proxy.*` key stays set, rolls the proxies, starting the new ones before the old ones stop. Clearing the last `envoy.proxy.*` key rolls them back to Envoy Gateway's defaults with Kubernetes' default rolling update, which can stop up to 25% of the proxies before new ones are ready. Only on managed AWS, GCP, Scaleway and Azure clusters with `k8s.deploy_api_gateway` set to true. Not available on catalog-managed clusters: the key is not returned and is not kept if sent.
 	EnvoyProxyVcpuRequestInMilliCpu NullableInt32 `json:"envoy.proxy.vcpu.request_in_milli_cpu,omitempty"`
 	// Memory request, in MiB, of each Envoy proxy behind the cluster's public gateway. It sizes neither the Envoy Gateway controller (`envoy.memory.*`) nor any other Gateway. When null or absent, Envoy Gateway's default request of 512Mi applies, also when other `envoy.proxy.*` keys are set. Applies on the next cluster deploy, not on an environment deploy. Setting it, or changing it while an `envoy.proxy.*` key stays set, rolls the proxies, starting the new ones before the old ones stop. Clearing the last `envoy.proxy.*` key rolls them back to Envoy Gateway's defaults with Kubernetes' default rolling update, which can stop up to 25% of the proxies before new ones are ready. Only on managed AWS, GCP, Scaleway and Azure clusters with `k8s.deploy_api_gateway` set to true. Not available on catalog-managed clusters: the key is not returned and is not kept if sent.
@@ -157,6 +240,44 @@ type ClusterAdvancedSettings struct {
 	NginxHpaMinNumberInstances *int32 `json:"nginx.hpa.min_number_instances,omitempty"`
 	// hpa maximum number of instances
 	NginxHpaMaxNumberInstances *int32 `json:"nginx.hpa.max_number_instances,omitempty"`
+	// NGINX ingress controller: turns on the `ngx_http_realip_module` module, to get the real client IP address. Default: false.
+	NginxControllerEnableClientIp *bool `json:"nginx.controller.enable_client_ip,omitempty"`
+	// NGINX ingress controller: passes the incoming `X-Forwarded-For` header upstream (NGINX `use-forwarded-headers`). Default: false.
+	NginxControllerUseForwardedHeaders *bool `json:"nginx.controller.use_forwarded_headers,omitempty"`
+	// NGINX ingress controller: appends the remote address to the `X-Forwarded-For` header instead of replacing it (NGINX `compute-full-forwarded-for`). Default: false.
+	NginxControllerComputeFullForwardedFor *bool `json:"nginx.controller.compute_full_forwarded_for,omitempty"`
+	// NGINX ingress controller: access log format (NGINX `log-format-upstream`). Don't put credentials in it. Default: null, not set.
+	NginxControllerLogFormatUpstream NullableString `json:"nginx.controller.log_format_upstream,omitempty"`
+	// NGINX ingress controller: escaping of the access log format (NGINX `log-format-escaping`), one of `Default`, `None` or `JSON`. Default: `Default`.
+	NginxControllerLogFormatEscaping *string `json:"nginx.controller.log_format_escaping,omitempty"`
+	// NGINX ingress controller: configuration added at `http` level (NGINX `http-snippet`), for every service of the cluster, for example rate limiting. Don't put credentials in it. Default: null, not set.
+	NginxControllerHttpSnippet NullableString `json:"nginx.controller.http_snippet,omitempty"`
+	// NGINX ingress controller: configuration added at `server` level (NGINX `server-snippet`). Don't put credentials in it. Default: null, not set.
+	NginxControllerServerSnippet NullableString `json:"nginx.controller.server_snippet,omitempty"`
+	// NGINX ingress controller: HTTP status code, from 100 to 599, answered to requests over a rate limit (NGINX `limit-req-status-code`), commonly 429 (Too Many Requests). Default: null, not set.
+	NginxControllerLimitRequestStatusCode NullableInt32 `json:"nginx.controller.limit_request_status_code,omitempty"`
+	// NGINX ingress controller: HTTP status codes for which NGINX serves its own error pages (NGINX `custom-http-errors`), comma-separated in one text, for example `\"404,503\"`. Default: null, not set.
+	NginxControllerCustomHttpErrors NullableString `json:"nginx.controller.custom_http_errors,omitempty"`
+	// NGINX ingress controller: compresses HTTP responses with Brotli. When false, responses are not compressed, which uses more bandwidth and less CPU. Default: true.
+	NginxControllerEnableCompression *bool `json:"nginx.controller.enable_compression,omitempty"`
+	// NGINX ingress controller: turns on its default backend. Without your own image (`nginx.default_backend.image_repository` and `nginx.default_backend.image_tag`), the cluster needs nodes with the amd64 architecture. Default: null, not set.
+	NginxDefaultBackendEnabled NullableBool `json:"nginx.default_backend.enabled,omitempty"`
+	// NGINX ingress controller: image repository of its default backend. Don't put credentials in it. Default: null, not set.
+	NginxDefaultBackendImageRepository NullableString `json:"nginx.default_backend.image_repository,omitempty"`
+	// NGINX ingress controller: image tag of its default backend. Don't put credentials in it. Default: null, not set.
+	NginxDefaultBackendImageTag NullableString `json:"nginx.default_backend.image_tag,omitempty"`
+	// Scaleway only. When true, the cluster's next deploy gives it a Scaleway private network, also when it was created without one. Default: false.
+	ScalewayEnablePrivateNetworkMigration *bool `json:"scaleway.enable_private_network_migration,omitempty"`
+	// Lets the cluster's services set a memory limit above their memory request, with the service setting `resources.override.limit.ram_in_mib`, so their pods can use spare memory on their node. A pod over its memory limit is killed (OOM), and a node can become unstable when several pods go over their requests at once. Default: false.
+	AllowServiceRamOvercommit *bool `json:"allow_service_ram_overcommit,omitempty"`
+	// Lets the cluster's services set a CPU limit above their CPU request, or no CPU limit with -1, with the service setting `resources.override.limit.cpu_in_milli`, so their pods can use spare CPU on their node. Under pressure, this can throttle the CPU and make latency unpredictable. Default: false.
+	AllowServiceCpuOvercommit *bool `json:"allow_service_cpu_overcommit,omitempty"`
+	// GCP only. Turns on flow logs on each subnetwork of the cluster's VPC, which record the traffic going in and out of it. Default: false.
+	GcpVpcEnableFlowLogs *bool `json:"gcp.vpc.enable_flow_logs,omitempty"`
+	// GCP only. Share of the traffic the VPC flow logs record (`gcp.vpc.enable_flow_logs`). A fraction from 0.0 to 1.0: 0.8 means 80 %, 0 records nothing, 1 records everything. Default: 0.0.
+	GcpVpcFlowLogsSampling *float32 `json:"gcp.vpc.flow_logs_sampling,omitempty"`
+	// GCP GKE only. The Google group, `gke-security-groups@<your-domain>`, whose members can be given access to the cluster with Kubernetes roles. Don't put credentials in it. When null or empty: if Qovery had set a group on the deployed cluster, it turns the group off; otherwise it leaves the cluster's group as it is. Default: null.
+	GcpGkeAuthenticatorSecurityGroup NullableString `json:"gcp.gke.authenticator_security_group,omitempty"`
 	// storage class name to use to provision pvc
 	StorageclassFastSsd *string `json:"storageclass.fast_ssd,omitempty"`
 	// To limit public access from the internet to your Kubernetes cluster endpoint. You can define whitelisted CIDR in k8s.api.allowed_public_access_cidrs.
@@ -165,6 +286,12 @@ type ClusterAdvancedSettings struct {
 	K8sApiAllowedPublicAccessCidrs []string `json:"k8s.api.allowed_public_access_cidrs,omitempty"`
 	// Lets members with the shell or port-forward right on an environment open a shell or a port-forward to one of its pods through the cluster's Kubernetes API, instead of the Qovery relay (`qovery shell --direct`, `qovery port-forward --direct`). Takes effect after a cluster update, then one redeploy of each environment. Direct pod access must also be turned on for the organization. Only managed AWS EKS clusters, not catalog-managed, on Kubernetes 1.30 or later use it: other clusters ignore it and stay on the relay. Laptops must reach the cluster's API endpoint: see `qovery.static_ip_mode` and `k8s.api.allowed_public_access_cidrs`. When false or absent, `POST /service/{serviceId}/podAccessCredential` answers 409 with reason `setting_off` (`flag_off` first, when the organization doesn't have direct pod access), and every shell and port-forward goes through the relay.
 	K8sApiPodAccessEnabled *bool `json:"k8s.api.pod_access.enabled,omitempty"`
+	// AWS, GCP and Azure only. Logs the access to the cluster's buckets into a `<bucket>-log` bucket. Default: false.
+	ObjectStorageEnableLogging *bool `json:"object_storage.enable_logging,omitempty"`
+	// AWS, Scaleway and Azure only. Configuration appended to the cluster's CoreDNS Corefile, to change how names are resolved inside the cluster, for example to forward some domains to your own DNS servers. Don't put credentials in it. Default: null, not set.
+	DnsCorednsExtraConfig NullableString `json:"dns.coredns.extra_config,omitempty"`
+	// AWS only. Number of replicas of the metrics server, which autoscaling depends on. At least 1; 2 or more on a production cluster, for high availability. Default: 1.
+	AwsMetricsServerReplicas *int32 `json:"aws.metrics_server.replicas,omitempty"`
 	// Whether environments created on this cluster start with `isolated: true`. Read only when an environment is created: changing it never changes existing environments. Clones and preview environments copy their source instead, and environments discovered by ArgoCD start with `false`. Saving `true` answers 400 on cluster kinds that don't support isolation (supported: managed AWS EKS, Azure AKS, GCP GKE and Scaleway Kapsule). Turning it on (from `false` to `true`) also answers 400 while the cluster's engine doesn't apply isolation yet; saving `true` again is accepted. Not used on catalog-managed clusters.
 	NetworkIsolationNewEnvironmentsIsolated *bool `json:"network.isolation.new_environments_isolated,omitempty"`
 	// The cluster-wide off switch for environment network isolation. When true, Qovery removes every isolation NetworkPolicy it created on the cluster at the next cluster deploy, and at each environment's next deploy or restart, whatever the environment's `isolated` says. Also available on catalog-managed clusters.
@@ -1099,6 +1226,230 @@ func (o *ClusterAdvancedSettings) SetAwsEksEnableAlbController(v bool) {
 	o.AwsEksEnableAlbController = &v
 }
 
+// GetAwsEksAlbControllerReplicas returns the AwsEksAlbControllerReplicas field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetAwsEksAlbControllerReplicas() int32 {
+	if o == nil || IsNil(o.AwsEksAlbControllerReplicas) {
+		var ret int32
+		return ret
+	}
+	return *o.AwsEksAlbControllerReplicas
+}
+
+// GetAwsEksAlbControllerReplicasOk returns a tuple with the AwsEksAlbControllerReplicas field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetAwsEksAlbControllerReplicasOk() (*int32, bool) {
+	if o == nil || IsNil(o.AwsEksAlbControllerReplicas) {
+		return nil, false
+	}
+	return o.AwsEksAlbControllerReplicas, true
+}
+
+// HasAwsEksAlbControllerReplicas returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasAwsEksAlbControllerReplicas() bool {
+	if o != nil && !IsNil(o.AwsEksAlbControllerReplicas) {
+		return true
+	}
+
+	return false
+}
+
+// SetAwsEksAlbControllerReplicas gets a reference to the given int32 and assigns it to the AwsEksAlbControllerReplicas field.
+func (o *ClusterAdvancedSettings) SetAwsEksAlbControllerReplicas(v int32) {
+	o.AwsEksAlbControllerReplicas = &v
+}
+
+// GetAwsEksAlbControllerVpaVcpuMinInMilliCpu returns the AwsEksAlbControllerVpaVcpuMinInMilliCpu field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetAwsEksAlbControllerVpaVcpuMinInMilliCpu() int32 {
+	if o == nil || IsNil(o.AwsEksAlbControllerVpaVcpuMinInMilliCpu) {
+		var ret int32
+		return ret
+	}
+	return *o.AwsEksAlbControllerVpaVcpuMinInMilliCpu
+}
+
+// GetAwsEksAlbControllerVpaVcpuMinInMilliCpuOk returns a tuple with the AwsEksAlbControllerVpaVcpuMinInMilliCpu field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetAwsEksAlbControllerVpaVcpuMinInMilliCpuOk() (*int32, bool) {
+	if o == nil || IsNil(o.AwsEksAlbControllerVpaVcpuMinInMilliCpu) {
+		return nil, false
+	}
+	return o.AwsEksAlbControllerVpaVcpuMinInMilliCpu, true
+}
+
+// HasAwsEksAlbControllerVpaVcpuMinInMilliCpu returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasAwsEksAlbControllerVpaVcpuMinInMilliCpu() bool {
+	if o != nil && !IsNil(o.AwsEksAlbControllerVpaVcpuMinInMilliCpu) {
+		return true
+	}
+
+	return false
+}
+
+// SetAwsEksAlbControllerVpaVcpuMinInMilliCpu gets a reference to the given int32 and assigns it to the AwsEksAlbControllerVpaVcpuMinInMilliCpu field.
+func (o *ClusterAdvancedSettings) SetAwsEksAlbControllerVpaVcpuMinInMilliCpu(v int32) {
+	o.AwsEksAlbControllerVpaVcpuMinInMilliCpu = &v
+}
+
+// GetAwsEksAlbControllerVpaVcpuMaxInMilliCpu returns the AwsEksAlbControllerVpaVcpuMaxInMilliCpu field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetAwsEksAlbControllerVpaVcpuMaxInMilliCpu() int32 {
+	if o == nil || IsNil(o.AwsEksAlbControllerVpaVcpuMaxInMilliCpu) {
+		var ret int32
+		return ret
+	}
+	return *o.AwsEksAlbControllerVpaVcpuMaxInMilliCpu
+}
+
+// GetAwsEksAlbControllerVpaVcpuMaxInMilliCpuOk returns a tuple with the AwsEksAlbControllerVpaVcpuMaxInMilliCpu field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetAwsEksAlbControllerVpaVcpuMaxInMilliCpuOk() (*int32, bool) {
+	if o == nil || IsNil(o.AwsEksAlbControllerVpaVcpuMaxInMilliCpu) {
+		return nil, false
+	}
+	return o.AwsEksAlbControllerVpaVcpuMaxInMilliCpu, true
+}
+
+// HasAwsEksAlbControllerVpaVcpuMaxInMilliCpu returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasAwsEksAlbControllerVpaVcpuMaxInMilliCpu() bool {
+	if o != nil && !IsNil(o.AwsEksAlbControllerVpaVcpuMaxInMilliCpu) {
+		return true
+	}
+
+	return false
+}
+
+// SetAwsEksAlbControllerVpaVcpuMaxInMilliCpu gets a reference to the given int32 and assigns it to the AwsEksAlbControllerVpaVcpuMaxInMilliCpu field.
+func (o *ClusterAdvancedSettings) SetAwsEksAlbControllerVpaVcpuMaxInMilliCpu(v int32) {
+	o.AwsEksAlbControllerVpaVcpuMaxInMilliCpu = &v
+}
+
+// GetAwsEksAlbControllerVpaMemoryMinInMib returns the AwsEksAlbControllerVpaMemoryMinInMib field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetAwsEksAlbControllerVpaMemoryMinInMib() int32 {
+	if o == nil || IsNil(o.AwsEksAlbControllerVpaMemoryMinInMib) {
+		var ret int32
+		return ret
+	}
+	return *o.AwsEksAlbControllerVpaMemoryMinInMib
+}
+
+// GetAwsEksAlbControllerVpaMemoryMinInMibOk returns a tuple with the AwsEksAlbControllerVpaMemoryMinInMib field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetAwsEksAlbControllerVpaMemoryMinInMibOk() (*int32, bool) {
+	if o == nil || IsNil(o.AwsEksAlbControllerVpaMemoryMinInMib) {
+		return nil, false
+	}
+	return o.AwsEksAlbControllerVpaMemoryMinInMib, true
+}
+
+// HasAwsEksAlbControllerVpaMemoryMinInMib returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasAwsEksAlbControllerVpaMemoryMinInMib() bool {
+	if o != nil && !IsNil(o.AwsEksAlbControllerVpaMemoryMinInMib) {
+		return true
+	}
+
+	return false
+}
+
+// SetAwsEksAlbControllerVpaMemoryMinInMib gets a reference to the given int32 and assigns it to the AwsEksAlbControllerVpaMemoryMinInMib field.
+func (o *ClusterAdvancedSettings) SetAwsEksAlbControllerVpaMemoryMinInMib(v int32) {
+	o.AwsEksAlbControllerVpaMemoryMinInMib = &v
+}
+
+// GetAwsEksAlbControllerVpaMemoryMaxInMib returns the AwsEksAlbControllerVpaMemoryMaxInMib field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetAwsEksAlbControllerVpaMemoryMaxInMib() int32 {
+	if o == nil || IsNil(o.AwsEksAlbControllerVpaMemoryMaxInMib) {
+		var ret int32
+		return ret
+	}
+	return *o.AwsEksAlbControllerVpaMemoryMaxInMib
+}
+
+// GetAwsEksAlbControllerVpaMemoryMaxInMibOk returns a tuple with the AwsEksAlbControllerVpaMemoryMaxInMib field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetAwsEksAlbControllerVpaMemoryMaxInMibOk() (*int32, bool) {
+	if o == nil || IsNil(o.AwsEksAlbControllerVpaMemoryMaxInMib) {
+		return nil, false
+	}
+	return o.AwsEksAlbControllerVpaMemoryMaxInMib, true
+}
+
+// HasAwsEksAlbControllerVpaMemoryMaxInMib returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasAwsEksAlbControllerVpaMemoryMaxInMib() bool {
+	if o != nil && !IsNil(o.AwsEksAlbControllerVpaMemoryMaxInMib) {
+		return true
+	}
+
+	return false
+}
+
+// SetAwsEksAlbControllerVpaMemoryMaxInMib gets a reference to the given int32 and assigns it to the AwsEksAlbControllerVpaMemoryMaxInMib field.
+func (o *ClusterAdvancedSettings) SetAwsEksAlbControllerVpaMemoryMaxInMib(v int32) {
+	o.AwsEksAlbControllerVpaMemoryMaxInMib = &v
+}
+
+// GetAwsEksAlbControllerLoadBalancerSourceRanges returns the AwsEksAlbControllerLoadBalancerSourceRanges field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetAwsEksAlbControllerLoadBalancerSourceRanges() []string {
+	if o == nil || IsNil(o.AwsEksAlbControllerLoadBalancerSourceRanges) {
+		var ret []string
+		return ret
+	}
+	return o.AwsEksAlbControllerLoadBalancerSourceRanges
+}
+
+// GetAwsEksAlbControllerLoadBalancerSourceRangesOk returns a tuple with the AwsEksAlbControllerLoadBalancerSourceRanges field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetAwsEksAlbControllerLoadBalancerSourceRangesOk() ([]string, bool) {
+	if o == nil || IsNil(o.AwsEksAlbControllerLoadBalancerSourceRanges) {
+		return nil, false
+	}
+	return o.AwsEksAlbControllerLoadBalancerSourceRanges, true
+}
+
+// HasAwsEksAlbControllerLoadBalancerSourceRanges returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasAwsEksAlbControllerLoadBalancerSourceRanges() bool {
+	if o != nil && !IsNil(o.AwsEksAlbControllerLoadBalancerSourceRanges) {
+		return true
+	}
+
+	return false
+}
+
+// SetAwsEksAlbControllerLoadBalancerSourceRanges gets a reference to the given []string and assigns it to the AwsEksAlbControllerLoadBalancerSourceRanges field.
+func (o *ClusterAdvancedSettings) SetAwsEksAlbControllerLoadBalancerSourceRanges(v []string) {
+	o.AwsEksAlbControllerLoadBalancerSourceRanges = v
+}
+
+// GetAwsEksAlbControllerLoadBalancerScheme returns the AwsEksAlbControllerLoadBalancerScheme field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetAwsEksAlbControllerLoadBalancerScheme() string {
+	if o == nil || IsNil(o.AwsEksAlbControllerLoadBalancerScheme) {
+		var ret string
+		return ret
+	}
+	return *o.AwsEksAlbControllerLoadBalancerScheme
+}
+
+// GetAwsEksAlbControllerLoadBalancerSchemeOk returns a tuple with the AwsEksAlbControllerLoadBalancerScheme field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetAwsEksAlbControllerLoadBalancerSchemeOk() (*string, bool) {
+	if o == nil || IsNil(o.AwsEksAlbControllerLoadBalancerScheme) {
+		return nil, false
+	}
+	return o.AwsEksAlbControllerLoadBalancerScheme, true
+}
+
+// HasAwsEksAlbControllerLoadBalancerScheme returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasAwsEksAlbControllerLoadBalancerScheme() bool {
+	if o != nil && !IsNil(o.AwsEksAlbControllerLoadBalancerScheme) {
+		return true
+	}
+
+	return false
+}
+
+// SetAwsEksAlbControllerLoadBalancerScheme gets a reference to the given string and assigns it to the AwsEksAlbControllerLoadBalancerScheme field.
+func (o *ClusterAdvancedSettings) SetAwsEksAlbControllerLoadBalancerScheme(v string) {
+	o.AwsEksAlbControllerLoadBalancerScheme = &v
+}
+
 // GetAwsEksEnableEfsAddon returns the AwsEksEnableEfsAddon field value if set, zero value otherwise.
 func (o *ClusterAdvancedSettings) GetAwsEksEnableEfsAddon() bool {
 	if o == nil || IsNil(o.AwsEksEnableEfsAddon) {
@@ -1257,6 +1608,38 @@ func (o *ClusterAdvancedSettings) HasLoadBalancerSize() bool {
 // SetLoadBalancerSize gets a reference to the given string and assigns it to the LoadBalancerSize field.
 func (o *ClusterAdvancedSettings) SetLoadBalancerSize(v string) {
 	o.LoadBalancerSize = &v
+}
+
+// GetClusterProfile returns the ClusterProfile field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetClusterProfile() string {
+	if o == nil || IsNil(o.ClusterProfile) {
+		var ret string
+		return ret
+	}
+	return *o.ClusterProfile
+}
+
+// GetClusterProfileOk returns a tuple with the ClusterProfile field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetClusterProfileOk() (*string, bool) {
+	if o == nil || IsNil(o.ClusterProfile) {
+		return nil, false
+	}
+	return o.ClusterProfile, true
+}
+
+// HasClusterProfile returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasClusterProfile() bool {
+	if o != nil && !IsNil(o.ClusterProfile) {
+		return true
+	}
+
+	return false
+}
+
+// SetClusterProfile gets a reference to the given string and assigns it to the ClusterProfile field.
+func (o *ClusterAdvancedSettings) SetClusterProfile(v string) {
+	o.ClusterProfile = &v
 }
 
 // GetClusterZonesCount returns the ClusterZonesCount field value if set, zero value otherwise.
@@ -1547,6 +1930,38 @@ func (o *ClusterAdvancedSettings) SetDatabaseRedisAllowedCidrs(v []string) {
 	o.DatabaseRedisAllowedCidrs = v
 }
 
+// GetAwsIamEnableAdminGroupSync returns the AwsIamEnableAdminGroupSync field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetAwsIamEnableAdminGroupSync() bool {
+	if o == nil || IsNil(o.AwsIamEnableAdminGroupSync) {
+		var ret bool
+		return ret
+	}
+	return *o.AwsIamEnableAdminGroupSync
+}
+
+// GetAwsIamEnableAdminGroupSyncOk returns a tuple with the AwsIamEnableAdminGroupSync field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetAwsIamEnableAdminGroupSyncOk() (*bool, bool) {
+	if o == nil || IsNil(o.AwsIamEnableAdminGroupSync) {
+		return nil, false
+	}
+	return o.AwsIamEnableAdminGroupSync, true
+}
+
+// HasAwsIamEnableAdminGroupSync returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasAwsIamEnableAdminGroupSync() bool {
+	if o != nil && !IsNil(o.AwsIamEnableAdminGroupSync) {
+		return true
+	}
+
+	return false
+}
+
+// SetAwsIamEnableAdminGroupSync gets a reference to the given bool and assigns it to the AwsIamEnableAdminGroupSync field.
+func (o *ClusterAdvancedSettings) SetAwsIamEnableAdminGroupSync(v bool) {
+	o.AwsIamEnableAdminGroupSync = &v
+}
+
 // GetAwsIamAdminGroup returns the AwsIamAdminGroup field value if set, zero value otherwise.
 func (o *ClusterAdvancedSettings) GetAwsIamAdminGroup() string {
 	if o == nil || IsNil(o.AwsIamAdminGroup) {
@@ -1577,6 +1992,70 @@ func (o *ClusterAdvancedSettings) HasAwsIamAdminGroup() bool {
 // SetAwsIamAdminGroup gets a reference to the given string and assigns it to the AwsIamAdminGroup field.
 func (o *ClusterAdvancedSettings) SetAwsIamAdminGroup(v string) {
 	o.AwsIamAdminGroup = &v
+}
+
+// GetAwsIamEnableSso returns the AwsIamEnableSso field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetAwsIamEnableSso() bool {
+	if o == nil || IsNil(o.AwsIamEnableSso) {
+		var ret bool
+		return ret
+	}
+	return *o.AwsIamEnableSso
+}
+
+// GetAwsIamEnableSsoOk returns a tuple with the AwsIamEnableSso field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetAwsIamEnableSsoOk() (*bool, bool) {
+	if o == nil || IsNil(o.AwsIamEnableSso) {
+		return nil, false
+	}
+	return o.AwsIamEnableSso, true
+}
+
+// HasAwsIamEnableSso returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasAwsIamEnableSso() bool {
+	if o != nil && !IsNil(o.AwsIamEnableSso) {
+		return true
+	}
+
+	return false
+}
+
+// SetAwsIamEnableSso gets a reference to the given bool and assigns it to the AwsIamEnableSso field.
+func (o *ClusterAdvancedSettings) SetAwsIamEnableSso(v bool) {
+	o.AwsIamEnableSso = &v
+}
+
+// GetAwsIamSsoRoleArn returns the AwsIamSsoRoleArn field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetAwsIamSsoRoleArn() string {
+	if o == nil || IsNil(o.AwsIamSsoRoleArn) {
+		var ret string
+		return ret
+	}
+	return *o.AwsIamSsoRoleArn
+}
+
+// GetAwsIamSsoRoleArnOk returns a tuple with the AwsIamSsoRoleArn field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetAwsIamSsoRoleArnOk() (*string, bool) {
+	if o == nil || IsNil(o.AwsIamSsoRoleArn) {
+		return nil, false
+	}
+	return o.AwsIamSsoRoleArn, true
+}
+
+// HasAwsIamSsoRoleArn returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasAwsIamSsoRoleArn() bool {
+	if o != nil && !IsNil(o.AwsIamSsoRoleArn) {
+		return true
+	}
+
+	return false
+}
+
+// SetAwsIamSsoRoleArn gets a reference to the given string and assigns it to the AwsIamSsoRoleArn field.
+func (o *ClusterAdvancedSettings) SetAwsIamSsoRoleArn(v string) {
+	o.AwsIamSsoRoleArn = &v
 }
 
 // GetAwsEksEc2MetadataImds returns the AwsEksEc2MetadataImds field value if set, zero value otherwise.
@@ -1835,6 +2314,134 @@ func (o *ClusterAdvancedSettings) SetAwsEksKarpenterPreferencePolicy(v string) {
 	o.AwsEksKarpenterPreferencePolicy = &v
 }
 
+// GetAwsEksEncryptSecretsKmsKeyArn returns the AwsEksEncryptSecretsKmsKeyArn field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetAwsEksEncryptSecretsKmsKeyArn() string {
+	if o == nil || IsNil(o.AwsEksEncryptSecretsKmsKeyArn) {
+		var ret string
+		return ret
+	}
+	return *o.AwsEksEncryptSecretsKmsKeyArn
+}
+
+// GetAwsEksEncryptSecretsKmsKeyArnOk returns a tuple with the AwsEksEncryptSecretsKmsKeyArn field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetAwsEksEncryptSecretsKmsKeyArnOk() (*string, bool) {
+	if o == nil || IsNil(o.AwsEksEncryptSecretsKmsKeyArn) {
+		return nil, false
+	}
+	return o.AwsEksEncryptSecretsKmsKeyArn, true
+}
+
+// HasAwsEksEncryptSecretsKmsKeyArn returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasAwsEksEncryptSecretsKmsKeyArn() bool {
+	if o != nil && !IsNil(o.AwsEksEncryptSecretsKmsKeyArn) {
+		return true
+	}
+
+	return false
+}
+
+// SetAwsEksEncryptSecretsKmsKeyArn gets a reference to the given string and assigns it to the AwsEksEncryptSecretsKmsKeyArn field.
+func (o *ClusterAdvancedSettings) SetAwsEksEncryptSecretsKmsKeyArn(v string) {
+	o.AwsEksEncryptSecretsKmsKeyArn = &v
+}
+
+// GetAwsEksEnablePodIdentityAddon returns the AwsEksEnablePodIdentityAddon field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetAwsEksEnablePodIdentityAddon() bool {
+	if o == nil || IsNil(o.AwsEksEnablePodIdentityAddon) {
+		var ret bool
+		return ret
+	}
+	return *o.AwsEksEnablePodIdentityAddon
+}
+
+// GetAwsEksEnablePodIdentityAddonOk returns a tuple with the AwsEksEnablePodIdentityAddon field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetAwsEksEnablePodIdentityAddonOk() (*bool, bool) {
+	if o == nil || IsNil(o.AwsEksEnablePodIdentityAddon) {
+		return nil, false
+	}
+	return o.AwsEksEnablePodIdentityAddon, true
+}
+
+// HasAwsEksEnablePodIdentityAddon returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasAwsEksEnablePodIdentityAddon() bool {
+	if o != nil && !IsNil(o.AwsEksEnablePodIdentityAddon) {
+		return true
+	}
+
+	return false
+}
+
+// SetAwsEksEnablePodIdentityAddon gets a reference to the given bool and assigns it to the AwsEksEnablePodIdentityAddon field.
+func (o *ClusterAdvancedSettings) SetAwsEksEnablePodIdentityAddon(v bool) {
+	o.AwsEksEnablePodIdentityAddon = &v
+}
+
+// GetAwsEcrEnablePullThroughCache returns the AwsEcrEnablePullThroughCache field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetAwsEcrEnablePullThroughCache() bool {
+	if o == nil || IsNil(o.AwsEcrEnablePullThroughCache) {
+		var ret bool
+		return ret
+	}
+	return *o.AwsEcrEnablePullThroughCache
+}
+
+// GetAwsEcrEnablePullThroughCacheOk returns a tuple with the AwsEcrEnablePullThroughCache field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetAwsEcrEnablePullThroughCacheOk() (*bool, bool) {
+	if o == nil || IsNil(o.AwsEcrEnablePullThroughCache) {
+		return nil, false
+	}
+	return o.AwsEcrEnablePullThroughCache, true
+}
+
+// HasAwsEcrEnablePullThroughCache returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasAwsEcrEnablePullThroughCache() bool {
+	if o != nil && !IsNil(o.AwsEcrEnablePullThroughCache) {
+		return true
+	}
+
+	return false
+}
+
+// SetAwsEcrEnablePullThroughCache gets a reference to the given bool and assigns it to the AwsEcrEnablePullThroughCache field.
+func (o *ClusterAdvancedSettings) SetAwsEcrEnablePullThroughCache(v bool) {
+	o.AwsEcrEnablePullThroughCache = &v
+}
+
+// GetAwsEksNodeIamPolicyArns returns the AwsEksNodeIamPolicyArns field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetAwsEksNodeIamPolicyArns() []string {
+	if o == nil || IsNil(o.AwsEksNodeIamPolicyArns) {
+		var ret []string
+		return ret
+	}
+	return o.AwsEksNodeIamPolicyArns
+}
+
+// GetAwsEksNodeIamPolicyArnsOk returns a tuple with the AwsEksNodeIamPolicyArns field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetAwsEksNodeIamPolicyArnsOk() ([]string, bool) {
+	if o == nil || IsNil(o.AwsEksNodeIamPolicyArns) {
+		return nil, false
+	}
+	return o.AwsEksNodeIamPolicyArns, true
+}
+
+// HasAwsEksNodeIamPolicyArns returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasAwsEksNodeIamPolicyArns() bool {
+	if o != nil && !IsNil(o.AwsEksNodeIamPolicyArns) {
+		return true
+	}
+
+	return false
+}
+
+// SetAwsEksNodeIamPolicyArns gets a reference to the given []string and assigns it to the AwsEksNodeIamPolicyArns field.
+func (o *ClusterAdvancedSettings) SetAwsEksNodeIamPolicyArns(v []string) {
+	o.AwsEksNodeIamPolicyArns = v
+}
+
 // GetPlecoResourcesTtl returns the PlecoResourcesTtl field value if set, zero value otherwise.
 // Deprecated
 func (o *ClusterAdvancedSettings) GetPlecoResourcesTtl() int32 {
@@ -2030,6 +2637,444 @@ func (o *ClusterAdvancedSettings) SetNginxMemoryLimitInMib(v int32) {
 	o.NginxMemoryLimitInMib = &v
 }
 
+// GetK8sUseApiGateway returns the K8sUseApiGateway field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetK8sUseApiGateway() bool {
+	if o == nil || IsNil(o.K8sUseApiGateway) {
+		var ret bool
+		return ret
+	}
+	return *o.K8sUseApiGateway
+}
+
+// GetK8sUseApiGatewayOk returns a tuple with the K8sUseApiGateway field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetK8sUseApiGatewayOk() (*bool, bool) {
+	if o == nil || IsNil(o.K8sUseApiGateway) {
+		return nil, false
+	}
+	return o.K8sUseApiGateway, true
+}
+
+// HasK8sUseApiGateway returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasK8sUseApiGateway() bool {
+	if o != nil && !IsNil(o.K8sUseApiGateway) {
+		return true
+	}
+
+	return false
+}
+
+// SetK8sUseApiGateway gets a reference to the given bool and assigns it to the K8sUseApiGateway field.
+func (o *ClusterAdvancedSettings) SetK8sUseApiGateway(v bool) {
+	o.K8sUseApiGateway = &v
+}
+
+// GetK8sDeployApiGateway returns the K8sDeployApiGateway field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetK8sDeployApiGateway() bool {
+	if o == nil || IsNil(o.K8sDeployApiGateway) {
+		var ret bool
+		return ret
+	}
+	return *o.K8sDeployApiGateway
+}
+
+// GetK8sDeployApiGatewayOk returns a tuple with the K8sDeployApiGateway field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetK8sDeployApiGatewayOk() (*bool, bool) {
+	if o == nil || IsNil(o.K8sDeployApiGateway) {
+		return nil, false
+	}
+	return o.K8sDeployApiGateway, true
+}
+
+// HasK8sDeployApiGateway returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasK8sDeployApiGateway() bool {
+	if o != nil && !IsNil(o.K8sDeployApiGateway) {
+		return true
+	}
+
+	return false
+}
+
+// SetK8sDeployApiGateway gets a reference to the given bool and assigns it to the K8sDeployApiGateway field.
+func (o *ClusterAdvancedSettings) SetK8sDeployApiGateway(v bool) {
+	o.K8sDeployApiGateway = &v
+}
+
+// GetK8sRemoveNginx returns the K8sRemoveNginx field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetK8sRemoveNginx() bool {
+	if o == nil || IsNil(o.K8sRemoveNginx) {
+		var ret bool
+		return ret
+	}
+	return *o.K8sRemoveNginx
+}
+
+// GetK8sRemoveNginxOk returns a tuple with the K8sRemoveNginx field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetK8sRemoveNginxOk() (*bool, bool) {
+	if o == nil || IsNil(o.K8sRemoveNginx) {
+		return nil, false
+	}
+	return o.K8sRemoveNginx, true
+}
+
+// HasK8sRemoveNginx returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasK8sRemoveNginx() bool {
+	if o != nil && !IsNil(o.K8sRemoveNginx) {
+		return true
+	}
+
+	return false
+}
+
+// SetK8sRemoveNginx gets a reference to the given bool and assigns it to the K8sRemoveNginx field.
+func (o *ClusterAdvancedSettings) SetK8sRemoveNginx(v bool) {
+	o.K8sRemoveNginx = &v
+}
+
+// GetK8sGatewayLoadBalancerIpAllocationIds returns the K8sGatewayLoadBalancerIpAllocationIds field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetK8sGatewayLoadBalancerIpAllocationIds() []string {
+	if o == nil || IsNil(o.K8sGatewayLoadBalancerIpAllocationIds) {
+		var ret []string
+		return ret
+	}
+	return o.K8sGatewayLoadBalancerIpAllocationIds
+}
+
+// GetK8sGatewayLoadBalancerIpAllocationIdsOk returns a tuple with the K8sGatewayLoadBalancerIpAllocationIds field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetK8sGatewayLoadBalancerIpAllocationIdsOk() ([]string, bool) {
+	if o == nil || IsNil(o.K8sGatewayLoadBalancerIpAllocationIds) {
+		return nil, false
+	}
+	return o.K8sGatewayLoadBalancerIpAllocationIds, true
+}
+
+// HasK8sGatewayLoadBalancerIpAllocationIds returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasK8sGatewayLoadBalancerIpAllocationIds() bool {
+	if o != nil && !IsNil(o.K8sGatewayLoadBalancerIpAllocationIds) {
+		return true
+	}
+
+	return false
+}
+
+// SetK8sGatewayLoadBalancerIpAllocationIds gets a reference to the given []string and assigns it to the K8sGatewayLoadBalancerIpAllocationIds field.
+func (o *ClusterAdvancedSettings) SetK8sGatewayLoadBalancerIpAllocationIds(v []string) {
+	o.K8sGatewayLoadBalancerIpAllocationIds = v
+}
+
+// GetEnvoyHpaCpuAverageUtilizationPercentageThreshold returns the EnvoyHpaCpuAverageUtilizationPercentageThreshold field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ClusterAdvancedSettings) GetEnvoyHpaCpuAverageUtilizationPercentageThreshold() float32 {
+	if o == nil || IsNil(o.EnvoyHpaCpuAverageUtilizationPercentageThreshold.Get()) {
+		var ret float32
+		return ret
+	}
+	return *o.EnvoyHpaCpuAverageUtilizationPercentageThreshold.Get()
+}
+
+// GetEnvoyHpaCpuAverageUtilizationPercentageThresholdOk returns a tuple with the EnvoyHpaCpuAverageUtilizationPercentageThreshold field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ClusterAdvancedSettings) GetEnvoyHpaCpuAverageUtilizationPercentageThresholdOk() (*float32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.EnvoyHpaCpuAverageUtilizationPercentageThreshold.Get(), o.EnvoyHpaCpuAverageUtilizationPercentageThreshold.IsSet()
+}
+
+// HasEnvoyHpaCpuAverageUtilizationPercentageThreshold returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasEnvoyHpaCpuAverageUtilizationPercentageThreshold() bool {
+	if o != nil && o.EnvoyHpaCpuAverageUtilizationPercentageThreshold.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvoyHpaCpuAverageUtilizationPercentageThreshold gets a reference to the given NullableFloat32 and assigns it to the EnvoyHpaCpuAverageUtilizationPercentageThreshold field.
+func (o *ClusterAdvancedSettings) SetEnvoyHpaCpuAverageUtilizationPercentageThreshold(v float32) {
+	o.EnvoyHpaCpuAverageUtilizationPercentageThreshold.Set(&v)
+}
+
+// SetEnvoyHpaCpuAverageUtilizationPercentageThresholdNil sets the value for EnvoyHpaCpuAverageUtilizationPercentageThreshold to be an explicit nil
+func (o *ClusterAdvancedSettings) SetEnvoyHpaCpuAverageUtilizationPercentageThresholdNil() {
+	o.EnvoyHpaCpuAverageUtilizationPercentageThreshold.Set(nil)
+}
+
+// UnsetEnvoyHpaCpuAverageUtilizationPercentageThreshold ensures that no value is present for EnvoyHpaCpuAverageUtilizationPercentageThreshold, not even an explicit nil
+func (o *ClusterAdvancedSettings) UnsetEnvoyHpaCpuAverageUtilizationPercentageThreshold() {
+	o.EnvoyHpaCpuAverageUtilizationPercentageThreshold.Unset()
+}
+
+// GetEnvoyHpaMemoryAverageUtilizationPercentageThreshold returns the EnvoyHpaMemoryAverageUtilizationPercentageThreshold field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ClusterAdvancedSettings) GetEnvoyHpaMemoryAverageUtilizationPercentageThreshold() float32 {
+	if o == nil || IsNil(o.EnvoyHpaMemoryAverageUtilizationPercentageThreshold.Get()) {
+		var ret float32
+		return ret
+	}
+	return *o.EnvoyHpaMemoryAverageUtilizationPercentageThreshold.Get()
+}
+
+// GetEnvoyHpaMemoryAverageUtilizationPercentageThresholdOk returns a tuple with the EnvoyHpaMemoryAverageUtilizationPercentageThreshold field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ClusterAdvancedSettings) GetEnvoyHpaMemoryAverageUtilizationPercentageThresholdOk() (*float32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.EnvoyHpaMemoryAverageUtilizationPercentageThreshold.Get(), o.EnvoyHpaMemoryAverageUtilizationPercentageThreshold.IsSet()
+}
+
+// HasEnvoyHpaMemoryAverageUtilizationPercentageThreshold returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasEnvoyHpaMemoryAverageUtilizationPercentageThreshold() bool {
+	if o != nil && o.EnvoyHpaMemoryAverageUtilizationPercentageThreshold.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvoyHpaMemoryAverageUtilizationPercentageThreshold gets a reference to the given NullableFloat32 and assigns it to the EnvoyHpaMemoryAverageUtilizationPercentageThreshold field.
+func (o *ClusterAdvancedSettings) SetEnvoyHpaMemoryAverageUtilizationPercentageThreshold(v float32) {
+	o.EnvoyHpaMemoryAverageUtilizationPercentageThreshold.Set(&v)
+}
+
+// SetEnvoyHpaMemoryAverageUtilizationPercentageThresholdNil sets the value for EnvoyHpaMemoryAverageUtilizationPercentageThreshold to be an explicit nil
+func (o *ClusterAdvancedSettings) SetEnvoyHpaMemoryAverageUtilizationPercentageThresholdNil() {
+	o.EnvoyHpaMemoryAverageUtilizationPercentageThreshold.Set(nil)
+}
+
+// UnsetEnvoyHpaMemoryAverageUtilizationPercentageThreshold ensures that no value is present for EnvoyHpaMemoryAverageUtilizationPercentageThreshold, not even an explicit nil
+func (o *ClusterAdvancedSettings) UnsetEnvoyHpaMemoryAverageUtilizationPercentageThreshold() {
+	o.EnvoyHpaMemoryAverageUtilizationPercentageThreshold.Unset()
+}
+
+// GetEnvoyHpaMinNumberInstances returns the EnvoyHpaMinNumberInstances field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetEnvoyHpaMinNumberInstances() int32 {
+	if o == nil || IsNil(o.EnvoyHpaMinNumberInstances) {
+		var ret int32
+		return ret
+	}
+	return *o.EnvoyHpaMinNumberInstances
+}
+
+// GetEnvoyHpaMinNumberInstancesOk returns a tuple with the EnvoyHpaMinNumberInstances field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetEnvoyHpaMinNumberInstancesOk() (*int32, bool) {
+	if o == nil || IsNil(o.EnvoyHpaMinNumberInstances) {
+		return nil, false
+	}
+	return o.EnvoyHpaMinNumberInstances, true
+}
+
+// HasEnvoyHpaMinNumberInstances returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasEnvoyHpaMinNumberInstances() bool {
+	if o != nil && !IsNil(o.EnvoyHpaMinNumberInstances) {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvoyHpaMinNumberInstances gets a reference to the given int32 and assigns it to the EnvoyHpaMinNumberInstances field.
+func (o *ClusterAdvancedSettings) SetEnvoyHpaMinNumberInstances(v int32) {
+	o.EnvoyHpaMinNumberInstances = &v
+}
+
+// GetEnvoyHpaMaxNumberInstances returns the EnvoyHpaMaxNumberInstances field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetEnvoyHpaMaxNumberInstances() int32 {
+	if o == nil || IsNil(o.EnvoyHpaMaxNumberInstances) {
+		var ret int32
+		return ret
+	}
+	return *o.EnvoyHpaMaxNumberInstances
+}
+
+// GetEnvoyHpaMaxNumberInstancesOk returns a tuple with the EnvoyHpaMaxNumberInstances field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetEnvoyHpaMaxNumberInstancesOk() (*int32, bool) {
+	if o == nil || IsNil(o.EnvoyHpaMaxNumberInstances) {
+		return nil, false
+	}
+	return o.EnvoyHpaMaxNumberInstances, true
+}
+
+// HasEnvoyHpaMaxNumberInstances returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasEnvoyHpaMaxNumberInstances() bool {
+	if o != nil && !IsNil(o.EnvoyHpaMaxNumberInstances) {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvoyHpaMaxNumberInstances gets a reference to the given int32 and assigns it to the EnvoyHpaMaxNumberInstances field.
+func (o *ClusterAdvancedSettings) SetEnvoyHpaMaxNumberInstances(v int32) {
+	o.EnvoyHpaMaxNumberInstances = &v
+}
+
+// GetEnvoyGatewayControllerReplicas returns the EnvoyGatewayControllerReplicas field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetEnvoyGatewayControllerReplicas() int32 {
+	if o == nil || IsNil(o.EnvoyGatewayControllerReplicas) {
+		var ret int32
+		return ret
+	}
+	return *o.EnvoyGatewayControllerReplicas
+}
+
+// GetEnvoyGatewayControllerReplicasOk returns a tuple with the EnvoyGatewayControllerReplicas field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetEnvoyGatewayControllerReplicasOk() (*int32, bool) {
+	if o == nil || IsNil(o.EnvoyGatewayControllerReplicas) {
+		return nil, false
+	}
+	return o.EnvoyGatewayControllerReplicas, true
+}
+
+// HasEnvoyGatewayControllerReplicas returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasEnvoyGatewayControllerReplicas() bool {
+	if o != nil && !IsNil(o.EnvoyGatewayControllerReplicas) {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvoyGatewayControllerReplicas gets a reference to the given int32 and assigns it to the EnvoyGatewayControllerReplicas field.
+func (o *ClusterAdvancedSettings) SetEnvoyGatewayControllerReplicas(v int32) {
+	o.EnvoyGatewayControllerReplicas = &v
+}
+
+// GetEnvoyVcpuRequestInMilliCpu returns the EnvoyVcpuRequestInMilliCpu field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetEnvoyVcpuRequestInMilliCpu() int32 {
+	if o == nil || IsNil(o.EnvoyVcpuRequestInMilliCpu) {
+		var ret int32
+		return ret
+	}
+	return *o.EnvoyVcpuRequestInMilliCpu
+}
+
+// GetEnvoyVcpuRequestInMilliCpuOk returns a tuple with the EnvoyVcpuRequestInMilliCpu field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetEnvoyVcpuRequestInMilliCpuOk() (*int32, bool) {
+	if o == nil || IsNil(o.EnvoyVcpuRequestInMilliCpu) {
+		return nil, false
+	}
+	return o.EnvoyVcpuRequestInMilliCpu, true
+}
+
+// HasEnvoyVcpuRequestInMilliCpu returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasEnvoyVcpuRequestInMilliCpu() bool {
+	if o != nil && !IsNil(o.EnvoyVcpuRequestInMilliCpu) {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvoyVcpuRequestInMilliCpu gets a reference to the given int32 and assigns it to the EnvoyVcpuRequestInMilliCpu field.
+func (o *ClusterAdvancedSettings) SetEnvoyVcpuRequestInMilliCpu(v int32) {
+	o.EnvoyVcpuRequestInMilliCpu = &v
+}
+
+// GetEnvoyVcpuLimitInMilliCpu returns the EnvoyVcpuLimitInMilliCpu field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetEnvoyVcpuLimitInMilliCpu() int32 {
+	if o == nil || IsNil(o.EnvoyVcpuLimitInMilliCpu) {
+		var ret int32
+		return ret
+	}
+	return *o.EnvoyVcpuLimitInMilliCpu
+}
+
+// GetEnvoyVcpuLimitInMilliCpuOk returns a tuple with the EnvoyVcpuLimitInMilliCpu field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetEnvoyVcpuLimitInMilliCpuOk() (*int32, bool) {
+	if o == nil || IsNil(o.EnvoyVcpuLimitInMilliCpu) {
+		return nil, false
+	}
+	return o.EnvoyVcpuLimitInMilliCpu, true
+}
+
+// HasEnvoyVcpuLimitInMilliCpu returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasEnvoyVcpuLimitInMilliCpu() bool {
+	if o != nil && !IsNil(o.EnvoyVcpuLimitInMilliCpu) {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvoyVcpuLimitInMilliCpu gets a reference to the given int32 and assigns it to the EnvoyVcpuLimitInMilliCpu field.
+func (o *ClusterAdvancedSettings) SetEnvoyVcpuLimitInMilliCpu(v int32) {
+	o.EnvoyVcpuLimitInMilliCpu = &v
+}
+
+// GetEnvoyMemoryRequestInMib returns the EnvoyMemoryRequestInMib field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetEnvoyMemoryRequestInMib() int32 {
+	if o == nil || IsNil(o.EnvoyMemoryRequestInMib) {
+		var ret int32
+		return ret
+	}
+	return *o.EnvoyMemoryRequestInMib
+}
+
+// GetEnvoyMemoryRequestInMibOk returns a tuple with the EnvoyMemoryRequestInMib field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetEnvoyMemoryRequestInMibOk() (*int32, bool) {
+	if o == nil || IsNil(o.EnvoyMemoryRequestInMib) {
+		return nil, false
+	}
+	return o.EnvoyMemoryRequestInMib, true
+}
+
+// HasEnvoyMemoryRequestInMib returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasEnvoyMemoryRequestInMib() bool {
+	if o != nil && !IsNil(o.EnvoyMemoryRequestInMib) {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvoyMemoryRequestInMib gets a reference to the given int32 and assigns it to the EnvoyMemoryRequestInMib field.
+func (o *ClusterAdvancedSettings) SetEnvoyMemoryRequestInMib(v int32) {
+	o.EnvoyMemoryRequestInMib = &v
+}
+
+// GetEnvoyMemoryLimitInMib returns the EnvoyMemoryLimitInMib field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetEnvoyMemoryLimitInMib() int32 {
+	if o == nil || IsNil(o.EnvoyMemoryLimitInMib) {
+		var ret int32
+		return ret
+	}
+	return *o.EnvoyMemoryLimitInMib
+}
+
+// GetEnvoyMemoryLimitInMibOk returns a tuple with the EnvoyMemoryLimitInMib field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetEnvoyMemoryLimitInMibOk() (*int32, bool) {
+	if o == nil || IsNil(o.EnvoyMemoryLimitInMib) {
+		return nil, false
+	}
+	return o.EnvoyMemoryLimitInMib, true
+}
+
+// HasEnvoyMemoryLimitInMib returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasEnvoyMemoryLimitInMib() bool {
+	if o != nil && !IsNil(o.EnvoyMemoryLimitInMib) {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvoyMemoryLimitInMib gets a reference to the given int32 and assigns it to the EnvoyMemoryLimitInMib field.
+func (o *ClusterAdvancedSettings) SetEnvoyMemoryLimitInMib(v int32) {
+	o.EnvoyMemoryLimitInMib = &v
+}
+
 // GetEnvoyGatewayApiHttpRequestTimeoutSeconds returns the EnvoyGatewayApiHttpRequestTimeoutSeconds field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *ClusterAdvancedSettings) GetEnvoyGatewayApiHttpRequestTimeoutSeconds() int32 {
 	if o == nil || IsNil(o.EnvoyGatewayApiHttpRequestTimeoutSeconds.Get()) {
@@ -2114,6 +3159,92 @@ func (o *ClusterAdvancedSettings) SetEnvoyGatewayApiHttpConnectionIdleTimeoutSec
 // UnsetEnvoyGatewayApiHttpConnectionIdleTimeoutSeconds ensures that no value is present for EnvoyGatewayApiHttpConnectionIdleTimeoutSeconds, not even an explicit nil
 func (o *ClusterAdvancedSettings) UnsetEnvoyGatewayApiHttpConnectionIdleTimeoutSeconds() {
 	o.EnvoyGatewayApiHttpConnectionIdleTimeoutSeconds.Unset()
+}
+
+// GetEnvoyGatewayApiHttpStreamIdleTimeoutSeconds returns the EnvoyGatewayApiHttpStreamIdleTimeoutSeconds field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ClusterAdvancedSettings) GetEnvoyGatewayApiHttpStreamIdleTimeoutSeconds() int32 {
+	if o == nil || IsNil(o.EnvoyGatewayApiHttpStreamIdleTimeoutSeconds.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.EnvoyGatewayApiHttpStreamIdleTimeoutSeconds.Get()
+}
+
+// GetEnvoyGatewayApiHttpStreamIdleTimeoutSecondsOk returns a tuple with the EnvoyGatewayApiHttpStreamIdleTimeoutSeconds field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ClusterAdvancedSettings) GetEnvoyGatewayApiHttpStreamIdleTimeoutSecondsOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.EnvoyGatewayApiHttpStreamIdleTimeoutSeconds.Get(), o.EnvoyGatewayApiHttpStreamIdleTimeoutSeconds.IsSet()
+}
+
+// HasEnvoyGatewayApiHttpStreamIdleTimeoutSeconds returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasEnvoyGatewayApiHttpStreamIdleTimeoutSeconds() bool {
+	if o != nil && o.EnvoyGatewayApiHttpStreamIdleTimeoutSeconds.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvoyGatewayApiHttpStreamIdleTimeoutSeconds gets a reference to the given NullableInt32 and assigns it to the EnvoyGatewayApiHttpStreamIdleTimeoutSeconds field.
+func (o *ClusterAdvancedSettings) SetEnvoyGatewayApiHttpStreamIdleTimeoutSeconds(v int32) {
+	o.EnvoyGatewayApiHttpStreamIdleTimeoutSeconds.Set(&v)
+}
+
+// SetEnvoyGatewayApiHttpStreamIdleTimeoutSecondsNil sets the value for EnvoyGatewayApiHttpStreamIdleTimeoutSeconds to be an explicit nil
+func (o *ClusterAdvancedSettings) SetEnvoyGatewayApiHttpStreamIdleTimeoutSecondsNil() {
+	o.EnvoyGatewayApiHttpStreamIdleTimeoutSeconds.Set(nil)
+}
+
+// UnsetEnvoyGatewayApiHttpStreamIdleTimeoutSeconds ensures that no value is present for EnvoyGatewayApiHttpStreamIdleTimeoutSeconds, not even an explicit nil
+func (o *ClusterAdvancedSettings) UnsetEnvoyGatewayApiHttpStreamIdleTimeoutSeconds() {
+	o.EnvoyGatewayApiHttpStreamIdleTimeoutSeconds.Unset()
+}
+
+// GetEnvoyGatewayApiHttpMaxStreamDurationSeconds returns the EnvoyGatewayApiHttpMaxStreamDurationSeconds field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ClusterAdvancedSettings) GetEnvoyGatewayApiHttpMaxStreamDurationSeconds() int32 {
+	if o == nil || IsNil(o.EnvoyGatewayApiHttpMaxStreamDurationSeconds.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.EnvoyGatewayApiHttpMaxStreamDurationSeconds.Get()
+}
+
+// GetEnvoyGatewayApiHttpMaxStreamDurationSecondsOk returns a tuple with the EnvoyGatewayApiHttpMaxStreamDurationSeconds field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ClusterAdvancedSettings) GetEnvoyGatewayApiHttpMaxStreamDurationSecondsOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.EnvoyGatewayApiHttpMaxStreamDurationSeconds.Get(), o.EnvoyGatewayApiHttpMaxStreamDurationSeconds.IsSet()
+}
+
+// HasEnvoyGatewayApiHttpMaxStreamDurationSeconds returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasEnvoyGatewayApiHttpMaxStreamDurationSeconds() bool {
+	if o != nil && o.EnvoyGatewayApiHttpMaxStreamDurationSeconds.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvoyGatewayApiHttpMaxStreamDurationSeconds gets a reference to the given NullableInt32 and assigns it to the EnvoyGatewayApiHttpMaxStreamDurationSeconds field.
+func (o *ClusterAdvancedSettings) SetEnvoyGatewayApiHttpMaxStreamDurationSeconds(v int32) {
+	o.EnvoyGatewayApiHttpMaxStreamDurationSeconds.Set(&v)
+}
+
+// SetEnvoyGatewayApiHttpMaxStreamDurationSecondsNil sets the value for EnvoyGatewayApiHttpMaxStreamDurationSeconds to be an explicit nil
+func (o *ClusterAdvancedSettings) SetEnvoyGatewayApiHttpMaxStreamDurationSecondsNil() {
+	o.EnvoyGatewayApiHttpMaxStreamDurationSeconds.Set(nil)
+}
+
+// UnsetEnvoyGatewayApiHttpMaxStreamDurationSeconds ensures that no value is present for EnvoyGatewayApiHttpMaxStreamDurationSeconds, not even an explicit nil
+func (o *ClusterAdvancedSettings) UnsetEnvoyGatewayApiHttpMaxStreamDurationSeconds() {
+	o.EnvoyGatewayApiHttpMaxStreamDurationSeconds.Unset()
 }
 
 // GetEnvoyGatewayApiRetryNumRetries returns the EnvoyGatewayApiRetryNumRetries field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -2331,6 +3462,285 @@ func (o *ClusterAdvancedSettings) UnsetEnvoyGatewayApiHttpMaxRequestHeadersCount
 	o.EnvoyGatewayApiHttpMaxRequestHeadersCount.Unset()
 }
 
+// GetEnvoyGatewayApiPathDisableMergeSlashes returns the EnvoyGatewayApiPathDisableMergeSlashes field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetEnvoyGatewayApiPathDisableMergeSlashes() bool {
+	if o == nil || IsNil(o.EnvoyGatewayApiPathDisableMergeSlashes) {
+		var ret bool
+		return ret
+	}
+	return *o.EnvoyGatewayApiPathDisableMergeSlashes
+}
+
+// GetEnvoyGatewayApiPathDisableMergeSlashesOk returns a tuple with the EnvoyGatewayApiPathDisableMergeSlashes field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetEnvoyGatewayApiPathDisableMergeSlashesOk() (*bool, bool) {
+	if o == nil || IsNil(o.EnvoyGatewayApiPathDisableMergeSlashes) {
+		return nil, false
+	}
+	return o.EnvoyGatewayApiPathDisableMergeSlashes, true
+}
+
+// HasEnvoyGatewayApiPathDisableMergeSlashes returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasEnvoyGatewayApiPathDisableMergeSlashes() bool {
+	if o != nil && !IsNil(o.EnvoyGatewayApiPathDisableMergeSlashes) {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvoyGatewayApiPathDisableMergeSlashes gets a reference to the given bool and assigns it to the EnvoyGatewayApiPathDisableMergeSlashes field.
+func (o *ClusterAdvancedSettings) SetEnvoyGatewayApiPathDisableMergeSlashes(v bool) {
+	o.EnvoyGatewayApiPathDisableMergeSlashes = &v
+}
+
+// GetEnvoyGatewayApiPathEscapedSlashesAction returns the EnvoyGatewayApiPathEscapedSlashesAction field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetEnvoyGatewayApiPathEscapedSlashesAction() string {
+	if o == nil || IsNil(o.EnvoyGatewayApiPathEscapedSlashesAction) {
+		var ret string
+		return ret
+	}
+	return *o.EnvoyGatewayApiPathEscapedSlashesAction
+}
+
+// GetEnvoyGatewayApiPathEscapedSlashesActionOk returns a tuple with the EnvoyGatewayApiPathEscapedSlashesAction field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetEnvoyGatewayApiPathEscapedSlashesActionOk() (*string, bool) {
+	if o == nil || IsNil(o.EnvoyGatewayApiPathEscapedSlashesAction) {
+		return nil, false
+	}
+	return o.EnvoyGatewayApiPathEscapedSlashesAction, true
+}
+
+// HasEnvoyGatewayApiPathEscapedSlashesAction returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasEnvoyGatewayApiPathEscapedSlashesAction() bool {
+	if o != nil && !IsNil(o.EnvoyGatewayApiPathEscapedSlashesAction) {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvoyGatewayApiPathEscapedSlashesAction gets a reference to the given string and assigns it to the EnvoyGatewayApiPathEscapedSlashesAction field.
+func (o *ClusterAdvancedSettings) SetEnvoyGatewayApiPathEscapedSlashesAction(v string) {
+	o.EnvoyGatewayApiPathEscapedSlashesAction = &v
+}
+
+// GetEnvoyClientIpDetectionXForwardedForNumberTrustedHops returns the EnvoyClientIpDetectionXForwardedForNumberTrustedHops field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ClusterAdvancedSettings) GetEnvoyClientIpDetectionXForwardedForNumberTrustedHops() int32 {
+	if o == nil || IsNil(o.EnvoyClientIpDetectionXForwardedForNumberTrustedHops.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.EnvoyClientIpDetectionXForwardedForNumberTrustedHops.Get()
+}
+
+// GetEnvoyClientIpDetectionXForwardedForNumberTrustedHopsOk returns a tuple with the EnvoyClientIpDetectionXForwardedForNumberTrustedHops field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ClusterAdvancedSettings) GetEnvoyClientIpDetectionXForwardedForNumberTrustedHopsOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.EnvoyClientIpDetectionXForwardedForNumberTrustedHops.Get(), o.EnvoyClientIpDetectionXForwardedForNumberTrustedHops.IsSet()
+}
+
+// HasEnvoyClientIpDetectionXForwardedForNumberTrustedHops returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasEnvoyClientIpDetectionXForwardedForNumberTrustedHops() bool {
+	if o != nil && o.EnvoyClientIpDetectionXForwardedForNumberTrustedHops.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvoyClientIpDetectionXForwardedForNumberTrustedHops gets a reference to the given NullableInt32 and assigns it to the EnvoyClientIpDetectionXForwardedForNumberTrustedHops field.
+func (o *ClusterAdvancedSettings) SetEnvoyClientIpDetectionXForwardedForNumberTrustedHops(v int32) {
+	o.EnvoyClientIpDetectionXForwardedForNumberTrustedHops.Set(&v)
+}
+
+// SetEnvoyClientIpDetectionXForwardedForNumberTrustedHopsNil sets the value for EnvoyClientIpDetectionXForwardedForNumberTrustedHops to be an explicit nil
+func (o *ClusterAdvancedSettings) SetEnvoyClientIpDetectionXForwardedForNumberTrustedHopsNil() {
+	o.EnvoyClientIpDetectionXForwardedForNumberTrustedHops.Set(nil)
+}
+
+// UnsetEnvoyClientIpDetectionXForwardedForNumberTrustedHops ensures that no value is present for EnvoyClientIpDetectionXForwardedForNumberTrustedHops, not even an explicit nil
+func (o *ClusterAdvancedSettings) UnsetEnvoyClientIpDetectionXForwardedForNumberTrustedHops() {
+	o.EnvoyClientIpDetectionXForwardedForNumberTrustedHops.Unset()
+}
+
+// GetEnvoyClientIpDetectionXForwardedForTrustedCidrs returns the EnvoyClientIpDetectionXForwardedForTrustedCidrs field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetEnvoyClientIpDetectionXForwardedForTrustedCidrs() []string {
+	if o == nil || IsNil(o.EnvoyClientIpDetectionXForwardedForTrustedCidrs) {
+		var ret []string
+		return ret
+	}
+	return o.EnvoyClientIpDetectionXForwardedForTrustedCidrs
+}
+
+// GetEnvoyClientIpDetectionXForwardedForTrustedCidrsOk returns a tuple with the EnvoyClientIpDetectionXForwardedForTrustedCidrs field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetEnvoyClientIpDetectionXForwardedForTrustedCidrsOk() ([]string, bool) {
+	if o == nil || IsNil(o.EnvoyClientIpDetectionXForwardedForTrustedCidrs) {
+		return nil, false
+	}
+	return o.EnvoyClientIpDetectionXForwardedForTrustedCidrs, true
+}
+
+// HasEnvoyClientIpDetectionXForwardedForTrustedCidrs returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasEnvoyClientIpDetectionXForwardedForTrustedCidrs() bool {
+	if o != nil && !IsNil(o.EnvoyClientIpDetectionXForwardedForTrustedCidrs) {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvoyClientIpDetectionXForwardedForTrustedCidrs gets a reference to the given []string and assigns it to the EnvoyClientIpDetectionXForwardedForTrustedCidrs field.
+func (o *ClusterAdvancedSettings) SetEnvoyClientIpDetectionXForwardedForTrustedCidrs(v []string) {
+	o.EnvoyClientIpDetectionXForwardedForTrustedCidrs = v
+}
+
+// GetEnvoyClientValidationCaCertificates returns the EnvoyClientValidationCaCertificates field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetEnvoyClientValidationCaCertificates() []EnvoyClientValidationCaCertificate {
+	if o == nil || IsNil(o.EnvoyClientValidationCaCertificates) {
+		var ret []EnvoyClientValidationCaCertificate
+		return ret
+	}
+	return o.EnvoyClientValidationCaCertificates
+}
+
+// GetEnvoyClientValidationCaCertificatesOk returns a tuple with the EnvoyClientValidationCaCertificates field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetEnvoyClientValidationCaCertificatesOk() ([]EnvoyClientValidationCaCertificate, bool) {
+	if o == nil || IsNil(o.EnvoyClientValidationCaCertificates) {
+		return nil, false
+	}
+	return o.EnvoyClientValidationCaCertificates, true
+}
+
+// HasEnvoyClientValidationCaCertificates returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasEnvoyClientValidationCaCertificates() bool {
+	if o != nil && !IsNil(o.EnvoyClientValidationCaCertificates) {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvoyClientValidationCaCertificates gets a reference to the given []EnvoyClientValidationCaCertificate and assigns it to the EnvoyClientValidationCaCertificates field.
+func (o *ClusterAdvancedSettings) SetEnvoyClientValidationCaCertificates(v []EnvoyClientValidationCaCertificate) {
+	o.EnvoyClientValidationCaCertificates = v
+}
+
+// GetEnvoyLogFormat returns the EnvoyLogFormat field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ClusterAdvancedSettings) GetEnvoyLogFormat() string {
+	if o == nil || IsNil(o.EnvoyLogFormat.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.EnvoyLogFormat.Get()
+}
+
+// GetEnvoyLogFormatOk returns a tuple with the EnvoyLogFormat field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ClusterAdvancedSettings) GetEnvoyLogFormatOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.EnvoyLogFormat.Get(), o.EnvoyLogFormat.IsSet()
+}
+
+// HasEnvoyLogFormat returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasEnvoyLogFormat() bool {
+	if o != nil && o.EnvoyLogFormat.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvoyLogFormat gets a reference to the given NullableString and assigns it to the EnvoyLogFormat field.
+func (o *ClusterAdvancedSettings) SetEnvoyLogFormat(v string) {
+	o.EnvoyLogFormat.Set(&v)
+}
+
+// SetEnvoyLogFormatNil sets the value for EnvoyLogFormat to be an explicit nil
+func (o *ClusterAdvancedSettings) SetEnvoyLogFormatNil() {
+	o.EnvoyLogFormat.Set(nil)
+}
+
+// UnsetEnvoyLogFormat ensures that no value is present for EnvoyLogFormat, not even an explicit nil
+func (o *ClusterAdvancedSettings) UnsetEnvoyLogFormat() {
+	o.EnvoyLogFormat.Unset()
+}
+
+// GetEnvoyCustomHttpErrors returns the EnvoyCustomHttpErrors field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ClusterAdvancedSettings) GetEnvoyCustomHttpErrors() []int32 {
+	if o == nil {
+		var ret []int32
+		return ret
+	}
+	return o.EnvoyCustomHttpErrors
+}
+
+// GetEnvoyCustomHttpErrorsOk returns a tuple with the EnvoyCustomHttpErrors field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ClusterAdvancedSettings) GetEnvoyCustomHttpErrorsOk() ([]int32, bool) {
+	if o == nil || IsNil(o.EnvoyCustomHttpErrors) {
+		return nil, false
+	}
+	return o.EnvoyCustomHttpErrors, true
+}
+
+// HasEnvoyCustomHttpErrors returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasEnvoyCustomHttpErrors() bool {
+	if o != nil && !IsNil(o.EnvoyCustomHttpErrors) {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvoyCustomHttpErrors gets a reference to the given []int32 and assigns it to the EnvoyCustomHttpErrors field.
+func (o *ClusterAdvancedSettings) SetEnvoyCustomHttpErrors(v []int32) {
+	o.EnvoyCustomHttpErrors = v
+}
+
+// GetEnvoyEnableCompression returns the EnvoyEnableCompression field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetEnvoyEnableCompression() bool {
+	if o == nil || IsNil(o.EnvoyEnableCompression) {
+		var ret bool
+		return ret
+	}
+	return *o.EnvoyEnableCompression
+}
+
+// GetEnvoyEnableCompressionOk returns a tuple with the EnvoyEnableCompression field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetEnvoyEnableCompressionOk() (*bool, bool) {
+	if o == nil || IsNil(o.EnvoyEnableCompression) {
+		return nil, false
+	}
+	return o.EnvoyEnableCompression, true
+}
+
+// HasEnvoyEnableCompression returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasEnvoyEnableCompression() bool {
+	if o != nil && !IsNil(o.EnvoyEnableCompression) {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvoyEnableCompression gets a reference to the given bool and assigns it to the EnvoyEnableCompression field.
+func (o *ClusterAdvancedSettings) SetEnvoyEnableCompression(v bool) {
+	o.EnvoyEnableCompression = &v
+}
+
 // GetEnvoyEnablePostQuantumKeyExchange returns the EnvoyEnablePostQuantumKeyExchange field value if set, zero value otherwise.
 func (o *ClusterAdvancedSettings) GetEnvoyEnablePostQuantumKeyExchange() bool {
 	if o == nil || IsNil(o.EnvoyEnablePostQuantumKeyExchange) {
@@ -2361,6 +3771,167 @@ func (o *ClusterAdvancedSettings) HasEnvoyEnablePostQuantumKeyExchange() bool {
 // SetEnvoyEnablePostQuantumKeyExchange gets a reference to the given bool and assigns it to the EnvoyEnablePostQuantumKeyExchange field.
 func (o *ClusterAdvancedSettings) SetEnvoyEnablePostQuantumKeyExchange(v bool) {
 	o.EnvoyEnablePostQuantumKeyExchange = &v
+}
+
+// GetEnvoyDefaultBackendEnable returns the EnvoyDefaultBackendEnable field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetEnvoyDefaultBackendEnable() bool {
+	if o == nil || IsNil(o.EnvoyDefaultBackendEnable) {
+		var ret bool
+		return ret
+	}
+	return *o.EnvoyDefaultBackendEnable
+}
+
+// GetEnvoyDefaultBackendEnableOk returns a tuple with the EnvoyDefaultBackendEnable field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetEnvoyDefaultBackendEnableOk() (*bool, bool) {
+	if o == nil || IsNil(o.EnvoyDefaultBackendEnable) {
+		return nil, false
+	}
+	return o.EnvoyDefaultBackendEnable, true
+}
+
+// HasEnvoyDefaultBackendEnable returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasEnvoyDefaultBackendEnable() bool {
+	if o != nil && !IsNil(o.EnvoyDefaultBackendEnable) {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvoyDefaultBackendEnable gets a reference to the given bool and assigns it to the EnvoyDefaultBackendEnable field.
+func (o *ClusterAdvancedSettings) SetEnvoyDefaultBackendEnable(v bool) {
+	o.EnvoyDefaultBackendEnable = &v
+}
+
+// GetEnvoyDefaultBackendImage returns the EnvoyDefaultBackendImage field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ClusterAdvancedSettings) GetEnvoyDefaultBackendImage() string {
+	if o == nil || IsNil(o.EnvoyDefaultBackendImage.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.EnvoyDefaultBackendImage.Get()
+}
+
+// GetEnvoyDefaultBackendImageOk returns a tuple with the EnvoyDefaultBackendImage field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ClusterAdvancedSettings) GetEnvoyDefaultBackendImageOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.EnvoyDefaultBackendImage.Get(), o.EnvoyDefaultBackendImage.IsSet()
+}
+
+// HasEnvoyDefaultBackendImage returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasEnvoyDefaultBackendImage() bool {
+	if o != nil && o.EnvoyDefaultBackendImage.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvoyDefaultBackendImage gets a reference to the given NullableString and assigns it to the EnvoyDefaultBackendImage field.
+func (o *ClusterAdvancedSettings) SetEnvoyDefaultBackendImage(v string) {
+	o.EnvoyDefaultBackendImage.Set(&v)
+}
+
+// SetEnvoyDefaultBackendImageNil sets the value for EnvoyDefaultBackendImage to be an explicit nil
+func (o *ClusterAdvancedSettings) SetEnvoyDefaultBackendImageNil() {
+	o.EnvoyDefaultBackendImage.Set(nil)
+}
+
+// UnsetEnvoyDefaultBackendImage ensures that no value is present for EnvoyDefaultBackendImage, not even an explicit nil
+func (o *ClusterAdvancedSettings) UnsetEnvoyDefaultBackendImage() {
+	o.EnvoyDefaultBackendImage.Unset()
+}
+
+// GetEnvoyDefaultBackendTag returns the EnvoyDefaultBackendTag field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ClusterAdvancedSettings) GetEnvoyDefaultBackendTag() string {
+	if o == nil || IsNil(o.EnvoyDefaultBackendTag.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.EnvoyDefaultBackendTag.Get()
+}
+
+// GetEnvoyDefaultBackendTagOk returns a tuple with the EnvoyDefaultBackendTag field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ClusterAdvancedSettings) GetEnvoyDefaultBackendTagOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.EnvoyDefaultBackendTag.Get(), o.EnvoyDefaultBackendTag.IsSet()
+}
+
+// HasEnvoyDefaultBackendTag returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasEnvoyDefaultBackendTag() bool {
+	if o != nil && o.EnvoyDefaultBackendTag.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvoyDefaultBackendTag gets a reference to the given NullableString and assigns it to the EnvoyDefaultBackendTag field.
+func (o *ClusterAdvancedSettings) SetEnvoyDefaultBackendTag(v string) {
+	o.EnvoyDefaultBackendTag.Set(&v)
+}
+
+// SetEnvoyDefaultBackendTagNil sets the value for EnvoyDefaultBackendTag to be an explicit nil
+func (o *ClusterAdvancedSettings) SetEnvoyDefaultBackendTagNil() {
+	o.EnvoyDefaultBackendTag.Set(nil)
+}
+
+// UnsetEnvoyDefaultBackendTag ensures that no value is present for EnvoyDefaultBackendTag, not even an explicit nil
+func (o *ClusterAdvancedSettings) UnsetEnvoyDefaultBackendTag() {
+	o.EnvoyDefaultBackendTag.Unset()
+}
+
+// GetEnvoyCustomCertificate returns the EnvoyCustomCertificate field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ClusterAdvancedSettings) GetEnvoyCustomCertificate() ClusterAdvancedSettingsEnvoyCustomCertificate {
+	if o == nil || IsNil(o.EnvoyCustomCertificate.Get()) {
+		var ret ClusterAdvancedSettingsEnvoyCustomCertificate
+		return ret
+	}
+	return *o.EnvoyCustomCertificate.Get()
+}
+
+// GetEnvoyCustomCertificateOk returns a tuple with the EnvoyCustomCertificate field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ClusterAdvancedSettings) GetEnvoyCustomCertificateOk() (*ClusterAdvancedSettingsEnvoyCustomCertificate, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.EnvoyCustomCertificate.Get(), o.EnvoyCustomCertificate.IsSet()
+}
+
+// HasEnvoyCustomCertificate returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasEnvoyCustomCertificate() bool {
+	if o != nil && o.EnvoyCustomCertificate.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvoyCustomCertificate gets a reference to the given NullableClusterAdvancedSettingsEnvoyCustomCertificate and assigns it to the EnvoyCustomCertificate field.
+func (o *ClusterAdvancedSettings) SetEnvoyCustomCertificate(v ClusterAdvancedSettingsEnvoyCustomCertificate) {
+	o.EnvoyCustomCertificate.Set(&v)
+}
+
+// SetEnvoyCustomCertificateNil sets the value for EnvoyCustomCertificate to be an explicit nil
+func (o *ClusterAdvancedSettings) SetEnvoyCustomCertificateNil() {
+	o.EnvoyCustomCertificate.Set(nil)
+}
+
+// UnsetEnvoyCustomCertificate ensures that no value is present for EnvoyCustomCertificate, not even an explicit nil
+func (o *ClusterAdvancedSettings) UnsetEnvoyCustomCertificate() {
+	o.EnvoyCustomCertificate.Unset()
 }
 
 // GetEnvoyProxyVcpuRequestInMilliCpu returns the EnvoyProxyVcpuRequestInMilliCpu field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -2588,6 +4159,713 @@ func (o *ClusterAdvancedSettings) SetNginxHpaMaxNumberInstances(v int32) {
 	o.NginxHpaMaxNumberInstances = &v
 }
 
+// GetNginxControllerEnableClientIp returns the NginxControllerEnableClientIp field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetNginxControllerEnableClientIp() bool {
+	if o == nil || IsNil(o.NginxControllerEnableClientIp) {
+		var ret bool
+		return ret
+	}
+	return *o.NginxControllerEnableClientIp
+}
+
+// GetNginxControllerEnableClientIpOk returns a tuple with the NginxControllerEnableClientIp field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetNginxControllerEnableClientIpOk() (*bool, bool) {
+	if o == nil || IsNil(o.NginxControllerEnableClientIp) {
+		return nil, false
+	}
+	return o.NginxControllerEnableClientIp, true
+}
+
+// HasNginxControllerEnableClientIp returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasNginxControllerEnableClientIp() bool {
+	if o != nil && !IsNil(o.NginxControllerEnableClientIp) {
+		return true
+	}
+
+	return false
+}
+
+// SetNginxControllerEnableClientIp gets a reference to the given bool and assigns it to the NginxControllerEnableClientIp field.
+func (o *ClusterAdvancedSettings) SetNginxControllerEnableClientIp(v bool) {
+	o.NginxControllerEnableClientIp = &v
+}
+
+// GetNginxControllerUseForwardedHeaders returns the NginxControllerUseForwardedHeaders field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetNginxControllerUseForwardedHeaders() bool {
+	if o == nil || IsNil(o.NginxControllerUseForwardedHeaders) {
+		var ret bool
+		return ret
+	}
+	return *o.NginxControllerUseForwardedHeaders
+}
+
+// GetNginxControllerUseForwardedHeadersOk returns a tuple with the NginxControllerUseForwardedHeaders field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetNginxControllerUseForwardedHeadersOk() (*bool, bool) {
+	if o == nil || IsNil(o.NginxControllerUseForwardedHeaders) {
+		return nil, false
+	}
+	return o.NginxControllerUseForwardedHeaders, true
+}
+
+// HasNginxControllerUseForwardedHeaders returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasNginxControllerUseForwardedHeaders() bool {
+	if o != nil && !IsNil(o.NginxControllerUseForwardedHeaders) {
+		return true
+	}
+
+	return false
+}
+
+// SetNginxControllerUseForwardedHeaders gets a reference to the given bool and assigns it to the NginxControllerUseForwardedHeaders field.
+func (o *ClusterAdvancedSettings) SetNginxControllerUseForwardedHeaders(v bool) {
+	o.NginxControllerUseForwardedHeaders = &v
+}
+
+// GetNginxControllerComputeFullForwardedFor returns the NginxControllerComputeFullForwardedFor field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetNginxControllerComputeFullForwardedFor() bool {
+	if o == nil || IsNil(o.NginxControllerComputeFullForwardedFor) {
+		var ret bool
+		return ret
+	}
+	return *o.NginxControllerComputeFullForwardedFor
+}
+
+// GetNginxControllerComputeFullForwardedForOk returns a tuple with the NginxControllerComputeFullForwardedFor field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetNginxControllerComputeFullForwardedForOk() (*bool, bool) {
+	if o == nil || IsNil(o.NginxControllerComputeFullForwardedFor) {
+		return nil, false
+	}
+	return o.NginxControllerComputeFullForwardedFor, true
+}
+
+// HasNginxControllerComputeFullForwardedFor returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasNginxControllerComputeFullForwardedFor() bool {
+	if o != nil && !IsNil(o.NginxControllerComputeFullForwardedFor) {
+		return true
+	}
+
+	return false
+}
+
+// SetNginxControllerComputeFullForwardedFor gets a reference to the given bool and assigns it to the NginxControllerComputeFullForwardedFor field.
+func (o *ClusterAdvancedSettings) SetNginxControllerComputeFullForwardedFor(v bool) {
+	o.NginxControllerComputeFullForwardedFor = &v
+}
+
+// GetNginxControllerLogFormatUpstream returns the NginxControllerLogFormatUpstream field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ClusterAdvancedSettings) GetNginxControllerLogFormatUpstream() string {
+	if o == nil || IsNil(o.NginxControllerLogFormatUpstream.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.NginxControllerLogFormatUpstream.Get()
+}
+
+// GetNginxControllerLogFormatUpstreamOk returns a tuple with the NginxControllerLogFormatUpstream field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ClusterAdvancedSettings) GetNginxControllerLogFormatUpstreamOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.NginxControllerLogFormatUpstream.Get(), o.NginxControllerLogFormatUpstream.IsSet()
+}
+
+// HasNginxControllerLogFormatUpstream returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasNginxControllerLogFormatUpstream() bool {
+	if o != nil && o.NginxControllerLogFormatUpstream.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetNginxControllerLogFormatUpstream gets a reference to the given NullableString and assigns it to the NginxControllerLogFormatUpstream field.
+func (o *ClusterAdvancedSettings) SetNginxControllerLogFormatUpstream(v string) {
+	o.NginxControllerLogFormatUpstream.Set(&v)
+}
+
+// SetNginxControllerLogFormatUpstreamNil sets the value for NginxControllerLogFormatUpstream to be an explicit nil
+func (o *ClusterAdvancedSettings) SetNginxControllerLogFormatUpstreamNil() {
+	o.NginxControllerLogFormatUpstream.Set(nil)
+}
+
+// UnsetNginxControllerLogFormatUpstream ensures that no value is present for NginxControllerLogFormatUpstream, not even an explicit nil
+func (o *ClusterAdvancedSettings) UnsetNginxControllerLogFormatUpstream() {
+	o.NginxControllerLogFormatUpstream.Unset()
+}
+
+// GetNginxControllerLogFormatEscaping returns the NginxControllerLogFormatEscaping field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetNginxControllerLogFormatEscaping() string {
+	if o == nil || IsNil(o.NginxControllerLogFormatEscaping) {
+		var ret string
+		return ret
+	}
+	return *o.NginxControllerLogFormatEscaping
+}
+
+// GetNginxControllerLogFormatEscapingOk returns a tuple with the NginxControllerLogFormatEscaping field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetNginxControllerLogFormatEscapingOk() (*string, bool) {
+	if o == nil || IsNil(o.NginxControllerLogFormatEscaping) {
+		return nil, false
+	}
+	return o.NginxControllerLogFormatEscaping, true
+}
+
+// HasNginxControllerLogFormatEscaping returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasNginxControllerLogFormatEscaping() bool {
+	if o != nil && !IsNil(o.NginxControllerLogFormatEscaping) {
+		return true
+	}
+
+	return false
+}
+
+// SetNginxControllerLogFormatEscaping gets a reference to the given string and assigns it to the NginxControllerLogFormatEscaping field.
+func (o *ClusterAdvancedSettings) SetNginxControllerLogFormatEscaping(v string) {
+	o.NginxControllerLogFormatEscaping = &v
+}
+
+// GetNginxControllerHttpSnippet returns the NginxControllerHttpSnippet field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ClusterAdvancedSettings) GetNginxControllerHttpSnippet() string {
+	if o == nil || IsNil(o.NginxControllerHttpSnippet.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.NginxControllerHttpSnippet.Get()
+}
+
+// GetNginxControllerHttpSnippetOk returns a tuple with the NginxControllerHttpSnippet field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ClusterAdvancedSettings) GetNginxControllerHttpSnippetOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.NginxControllerHttpSnippet.Get(), o.NginxControllerHttpSnippet.IsSet()
+}
+
+// HasNginxControllerHttpSnippet returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasNginxControllerHttpSnippet() bool {
+	if o != nil && o.NginxControllerHttpSnippet.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetNginxControllerHttpSnippet gets a reference to the given NullableString and assigns it to the NginxControllerHttpSnippet field.
+func (o *ClusterAdvancedSettings) SetNginxControllerHttpSnippet(v string) {
+	o.NginxControllerHttpSnippet.Set(&v)
+}
+
+// SetNginxControllerHttpSnippetNil sets the value for NginxControllerHttpSnippet to be an explicit nil
+func (o *ClusterAdvancedSettings) SetNginxControllerHttpSnippetNil() {
+	o.NginxControllerHttpSnippet.Set(nil)
+}
+
+// UnsetNginxControllerHttpSnippet ensures that no value is present for NginxControllerHttpSnippet, not even an explicit nil
+func (o *ClusterAdvancedSettings) UnsetNginxControllerHttpSnippet() {
+	o.NginxControllerHttpSnippet.Unset()
+}
+
+// GetNginxControllerServerSnippet returns the NginxControllerServerSnippet field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ClusterAdvancedSettings) GetNginxControllerServerSnippet() string {
+	if o == nil || IsNil(o.NginxControllerServerSnippet.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.NginxControllerServerSnippet.Get()
+}
+
+// GetNginxControllerServerSnippetOk returns a tuple with the NginxControllerServerSnippet field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ClusterAdvancedSettings) GetNginxControllerServerSnippetOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.NginxControllerServerSnippet.Get(), o.NginxControllerServerSnippet.IsSet()
+}
+
+// HasNginxControllerServerSnippet returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasNginxControllerServerSnippet() bool {
+	if o != nil && o.NginxControllerServerSnippet.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetNginxControllerServerSnippet gets a reference to the given NullableString and assigns it to the NginxControllerServerSnippet field.
+func (o *ClusterAdvancedSettings) SetNginxControllerServerSnippet(v string) {
+	o.NginxControllerServerSnippet.Set(&v)
+}
+
+// SetNginxControllerServerSnippetNil sets the value for NginxControllerServerSnippet to be an explicit nil
+func (o *ClusterAdvancedSettings) SetNginxControllerServerSnippetNil() {
+	o.NginxControllerServerSnippet.Set(nil)
+}
+
+// UnsetNginxControllerServerSnippet ensures that no value is present for NginxControllerServerSnippet, not even an explicit nil
+func (o *ClusterAdvancedSettings) UnsetNginxControllerServerSnippet() {
+	o.NginxControllerServerSnippet.Unset()
+}
+
+// GetNginxControllerLimitRequestStatusCode returns the NginxControllerLimitRequestStatusCode field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ClusterAdvancedSettings) GetNginxControllerLimitRequestStatusCode() int32 {
+	if o == nil || IsNil(o.NginxControllerLimitRequestStatusCode.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.NginxControllerLimitRequestStatusCode.Get()
+}
+
+// GetNginxControllerLimitRequestStatusCodeOk returns a tuple with the NginxControllerLimitRequestStatusCode field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ClusterAdvancedSettings) GetNginxControllerLimitRequestStatusCodeOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.NginxControllerLimitRequestStatusCode.Get(), o.NginxControllerLimitRequestStatusCode.IsSet()
+}
+
+// HasNginxControllerLimitRequestStatusCode returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasNginxControllerLimitRequestStatusCode() bool {
+	if o != nil && o.NginxControllerLimitRequestStatusCode.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetNginxControllerLimitRequestStatusCode gets a reference to the given NullableInt32 and assigns it to the NginxControllerLimitRequestStatusCode field.
+func (o *ClusterAdvancedSettings) SetNginxControllerLimitRequestStatusCode(v int32) {
+	o.NginxControllerLimitRequestStatusCode.Set(&v)
+}
+
+// SetNginxControllerLimitRequestStatusCodeNil sets the value for NginxControllerLimitRequestStatusCode to be an explicit nil
+func (o *ClusterAdvancedSettings) SetNginxControllerLimitRequestStatusCodeNil() {
+	o.NginxControllerLimitRequestStatusCode.Set(nil)
+}
+
+// UnsetNginxControllerLimitRequestStatusCode ensures that no value is present for NginxControllerLimitRequestStatusCode, not even an explicit nil
+func (o *ClusterAdvancedSettings) UnsetNginxControllerLimitRequestStatusCode() {
+	o.NginxControllerLimitRequestStatusCode.Unset()
+}
+
+// GetNginxControllerCustomHttpErrors returns the NginxControllerCustomHttpErrors field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ClusterAdvancedSettings) GetNginxControllerCustomHttpErrors() string {
+	if o == nil || IsNil(o.NginxControllerCustomHttpErrors.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.NginxControllerCustomHttpErrors.Get()
+}
+
+// GetNginxControllerCustomHttpErrorsOk returns a tuple with the NginxControllerCustomHttpErrors field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ClusterAdvancedSettings) GetNginxControllerCustomHttpErrorsOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.NginxControllerCustomHttpErrors.Get(), o.NginxControllerCustomHttpErrors.IsSet()
+}
+
+// HasNginxControllerCustomHttpErrors returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasNginxControllerCustomHttpErrors() bool {
+	if o != nil && o.NginxControllerCustomHttpErrors.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetNginxControllerCustomHttpErrors gets a reference to the given NullableString and assigns it to the NginxControllerCustomHttpErrors field.
+func (o *ClusterAdvancedSettings) SetNginxControllerCustomHttpErrors(v string) {
+	o.NginxControllerCustomHttpErrors.Set(&v)
+}
+
+// SetNginxControllerCustomHttpErrorsNil sets the value for NginxControllerCustomHttpErrors to be an explicit nil
+func (o *ClusterAdvancedSettings) SetNginxControllerCustomHttpErrorsNil() {
+	o.NginxControllerCustomHttpErrors.Set(nil)
+}
+
+// UnsetNginxControllerCustomHttpErrors ensures that no value is present for NginxControllerCustomHttpErrors, not even an explicit nil
+func (o *ClusterAdvancedSettings) UnsetNginxControllerCustomHttpErrors() {
+	o.NginxControllerCustomHttpErrors.Unset()
+}
+
+// GetNginxControllerEnableCompression returns the NginxControllerEnableCompression field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetNginxControllerEnableCompression() bool {
+	if o == nil || IsNil(o.NginxControllerEnableCompression) {
+		var ret bool
+		return ret
+	}
+	return *o.NginxControllerEnableCompression
+}
+
+// GetNginxControllerEnableCompressionOk returns a tuple with the NginxControllerEnableCompression field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetNginxControllerEnableCompressionOk() (*bool, bool) {
+	if o == nil || IsNil(o.NginxControllerEnableCompression) {
+		return nil, false
+	}
+	return o.NginxControllerEnableCompression, true
+}
+
+// HasNginxControllerEnableCompression returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasNginxControllerEnableCompression() bool {
+	if o != nil && !IsNil(o.NginxControllerEnableCompression) {
+		return true
+	}
+
+	return false
+}
+
+// SetNginxControllerEnableCompression gets a reference to the given bool and assigns it to the NginxControllerEnableCompression field.
+func (o *ClusterAdvancedSettings) SetNginxControllerEnableCompression(v bool) {
+	o.NginxControllerEnableCompression = &v
+}
+
+// GetNginxDefaultBackendEnabled returns the NginxDefaultBackendEnabled field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ClusterAdvancedSettings) GetNginxDefaultBackendEnabled() bool {
+	if o == nil || IsNil(o.NginxDefaultBackendEnabled.Get()) {
+		var ret bool
+		return ret
+	}
+	return *o.NginxDefaultBackendEnabled.Get()
+}
+
+// GetNginxDefaultBackendEnabledOk returns a tuple with the NginxDefaultBackendEnabled field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ClusterAdvancedSettings) GetNginxDefaultBackendEnabledOk() (*bool, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.NginxDefaultBackendEnabled.Get(), o.NginxDefaultBackendEnabled.IsSet()
+}
+
+// HasNginxDefaultBackendEnabled returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasNginxDefaultBackendEnabled() bool {
+	if o != nil && o.NginxDefaultBackendEnabled.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetNginxDefaultBackendEnabled gets a reference to the given NullableBool and assigns it to the NginxDefaultBackendEnabled field.
+func (o *ClusterAdvancedSettings) SetNginxDefaultBackendEnabled(v bool) {
+	o.NginxDefaultBackendEnabled.Set(&v)
+}
+
+// SetNginxDefaultBackendEnabledNil sets the value for NginxDefaultBackendEnabled to be an explicit nil
+func (o *ClusterAdvancedSettings) SetNginxDefaultBackendEnabledNil() {
+	o.NginxDefaultBackendEnabled.Set(nil)
+}
+
+// UnsetNginxDefaultBackendEnabled ensures that no value is present for NginxDefaultBackendEnabled, not even an explicit nil
+func (o *ClusterAdvancedSettings) UnsetNginxDefaultBackendEnabled() {
+	o.NginxDefaultBackendEnabled.Unset()
+}
+
+// GetNginxDefaultBackendImageRepository returns the NginxDefaultBackendImageRepository field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ClusterAdvancedSettings) GetNginxDefaultBackendImageRepository() string {
+	if o == nil || IsNil(o.NginxDefaultBackendImageRepository.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.NginxDefaultBackendImageRepository.Get()
+}
+
+// GetNginxDefaultBackendImageRepositoryOk returns a tuple with the NginxDefaultBackendImageRepository field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ClusterAdvancedSettings) GetNginxDefaultBackendImageRepositoryOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.NginxDefaultBackendImageRepository.Get(), o.NginxDefaultBackendImageRepository.IsSet()
+}
+
+// HasNginxDefaultBackendImageRepository returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasNginxDefaultBackendImageRepository() bool {
+	if o != nil && o.NginxDefaultBackendImageRepository.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetNginxDefaultBackendImageRepository gets a reference to the given NullableString and assigns it to the NginxDefaultBackendImageRepository field.
+func (o *ClusterAdvancedSettings) SetNginxDefaultBackendImageRepository(v string) {
+	o.NginxDefaultBackendImageRepository.Set(&v)
+}
+
+// SetNginxDefaultBackendImageRepositoryNil sets the value for NginxDefaultBackendImageRepository to be an explicit nil
+func (o *ClusterAdvancedSettings) SetNginxDefaultBackendImageRepositoryNil() {
+	o.NginxDefaultBackendImageRepository.Set(nil)
+}
+
+// UnsetNginxDefaultBackendImageRepository ensures that no value is present for NginxDefaultBackendImageRepository, not even an explicit nil
+func (o *ClusterAdvancedSettings) UnsetNginxDefaultBackendImageRepository() {
+	o.NginxDefaultBackendImageRepository.Unset()
+}
+
+// GetNginxDefaultBackendImageTag returns the NginxDefaultBackendImageTag field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ClusterAdvancedSettings) GetNginxDefaultBackendImageTag() string {
+	if o == nil || IsNil(o.NginxDefaultBackendImageTag.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.NginxDefaultBackendImageTag.Get()
+}
+
+// GetNginxDefaultBackendImageTagOk returns a tuple with the NginxDefaultBackendImageTag field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ClusterAdvancedSettings) GetNginxDefaultBackendImageTagOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.NginxDefaultBackendImageTag.Get(), o.NginxDefaultBackendImageTag.IsSet()
+}
+
+// HasNginxDefaultBackendImageTag returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasNginxDefaultBackendImageTag() bool {
+	if o != nil && o.NginxDefaultBackendImageTag.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetNginxDefaultBackendImageTag gets a reference to the given NullableString and assigns it to the NginxDefaultBackendImageTag field.
+func (o *ClusterAdvancedSettings) SetNginxDefaultBackendImageTag(v string) {
+	o.NginxDefaultBackendImageTag.Set(&v)
+}
+
+// SetNginxDefaultBackendImageTagNil sets the value for NginxDefaultBackendImageTag to be an explicit nil
+func (o *ClusterAdvancedSettings) SetNginxDefaultBackendImageTagNil() {
+	o.NginxDefaultBackendImageTag.Set(nil)
+}
+
+// UnsetNginxDefaultBackendImageTag ensures that no value is present for NginxDefaultBackendImageTag, not even an explicit nil
+func (o *ClusterAdvancedSettings) UnsetNginxDefaultBackendImageTag() {
+	o.NginxDefaultBackendImageTag.Unset()
+}
+
+// GetScalewayEnablePrivateNetworkMigration returns the ScalewayEnablePrivateNetworkMigration field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetScalewayEnablePrivateNetworkMigration() bool {
+	if o == nil || IsNil(o.ScalewayEnablePrivateNetworkMigration) {
+		var ret bool
+		return ret
+	}
+	return *o.ScalewayEnablePrivateNetworkMigration
+}
+
+// GetScalewayEnablePrivateNetworkMigrationOk returns a tuple with the ScalewayEnablePrivateNetworkMigration field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetScalewayEnablePrivateNetworkMigrationOk() (*bool, bool) {
+	if o == nil || IsNil(o.ScalewayEnablePrivateNetworkMigration) {
+		return nil, false
+	}
+	return o.ScalewayEnablePrivateNetworkMigration, true
+}
+
+// HasScalewayEnablePrivateNetworkMigration returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasScalewayEnablePrivateNetworkMigration() bool {
+	if o != nil && !IsNil(o.ScalewayEnablePrivateNetworkMigration) {
+		return true
+	}
+
+	return false
+}
+
+// SetScalewayEnablePrivateNetworkMigration gets a reference to the given bool and assigns it to the ScalewayEnablePrivateNetworkMigration field.
+func (o *ClusterAdvancedSettings) SetScalewayEnablePrivateNetworkMigration(v bool) {
+	o.ScalewayEnablePrivateNetworkMigration = &v
+}
+
+// GetAllowServiceRamOvercommit returns the AllowServiceRamOvercommit field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetAllowServiceRamOvercommit() bool {
+	if o == nil || IsNil(o.AllowServiceRamOvercommit) {
+		var ret bool
+		return ret
+	}
+	return *o.AllowServiceRamOvercommit
+}
+
+// GetAllowServiceRamOvercommitOk returns a tuple with the AllowServiceRamOvercommit field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetAllowServiceRamOvercommitOk() (*bool, bool) {
+	if o == nil || IsNil(o.AllowServiceRamOvercommit) {
+		return nil, false
+	}
+	return o.AllowServiceRamOvercommit, true
+}
+
+// HasAllowServiceRamOvercommit returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasAllowServiceRamOvercommit() bool {
+	if o != nil && !IsNil(o.AllowServiceRamOvercommit) {
+		return true
+	}
+
+	return false
+}
+
+// SetAllowServiceRamOvercommit gets a reference to the given bool and assigns it to the AllowServiceRamOvercommit field.
+func (o *ClusterAdvancedSettings) SetAllowServiceRamOvercommit(v bool) {
+	o.AllowServiceRamOvercommit = &v
+}
+
+// GetAllowServiceCpuOvercommit returns the AllowServiceCpuOvercommit field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetAllowServiceCpuOvercommit() bool {
+	if o == nil || IsNil(o.AllowServiceCpuOvercommit) {
+		var ret bool
+		return ret
+	}
+	return *o.AllowServiceCpuOvercommit
+}
+
+// GetAllowServiceCpuOvercommitOk returns a tuple with the AllowServiceCpuOvercommit field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetAllowServiceCpuOvercommitOk() (*bool, bool) {
+	if o == nil || IsNil(o.AllowServiceCpuOvercommit) {
+		return nil, false
+	}
+	return o.AllowServiceCpuOvercommit, true
+}
+
+// HasAllowServiceCpuOvercommit returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasAllowServiceCpuOvercommit() bool {
+	if o != nil && !IsNil(o.AllowServiceCpuOvercommit) {
+		return true
+	}
+
+	return false
+}
+
+// SetAllowServiceCpuOvercommit gets a reference to the given bool and assigns it to the AllowServiceCpuOvercommit field.
+func (o *ClusterAdvancedSettings) SetAllowServiceCpuOvercommit(v bool) {
+	o.AllowServiceCpuOvercommit = &v
+}
+
+// GetGcpVpcEnableFlowLogs returns the GcpVpcEnableFlowLogs field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetGcpVpcEnableFlowLogs() bool {
+	if o == nil || IsNil(o.GcpVpcEnableFlowLogs) {
+		var ret bool
+		return ret
+	}
+	return *o.GcpVpcEnableFlowLogs
+}
+
+// GetGcpVpcEnableFlowLogsOk returns a tuple with the GcpVpcEnableFlowLogs field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetGcpVpcEnableFlowLogsOk() (*bool, bool) {
+	if o == nil || IsNil(o.GcpVpcEnableFlowLogs) {
+		return nil, false
+	}
+	return o.GcpVpcEnableFlowLogs, true
+}
+
+// HasGcpVpcEnableFlowLogs returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasGcpVpcEnableFlowLogs() bool {
+	if o != nil && !IsNil(o.GcpVpcEnableFlowLogs) {
+		return true
+	}
+
+	return false
+}
+
+// SetGcpVpcEnableFlowLogs gets a reference to the given bool and assigns it to the GcpVpcEnableFlowLogs field.
+func (o *ClusterAdvancedSettings) SetGcpVpcEnableFlowLogs(v bool) {
+	o.GcpVpcEnableFlowLogs = &v
+}
+
+// GetGcpVpcFlowLogsSampling returns the GcpVpcFlowLogsSampling field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetGcpVpcFlowLogsSampling() float32 {
+	if o == nil || IsNil(o.GcpVpcFlowLogsSampling) {
+		var ret float32
+		return ret
+	}
+	return *o.GcpVpcFlowLogsSampling
+}
+
+// GetGcpVpcFlowLogsSamplingOk returns a tuple with the GcpVpcFlowLogsSampling field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetGcpVpcFlowLogsSamplingOk() (*float32, bool) {
+	if o == nil || IsNil(o.GcpVpcFlowLogsSampling) {
+		return nil, false
+	}
+	return o.GcpVpcFlowLogsSampling, true
+}
+
+// HasGcpVpcFlowLogsSampling returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasGcpVpcFlowLogsSampling() bool {
+	if o != nil && !IsNil(o.GcpVpcFlowLogsSampling) {
+		return true
+	}
+
+	return false
+}
+
+// SetGcpVpcFlowLogsSampling gets a reference to the given float32 and assigns it to the GcpVpcFlowLogsSampling field.
+func (o *ClusterAdvancedSettings) SetGcpVpcFlowLogsSampling(v float32) {
+	o.GcpVpcFlowLogsSampling = &v
+}
+
+// GetGcpGkeAuthenticatorSecurityGroup returns the GcpGkeAuthenticatorSecurityGroup field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ClusterAdvancedSettings) GetGcpGkeAuthenticatorSecurityGroup() string {
+	if o == nil || IsNil(o.GcpGkeAuthenticatorSecurityGroup.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.GcpGkeAuthenticatorSecurityGroup.Get()
+}
+
+// GetGcpGkeAuthenticatorSecurityGroupOk returns a tuple with the GcpGkeAuthenticatorSecurityGroup field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ClusterAdvancedSettings) GetGcpGkeAuthenticatorSecurityGroupOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.GcpGkeAuthenticatorSecurityGroup.Get(), o.GcpGkeAuthenticatorSecurityGroup.IsSet()
+}
+
+// HasGcpGkeAuthenticatorSecurityGroup returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasGcpGkeAuthenticatorSecurityGroup() bool {
+	if o != nil && o.GcpGkeAuthenticatorSecurityGroup.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetGcpGkeAuthenticatorSecurityGroup gets a reference to the given NullableString and assigns it to the GcpGkeAuthenticatorSecurityGroup field.
+func (o *ClusterAdvancedSettings) SetGcpGkeAuthenticatorSecurityGroup(v string) {
+	o.GcpGkeAuthenticatorSecurityGroup.Set(&v)
+}
+
+// SetGcpGkeAuthenticatorSecurityGroupNil sets the value for GcpGkeAuthenticatorSecurityGroup to be an explicit nil
+func (o *ClusterAdvancedSettings) SetGcpGkeAuthenticatorSecurityGroupNil() {
+	o.GcpGkeAuthenticatorSecurityGroup.Set(nil)
+}
+
+// UnsetGcpGkeAuthenticatorSecurityGroup ensures that no value is present for GcpGkeAuthenticatorSecurityGroup, not even an explicit nil
+func (o *ClusterAdvancedSettings) UnsetGcpGkeAuthenticatorSecurityGroup() {
+	o.GcpGkeAuthenticatorSecurityGroup.Unset()
+}
+
 // GetStorageclassFastSsd returns the StorageclassFastSsd field value if set, zero value otherwise.
 func (o *ClusterAdvancedSettings) GetStorageclassFastSsd() string {
 	if o == nil || IsNil(o.StorageclassFastSsd) {
@@ -2714,6 +4992,113 @@ func (o *ClusterAdvancedSettings) HasK8sApiPodAccessEnabled() bool {
 // SetK8sApiPodAccessEnabled gets a reference to the given bool and assigns it to the K8sApiPodAccessEnabled field.
 func (o *ClusterAdvancedSettings) SetK8sApiPodAccessEnabled(v bool) {
 	o.K8sApiPodAccessEnabled = &v
+}
+
+// GetObjectStorageEnableLogging returns the ObjectStorageEnableLogging field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetObjectStorageEnableLogging() bool {
+	if o == nil || IsNil(o.ObjectStorageEnableLogging) {
+		var ret bool
+		return ret
+	}
+	return *o.ObjectStorageEnableLogging
+}
+
+// GetObjectStorageEnableLoggingOk returns a tuple with the ObjectStorageEnableLogging field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetObjectStorageEnableLoggingOk() (*bool, bool) {
+	if o == nil || IsNil(o.ObjectStorageEnableLogging) {
+		return nil, false
+	}
+	return o.ObjectStorageEnableLogging, true
+}
+
+// HasObjectStorageEnableLogging returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasObjectStorageEnableLogging() bool {
+	if o != nil && !IsNil(o.ObjectStorageEnableLogging) {
+		return true
+	}
+
+	return false
+}
+
+// SetObjectStorageEnableLogging gets a reference to the given bool and assigns it to the ObjectStorageEnableLogging field.
+func (o *ClusterAdvancedSettings) SetObjectStorageEnableLogging(v bool) {
+	o.ObjectStorageEnableLogging = &v
+}
+
+// GetDnsCorednsExtraConfig returns the DnsCorednsExtraConfig field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ClusterAdvancedSettings) GetDnsCorednsExtraConfig() string {
+	if o == nil || IsNil(o.DnsCorednsExtraConfig.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.DnsCorednsExtraConfig.Get()
+}
+
+// GetDnsCorednsExtraConfigOk returns a tuple with the DnsCorednsExtraConfig field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ClusterAdvancedSettings) GetDnsCorednsExtraConfigOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.DnsCorednsExtraConfig.Get(), o.DnsCorednsExtraConfig.IsSet()
+}
+
+// HasDnsCorednsExtraConfig returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasDnsCorednsExtraConfig() bool {
+	if o != nil && o.DnsCorednsExtraConfig.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetDnsCorednsExtraConfig gets a reference to the given NullableString and assigns it to the DnsCorednsExtraConfig field.
+func (o *ClusterAdvancedSettings) SetDnsCorednsExtraConfig(v string) {
+	o.DnsCorednsExtraConfig.Set(&v)
+}
+
+// SetDnsCorednsExtraConfigNil sets the value for DnsCorednsExtraConfig to be an explicit nil
+func (o *ClusterAdvancedSettings) SetDnsCorednsExtraConfigNil() {
+	o.DnsCorednsExtraConfig.Set(nil)
+}
+
+// UnsetDnsCorednsExtraConfig ensures that no value is present for DnsCorednsExtraConfig, not even an explicit nil
+func (o *ClusterAdvancedSettings) UnsetDnsCorednsExtraConfig() {
+	o.DnsCorednsExtraConfig.Unset()
+}
+
+// GetAwsMetricsServerReplicas returns the AwsMetricsServerReplicas field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetAwsMetricsServerReplicas() int32 {
+	if o == nil || IsNil(o.AwsMetricsServerReplicas) {
+		var ret int32
+		return ret
+	}
+	return *o.AwsMetricsServerReplicas
+}
+
+// GetAwsMetricsServerReplicasOk returns a tuple with the AwsMetricsServerReplicas field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetAwsMetricsServerReplicasOk() (*int32, bool) {
+	if o == nil || IsNil(o.AwsMetricsServerReplicas) {
+		return nil, false
+	}
+	return o.AwsMetricsServerReplicas, true
+}
+
+// HasAwsMetricsServerReplicas returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasAwsMetricsServerReplicas() bool {
+	if o != nil && !IsNil(o.AwsMetricsServerReplicas) {
+		return true
+	}
+
+	return false
+}
+
+// SetAwsMetricsServerReplicas gets a reference to the given int32 and assigns it to the AwsMetricsServerReplicas field.
+func (o *ClusterAdvancedSettings) SetAwsMetricsServerReplicas(v int32) {
+	o.AwsMetricsServerReplicas = &v
 }
 
 // GetNetworkIsolationNewEnvironmentsIsolated returns the NetworkIsolationNewEnvironmentsIsolated field value if set, zero value otherwise.
@@ -2932,6 +5317,27 @@ func (o ClusterAdvancedSettings) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AwsEksEnableAlbController) {
 		toSerialize["aws.eks.enable_alb_controller"] = o.AwsEksEnableAlbController
 	}
+	if !IsNil(o.AwsEksAlbControllerReplicas) {
+		toSerialize["aws.eks.alb_controller.replicas"] = o.AwsEksAlbControllerReplicas
+	}
+	if !IsNil(o.AwsEksAlbControllerVpaVcpuMinInMilliCpu) {
+		toSerialize["aws.eks.alb_controller.vpa.vcpu.min_in_milli_cpu"] = o.AwsEksAlbControllerVpaVcpuMinInMilliCpu
+	}
+	if !IsNil(o.AwsEksAlbControllerVpaVcpuMaxInMilliCpu) {
+		toSerialize["aws.eks.alb_controller.vpa.vcpu.max_in_milli_cpu"] = o.AwsEksAlbControllerVpaVcpuMaxInMilliCpu
+	}
+	if !IsNil(o.AwsEksAlbControllerVpaMemoryMinInMib) {
+		toSerialize["aws.eks.alb_controller.vpa.memory.min_in_mib"] = o.AwsEksAlbControllerVpaMemoryMinInMib
+	}
+	if !IsNil(o.AwsEksAlbControllerVpaMemoryMaxInMib) {
+		toSerialize["aws.eks.alb_controller.vpa.memory.max_in_mib"] = o.AwsEksAlbControllerVpaMemoryMaxInMib
+	}
+	if !IsNil(o.AwsEksAlbControllerLoadBalancerSourceRanges) {
+		toSerialize["aws.eks.alb_controller.load_balancer_source_ranges"] = o.AwsEksAlbControllerLoadBalancerSourceRanges
+	}
+	if !IsNil(o.AwsEksAlbControllerLoadBalancerScheme) {
+		toSerialize["aws.eks.alb_controller.load_balancer_scheme"] = o.AwsEksAlbControllerLoadBalancerScheme
+	}
 	if !IsNil(o.AwsEksEnableEfsAddon) {
 		toSerialize["aws.eks.enable_efs_addon"] = o.AwsEksEnableEfsAddon
 	}
@@ -2946,6 +5352,9 @@ func (o ClusterAdvancedSettings) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.LoadBalancerSize) {
 		toSerialize["load_balancer.size"] = o.LoadBalancerSize
+	}
+	if !IsNil(o.ClusterProfile) {
+		toSerialize["cluster.profile"] = o.ClusterProfile
 	}
 	if !IsNil(o.ClusterZonesCount) {
 		toSerialize["cluster.zones_count"] = o.ClusterZonesCount
@@ -2974,8 +5383,17 @@ func (o ClusterAdvancedSettings) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.DatabaseRedisAllowedCidrs) {
 		toSerialize["database.redis.allowed_cidrs"] = o.DatabaseRedisAllowedCidrs
 	}
+	if !IsNil(o.AwsIamEnableAdminGroupSync) {
+		toSerialize["aws.iam.enable_admin_group_sync"] = o.AwsIamEnableAdminGroupSync
+	}
 	if !IsNil(o.AwsIamAdminGroup) {
 		toSerialize["aws.iam.admin_group"] = o.AwsIamAdminGroup
+	}
+	if !IsNil(o.AwsIamEnableSso) {
+		toSerialize["aws.iam.enable_sso"] = o.AwsIamEnableSso
+	}
+	if !IsNil(o.AwsIamSsoRoleArn) {
+		toSerialize["aws.iam.sso_role_arn"] = o.AwsIamSsoRoleArn
 	}
 	if !IsNil(o.AwsEksEc2MetadataImds) {
 		toSerialize["aws.eks.ec2.metadata_imds"] = o.AwsEksEc2MetadataImds
@@ -3001,6 +5419,18 @@ func (o ClusterAdvancedSettings) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AwsEksKarpenterPreferencePolicy) {
 		toSerialize["aws.eks.karpenter.preference_policy"] = o.AwsEksKarpenterPreferencePolicy
 	}
+	if !IsNil(o.AwsEksEncryptSecretsKmsKeyArn) {
+		toSerialize["aws.eks.encrypt_secrets_kms_key_arn"] = o.AwsEksEncryptSecretsKmsKeyArn
+	}
+	if !IsNil(o.AwsEksEnablePodIdentityAddon) {
+		toSerialize["aws.eks.enable_pod_identity_addon"] = o.AwsEksEnablePodIdentityAddon
+	}
+	if !IsNil(o.AwsEcrEnablePullThroughCache) {
+		toSerialize["aws.ecr.enable_pull_through_cache"] = o.AwsEcrEnablePullThroughCache
+	}
+	if !IsNil(o.AwsEksNodeIamPolicyArns) {
+		toSerialize["aws.eks.node_iam_policy_arns"] = o.AwsEksNodeIamPolicyArns
+	}
 	if !IsNil(o.PlecoResourcesTtl) {
 		toSerialize["pleco.resources_ttl"] = o.PlecoResourcesTtl
 	}
@@ -3019,11 +5449,56 @@ func (o ClusterAdvancedSettings) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.NginxMemoryLimitInMib) {
 		toSerialize["nginx.memory.limit_in_mib"] = o.NginxMemoryLimitInMib
 	}
+	if !IsNil(o.K8sUseApiGateway) {
+		toSerialize["k8s.use_api_gateway"] = o.K8sUseApiGateway
+	}
+	if !IsNil(o.K8sDeployApiGateway) {
+		toSerialize["k8s.deploy_api_gateway"] = o.K8sDeployApiGateway
+	}
+	if !IsNil(o.K8sRemoveNginx) {
+		toSerialize["k8s.remove_nginx"] = o.K8sRemoveNginx
+	}
+	if !IsNil(o.K8sGatewayLoadBalancerIpAllocationIds) {
+		toSerialize["k8s.gateway.load_balancer_ip_allocation_ids"] = o.K8sGatewayLoadBalancerIpAllocationIds
+	}
+	if o.EnvoyHpaCpuAverageUtilizationPercentageThreshold.IsSet() {
+		toSerialize["envoy.hpa.cpu_average_utilization_percentage_threshold"] = o.EnvoyHpaCpuAverageUtilizationPercentageThreshold.Get()
+	}
+	if o.EnvoyHpaMemoryAverageUtilizationPercentageThreshold.IsSet() {
+		toSerialize["envoy.hpa.memory_average_utilization_percentage_threshold"] = o.EnvoyHpaMemoryAverageUtilizationPercentageThreshold.Get()
+	}
+	if !IsNil(o.EnvoyHpaMinNumberInstances) {
+		toSerialize["envoy.hpa.min_number_instances"] = o.EnvoyHpaMinNumberInstances
+	}
+	if !IsNil(o.EnvoyHpaMaxNumberInstances) {
+		toSerialize["envoy.hpa.max_number_instances"] = o.EnvoyHpaMaxNumberInstances
+	}
+	if !IsNil(o.EnvoyGatewayControllerReplicas) {
+		toSerialize["envoy.gateway_controller.replicas"] = o.EnvoyGatewayControllerReplicas
+	}
+	if !IsNil(o.EnvoyVcpuRequestInMilliCpu) {
+		toSerialize["envoy.vcpu.request_in_milli_cpu"] = o.EnvoyVcpuRequestInMilliCpu
+	}
+	if !IsNil(o.EnvoyVcpuLimitInMilliCpu) {
+		toSerialize["envoy.vcpu.limit_in_milli_cpu"] = o.EnvoyVcpuLimitInMilliCpu
+	}
+	if !IsNil(o.EnvoyMemoryRequestInMib) {
+		toSerialize["envoy.memory.request_in_mib"] = o.EnvoyMemoryRequestInMib
+	}
+	if !IsNil(o.EnvoyMemoryLimitInMib) {
+		toSerialize["envoy.memory.limit_in_mib"] = o.EnvoyMemoryLimitInMib
+	}
 	if o.EnvoyGatewayApiHttpRequestTimeoutSeconds.IsSet() {
 		toSerialize["envoy.gateway_api.http_request_timeout_seconds"] = o.EnvoyGatewayApiHttpRequestTimeoutSeconds.Get()
 	}
 	if o.EnvoyGatewayApiHttpConnectionIdleTimeoutSeconds.IsSet() {
 		toSerialize["envoy.gateway_api.http_connection_idle_timeout_seconds"] = o.EnvoyGatewayApiHttpConnectionIdleTimeoutSeconds.Get()
+	}
+	if o.EnvoyGatewayApiHttpStreamIdleTimeoutSeconds.IsSet() {
+		toSerialize["envoy.gateway_api.http_stream_idle_timeout_seconds"] = o.EnvoyGatewayApiHttpStreamIdleTimeoutSeconds.Get()
+	}
+	if o.EnvoyGatewayApiHttpMaxStreamDurationSeconds.IsSet() {
+		toSerialize["envoy.gateway_api.http_max_stream_duration_seconds"] = o.EnvoyGatewayApiHttpMaxStreamDurationSeconds.Get()
 	}
 	if o.EnvoyGatewayApiRetryNumRetries.IsSet() {
 		toSerialize["envoy.gateway_api.retry.num_retries"] = o.EnvoyGatewayApiRetryNumRetries.Get()
@@ -3040,8 +5515,44 @@ func (o ClusterAdvancedSettings) ToMap() (map[string]interface{}, error) {
 	if o.EnvoyGatewayApiHttpMaxRequestHeadersCount.IsSet() {
 		toSerialize["envoy.gateway_api.http_max_request_headers_count"] = o.EnvoyGatewayApiHttpMaxRequestHeadersCount.Get()
 	}
+	if !IsNil(o.EnvoyGatewayApiPathDisableMergeSlashes) {
+		toSerialize["envoy.gateway_api.path.disable_merge_slashes"] = o.EnvoyGatewayApiPathDisableMergeSlashes
+	}
+	if !IsNil(o.EnvoyGatewayApiPathEscapedSlashesAction) {
+		toSerialize["envoy.gateway_api.path.escaped_slashes_action"] = o.EnvoyGatewayApiPathEscapedSlashesAction
+	}
+	if o.EnvoyClientIpDetectionXForwardedForNumberTrustedHops.IsSet() {
+		toSerialize["envoy.client_ip_detection.x_forwarded_for.number_trusted_hops"] = o.EnvoyClientIpDetectionXForwardedForNumberTrustedHops.Get()
+	}
+	if !IsNil(o.EnvoyClientIpDetectionXForwardedForTrustedCidrs) {
+		toSerialize["envoy.client_ip_detection.x_forwarded_for.trusted_cidrs"] = o.EnvoyClientIpDetectionXForwardedForTrustedCidrs
+	}
+	if !IsNil(o.EnvoyClientValidationCaCertificates) {
+		toSerialize["envoy.client_validation.ca_certificates"] = o.EnvoyClientValidationCaCertificates
+	}
+	if o.EnvoyLogFormat.IsSet() {
+		toSerialize["envoy.log_format"] = o.EnvoyLogFormat.Get()
+	}
+	if o.EnvoyCustomHttpErrors != nil {
+		toSerialize["envoy.custom_http_errors"] = o.EnvoyCustomHttpErrors
+	}
+	if !IsNil(o.EnvoyEnableCompression) {
+		toSerialize["envoy.enable_compression"] = o.EnvoyEnableCompression
+	}
 	if !IsNil(o.EnvoyEnablePostQuantumKeyExchange) {
 		toSerialize["envoy.enable_post_quantum_key_exchange"] = o.EnvoyEnablePostQuantumKeyExchange
+	}
+	if !IsNil(o.EnvoyDefaultBackendEnable) {
+		toSerialize["envoy.default_backend.enable"] = o.EnvoyDefaultBackendEnable
+	}
+	if o.EnvoyDefaultBackendImage.IsSet() {
+		toSerialize["envoy.default_backend.image"] = o.EnvoyDefaultBackendImage.Get()
+	}
+	if o.EnvoyDefaultBackendTag.IsSet() {
+		toSerialize["envoy.default_backend.tag"] = o.EnvoyDefaultBackendTag.Get()
+	}
+	if o.EnvoyCustomCertificate.IsSet() {
+		toSerialize["envoy.custom_certificate"] = o.EnvoyCustomCertificate.Get()
 	}
 	if o.EnvoyProxyVcpuRequestInMilliCpu.IsSet() {
 		toSerialize["envoy.proxy.vcpu.request_in_milli_cpu"] = o.EnvoyProxyVcpuRequestInMilliCpu.Get()
@@ -3061,6 +5572,63 @@ func (o ClusterAdvancedSettings) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.NginxHpaMaxNumberInstances) {
 		toSerialize["nginx.hpa.max_number_instances"] = o.NginxHpaMaxNumberInstances
 	}
+	if !IsNil(o.NginxControllerEnableClientIp) {
+		toSerialize["nginx.controller.enable_client_ip"] = o.NginxControllerEnableClientIp
+	}
+	if !IsNil(o.NginxControllerUseForwardedHeaders) {
+		toSerialize["nginx.controller.use_forwarded_headers"] = o.NginxControllerUseForwardedHeaders
+	}
+	if !IsNil(o.NginxControllerComputeFullForwardedFor) {
+		toSerialize["nginx.controller.compute_full_forwarded_for"] = o.NginxControllerComputeFullForwardedFor
+	}
+	if o.NginxControllerLogFormatUpstream.IsSet() {
+		toSerialize["nginx.controller.log_format_upstream"] = o.NginxControllerLogFormatUpstream.Get()
+	}
+	if !IsNil(o.NginxControllerLogFormatEscaping) {
+		toSerialize["nginx.controller.log_format_escaping"] = o.NginxControllerLogFormatEscaping
+	}
+	if o.NginxControllerHttpSnippet.IsSet() {
+		toSerialize["nginx.controller.http_snippet"] = o.NginxControllerHttpSnippet.Get()
+	}
+	if o.NginxControllerServerSnippet.IsSet() {
+		toSerialize["nginx.controller.server_snippet"] = o.NginxControllerServerSnippet.Get()
+	}
+	if o.NginxControllerLimitRequestStatusCode.IsSet() {
+		toSerialize["nginx.controller.limit_request_status_code"] = o.NginxControllerLimitRequestStatusCode.Get()
+	}
+	if o.NginxControllerCustomHttpErrors.IsSet() {
+		toSerialize["nginx.controller.custom_http_errors"] = o.NginxControllerCustomHttpErrors.Get()
+	}
+	if !IsNil(o.NginxControllerEnableCompression) {
+		toSerialize["nginx.controller.enable_compression"] = o.NginxControllerEnableCompression
+	}
+	if o.NginxDefaultBackendEnabled.IsSet() {
+		toSerialize["nginx.default_backend.enabled"] = o.NginxDefaultBackendEnabled.Get()
+	}
+	if o.NginxDefaultBackendImageRepository.IsSet() {
+		toSerialize["nginx.default_backend.image_repository"] = o.NginxDefaultBackendImageRepository.Get()
+	}
+	if o.NginxDefaultBackendImageTag.IsSet() {
+		toSerialize["nginx.default_backend.image_tag"] = o.NginxDefaultBackendImageTag.Get()
+	}
+	if !IsNil(o.ScalewayEnablePrivateNetworkMigration) {
+		toSerialize["scaleway.enable_private_network_migration"] = o.ScalewayEnablePrivateNetworkMigration
+	}
+	if !IsNil(o.AllowServiceRamOvercommit) {
+		toSerialize["allow_service_ram_overcommit"] = o.AllowServiceRamOvercommit
+	}
+	if !IsNil(o.AllowServiceCpuOvercommit) {
+		toSerialize["allow_service_cpu_overcommit"] = o.AllowServiceCpuOvercommit
+	}
+	if !IsNil(o.GcpVpcEnableFlowLogs) {
+		toSerialize["gcp.vpc.enable_flow_logs"] = o.GcpVpcEnableFlowLogs
+	}
+	if !IsNil(o.GcpVpcFlowLogsSampling) {
+		toSerialize["gcp.vpc.flow_logs_sampling"] = o.GcpVpcFlowLogsSampling
+	}
+	if o.GcpGkeAuthenticatorSecurityGroup.IsSet() {
+		toSerialize["gcp.gke.authenticator_security_group"] = o.GcpGkeAuthenticatorSecurityGroup.Get()
+	}
 	if !IsNil(o.StorageclassFastSsd) {
 		toSerialize["storageclass.fast_ssd"] = o.StorageclassFastSsd
 	}
@@ -3072,6 +5640,15 @@ func (o ClusterAdvancedSettings) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.K8sApiPodAccessEnabled) {
 		toSerialize["k8s.api.pod_access.enabled"] = o.K8sApiPodAccessEnabled
+	}
+	if !IsNil(o.ObjectStorageEnableLogging) {
+		toSerialize["object_storage.enable_logging"] = o.ObjectStorageEnableLogging
+	}
+	if o.DnsCorednsExtraConfig.IsSet() {
+		toSerialize["dns.coredns.extra_config"] = o.DnsCorednsExtraConfig.Get()
+	}
+	if !IsNil(o.AwsMetricsServerReplicas) {
+		toSerialize["aws.metrics_server.replicas"] = o.AwsMetricsServerReplicas
 	}
 	if !IsNil(o.NetworkIsolationNewEnvironmentsIsolated) {
 		toSerialize["network.isolation.new_environments_isolated"] = o.NetworkIsolationNewEnvironmentsIsolated
@@ -3133,11 +5710,19 @@ func (o *ClusterAdvancedSettings) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "registry.image_retention_time")
 		delete(additionalProperties, "cloud_provider.container_registry.tags")
 		delete(additionalProperties, "aws.eks.enable_alb_controller")
+		delete(additionalProperties, "aws.eks.alb_controller.replicas")
+		delete(additionalProperties, "aws.eks.alb_controller.vpa.vcpu.min_in_milli_cpu")
+		delete(additionalProperties, "aws.eks.alb_controller.vpa.vcpu.max_in_milli_cpu")
+		delete(additionalProperties, "aws.eks.alb_controller.vpa.memory.min_in_mib")
+		delete(additionalProperties, "aws.eks.alb_controller.vpa.memory.max_in_mib")
+		delete(additionalProperties, "aws.eks.alb_controller.load_balancer_source_ranges")
+		delete(additionalProperties, "aws.eks.alb_controller.load_balancer_scheme")
 		delete(additionalProperties, "aws.eks.enable_efs_addon")
 		delete(additionalProperties, "aws.eks.efs.throughput_mode")
 		delete(additionalProperties, "aws.eks.efs.performance_mode")
 		delete(additionalProperties, "aws.eks.efs.transition_to_ia")
 		delete(additionalProperties, "load_balancer.size")
+		delete(additionalProperties, "cluster.profile")
 		delete(additionalProperties, "cluster.zones_count")
 		delete(additionalProperties, "database.postgresql.deny_any_access")
 		delete(additionalProperties, "database.postgresql.allowed_cidrs")
@@ -3147,7 +5732,10 @@ func (o *ClusterAdvancedSettings) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "database.mongodb.allowed_cidrs")
 		delete(additionalProperties, "database.redis.deny_any_access")
 		delete(additionalProperties, "database.redis.allowed_cidrs")
+		delete(additionalProperties, "aws.iam.enable_admin_group_sync")
 		delete(additionalProperties, "aws.iam.admin_group")
+		delete(additionalProperties, "aws.iam.enable_sso")
+		delete(additionalProperties, "aws.iam.sso_role_arn")
 		delete(additionalProperties, "aws.eks.ec2.metadata_imds")
 		delete(additionalProperties, "aws.eks.ec2.metadata_hop_limit")
 		delete(additionalProperties, "aws.eks.vpc_cni.enable_policy_event_logs")
@@ -3156,30 +5744,83 @@ func (o *ClusterAdvancedSettings) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "aws.eks.ec2.ami")
 		delete(additionalProperties, "aws.eks.karpenter.private_pool.cpu_manager_policy_static")
 		delete(additionalProperties, "aws.eks.karpenter.preference_policy")
+		delete(additionalProperties, "aws.eks.encrypt_secrets_kms_key_arn")
+		delete(additionalProperties, "aws.eks.enable_pod_identity_addon")
+		delete(additionalProperties, "aws.ecr.enable_pull_through_cache")
+		delete(additionalProperties, "aws.eks.node_iam_policy_arns")
 		delete(additionalProperties, "pleco.resources_ttl")
 		delete(additionalProperties, "registry.mirroring_mode")
 		delete(additionalProperties, "nginx.vcpu.request_in_milli_cpu")
 		delete(additionalProperties, "nginx.vcpu.limit_in_milli_cpu")
 		delete(additionalProperties, "nginx.memory.request_in_mib")
 		delete(additionalProperties, "nginx.memory.limit_in_mib")
+		delete(additionalProperties, "k8s.use_api_gateway")
+		delete(additionalProperties, "k8s.deploy_api_gateway")
+		delete(additionalProperties, "k8s.remove_nginx")
+		delete(additionalProperties, "k8s.gateway.load_balancer_ip_allocation_ids")
+		delete(additionalProperties, "envoy.hpa.cpu_average_utilization_percentage_threshold")
+		delete(additionalProperties, "envoy.hpa.memory_average_utilization_percentage_threshold")
+		delete(additionalProperties, "envoy.hpa.min_number_instances")
+		delete(additionalProperties, "envoy.hpa.max_number_instances")
+		delete(additionalProperties, "envoy.gateway_controller.replicas")
+		delete(additionalProperties, "envoy.vcpu.request_in_milli_cpu")
+		delete(additionalProperties, "envoy.vcpu.limit_in_milli_cpu")
+		delete(additionalProperties, "envoy.memory.request_in_mib")
+		delete(additionalProperties, "envoy.memory.limit_in_mib")
 		delete(additionalProperties, "envoy.gateway_api.http_request_timeout_seconds")
 		delete(additionalProperties, "envoy.gateway_api.http_connection_idle_timeout_seconds")
+		delete(additionalProperties, "envoy.gateway_api.http_stream_idle_timeout_seconds")
+		delete(additionalProperties, "envoy.gateway_api.http_max_stream_duration_seconds")
 		delete(additionalProperties, "envoy.gateway_api.retry.num_retries")
 		delete(additionalProperties, "envoy.gateway_api.retry.retry_on")
 		delete(additionalProperties, "envoy.gateway_api.retry.http_status_codes")
 		delete(additionalProperties, "envoy.gateway_api.retry.per_try_timeout_seconds")
 		delete(additionalProperties, "envoy.gateway_api.http_max_request_headers_count")
+		delete(additionalProperties, "envoy.gateway_api.path.disable_merge_slashes")
+		delete(additionalProperties, "envoy.gateway_api.path.escaped_slashes_action")
+		delete(additionalProperties, "envoy.client_ip_detection.x_forwarded_for.number_trusted_hops")
+		delete(additionalProperties, "envoy.client_ip_detection.x_forwarded_for.trusted_cidrs")
+		delete(additionalProperties, "envoy.client_validation.ca_certificates")
+		delete(additionalProperties, "envoy.log_format")
+		delete(additionalProperties, "envoy.custom_http_errors")
+		delete(additionalProperties, "envoy.enable_compression")
 		delete(additionalProperties, "envoy.enable_post_quantum_key_exchange")
+		delete(additionalProperties, "envoy.default_backend.enable")
+		delete(additionalProperties, "envoy.default_backend.image")
+		delete(additionalProperties, "envoy.default_backend.tag")
+		delete(additionalProperties, "envoy.custom_certificate")
 		delete(additionalProperties, "envoy.proxy.vcpu.request_in_milli_cpu")
 		delete(additionalProperties, "envoy.proxy.memory.request_in_mib")
 		delete(additionalProperties, "envoy.proxy.memory.limit_in_mib")
 		delete(additionalProperties, "nginx.hpa.cpu_utilization_percentage_threshold")
 		delete(additionalProperties, "nginx.hpa.min_number_instances")
 		delete(additionalProperties, "nginx.hpa.max_number_instances")
+		delete(additionalProperties, "nginx.controller.enable_client_ip")
+		delete(additionalProperties, "nginx.controller.use_forwarded_headers")
+		delete(additionalProperties, "nginx.controller.compute_full_forwarded_for")
+		delete(additionalProperties, "nginx.controller.log_format_upstream")
+		delete(additionalProperties, "nginx.controller.log_format_escaping")
+		delete(additionalProperties, "nginx.controller.http_snippet")
+		delete(additionalProperties, "nginx.controller.server_snippet")
+		delete(additionalProperties, "nginx.controller.limit_request_status_code")
+		delete(additionalProperties, "nginx.controller.custom_http_errors")
+		delete(additionalProperties, "nginx.controller.enable_compression")
+		delete(additionalProperties, "nginx.default_backend.enabled")
+		delete(additionalProperties, "nginx.default_backend.image_repository")
+		delete(additionalProperties, "nginx.default_backend.image_tag")
+		delete(additionalProperties, "scaleway.enable_private_network_migration")
+		delete(additionalProperties, "allow_service_ram_overcommit")
+		delete(additionalProperties, "allow_service_cpu_overcommit")
+		delete(additionalProperties, "gcp.vpc.enable_flow_logs")
+		delete(additionalProperties, "gcp.vpc.flow_logs_sampling")
+		delete(additionalProperties, "gcp.gke.authenticator_security_group")
 		delete(additionalProperties, "storageclass.fast_ssd")
 		delete(additionalProperties, "qovery.static_ip_mode")
 		delete(additionalProperties, "k8s.api.allowed_public_access_cidrs")
 		delete(additionalProperties, "k8s.api.pod_access.enabled")
+		delete(additionalProperties, "object_storage.enable_logging")
+		delete(additionalProperties, "dns.coredns.extra_config")
+		delete(additionalProperties, "aws.metrics_server.replicas")
 		delete(additionalProperties, "network.isolation.new_environments_isolated")
 		delete(additionalProperties, "network.isolation.disable_all_policies")
 		delete(additionalProperties, "network.isolation.allowed_namespaces")

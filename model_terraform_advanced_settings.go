@@ -32,6 +32,9 @@ type TerraformAdvancedSettings struct {
 	// Ephemeral storage for the build (in GiB)
 	// Deprecated
 	BuildEphemeralStorageInGib *int32 `json:"build.ephemeral_storage_in_gib,omitempty"`
+	// Disables the BuildKit registry cache during the build: each build starts from scratch instead of reusing the layers of earlier builds. Defaults to false. Set `disable_buildkit_cache` of the service's build settings instead.
+	// Deprecated
+	BuildDisableBuildkitCache *bool `json:"build.disable_buildkit_cache,omitempty"`
 	// skip git submodules update when cloning the repository
 	// Deprecated
 	BuildSkipGitSubmodules *bool `json:"build.skip_git_submodules,omitempty"`
@@ -203,6 +206,41 @@ func (o *TerraformAdvancedSettings) HasBuildEphemeralStorageInGib() bool {
 // Deprecated
 func (o *TerraformAdvancedSettings) SetBuildEphemeralStorageInGib(v int32) {
 	o.BuildEphemeralStorageInGib = &v
+}
+
+// GetBuildDisableBuildkitCache returns the BuildDisableBuildkitCache field value if set, zero value otherwise.
+// Deprecated
+func (o *TerraformAdvancedSettings) GetBuildDisableBuildkitCache() bool {
+	if o == nil || IsNil(o.BuildDisableBuildkitCache) {
+		var ret bool
+		return ret
+	}
+	return *o.BuildDisableBuildkitCache
+}
+
+// GetBuildDisableBuildkitCacheOk returns a tuple with the BuildDisableBuildkitCache field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// Deprecated
+func (o *TerraformAdvancedSettings) GetBuildDisableBuildkitCacheOk() (*bool, bool) {
+	if o == nil || IsNil(o.BuildDisableBuildkitCache) {
+		return nil, false
+	}
+	return o.BuildDisableBuildkitCache, true
+}
+
+// HasBuildDisableBuildkitCache returns a boolean if a field has been set.
+func (o *TerraformAdvancedSettings) HasBuildDisableBuildkitCache() bool {
+	if o != nil && !IsNil(o.BuildDisableBuildkitCache) {
+		return true
+	}
+
+	return false
+}
+
+// SetBuildDisableBuildkitCache gets a reference to the given bool and assigns it to the BuildDisableBuildkitCache field.
+// Deprecated
+func (o *TerraformAdvancedSettings) SetBuildDisableBuildkitCache(v bool) {
+	o.BuildDisableBuildkitCache = &v
 }
 
 // GetBuildSkipGitSubmodules returns the BuildSkipGitSubmodules field value if set, zero value otherwise.
@@ -390,6 +428,9 @@ func (o TerraformAdvancedSettings) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.BuildEphemeralStorageInGib) {
 		toSerialize["build.ephemeral_storage_in_gib"] = o.BuildEphemeralStorageInGib
 	}
+	if !IsNil(o.BuildDisableBuildkitCache) {
+		toSerialize["build.disable_buildkit_cache"] = o.BuildDisableBuildkitCache
+	}
 	if !IsNil(o.BuildSkipGitSubmodules) {
 		toSerialize["build.skip_git_submodules"] = o.BuildSkipGitSubmodules
 	}
@@ -431,6 +472,7 @@ func (o *TerraformAdvancedSettings) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "build.cpu_max_in_milli")
 		delete(additionalProperties, "build.ram_max_in_gib")
 		delete(additionalProperties, "build.ephemeral_storage_in_gib")
+		delete(additionalProperties, "build.disable_buildkit_cache")
 		delete(additionalProperties, "build.skip_git_submodules")
 		delete(additionalProperties, "deployment.termination_grace_period_seconds")
 		delete(additionalProperties, "deployment.affinity.node.required")

@@ -80,6 +80,8 @@ type ApplicationAdvancedSettings struct {
 	NetworkIngressProxyReadTimeoutSeconds *int32 `json:"network.ingress.proxy_read_timeout_seconds,omitempty"`
 	// Allows to enable or disable nginx `proxy-request-buffering`
 	NetworkIngressProxyBuffering *string `json:"network.ingress.proxy_buffering,omitempty"`
+	// An NGINX ingress setting: `on` or `off`, whether NGINX buffers the body of a client request before it forwards it (nginx `proxy-request-buffering`). Turn it `off` for streaming or for large uploads sent in parts. Defaults to `on`.
+	NetworkIngressProxyRequestBuffering *string `json:"network.ingress.proxy_request_buffering,omitempty"`
 	// list of source ranges to allow access to ingress proxy.  This property can be used to whitelist source IP ranges for ingress proxy. The value is a comma separated list of CIDRs, e.g. 10.0.0.0/24,172.10.0.1 To allow all source ranges, set 0.0.0.0/0.
 	NetworkIngressWhitelistSourceRange *string `json:"network.ingress.whitelist_source_range,omitempty"`
 	// list of source ranges to deny access to ingress proxy.  This property can be used to blacklist source IP ranges for ingress proxy. The value is a comma separated list of CIDRs, e.g. 10.0.0.0/24,172.10.0.1
@@ -94,10 +96,74 @@ type ApplicationAdvancedSettings struct {
 	NetworkIngressGrpcReadTimeoutSeconds *int32 `json:"network.ingress.grpc_read_timeout_seconds,omitempty"`
 	// Allows to define response headers
 	NetworkIngressExtraHeaders *string `json:"network.ingress.extra_headers,omitempty"`
+	// An NGINX ingress setting: the headers added to every response sent to visitors, header name to value, such as `X-Frame-Options` or `Content-Security-Policy`. Defaults to `{}`.  Don't put credentials in it: it is stored and returned as written to everyone who can read this service.
+	NetworkIngressAddHeaders *map[string]string `json:"network.ingress.add_headers,omitempty"`
+	// An NGINX ingress setting: the headers set on every request forwarded to the service, header name to value. Defaults to `{}`.  Don't put credentials in it: it is stored and returned as written to everyone who can read this service.
+	NetworkIngressProxySetHeaders *map[string]string `json:"network.ingress.proxy_set_headers,omitempty"`
+	// An NGINX ingress setting: the rate limit, in requests per minute. `null` (the default): no limit.
+	NetworkIngressNginxLimitRpm NullableInt32 `json:"network.ingress.nginx_limit_rpm,omitempty"`
+	// An NGINX ingress setting: the rate limit, in requests per second. `null` (the default): no limit.
+	NetworkIngressNginxLimitRps NullableInt32 `json:"network.ingress.nginx_limit_rps,omitempty"`
+	// An NGINX ingress setting: the burst size of the rate limits, as a multiple of `network.ingress.nginx_limit_rps` or `network.ingress.nginx_limit_rpm`: how many requests over the limit a client may send in a short burst. `null` (the default): NGINX's default.
+	NetworkIngressNginxLimitBurstMultiplier NullableInt32 `json:"network.ingress.nginx_limit_burst_multiplier,omitempty"`
+	// An NGINX ingress setting: the most connections open at once from one IP address. `null` (the default): no limit.
+	NetworkIngressNginxLimitConnections NullableInt32 `json:"network.ingress.nginx_limit_connections,omitempty"`
+	// An NGINX ingress setting: NGINX configuration added to the `server` block of the service's ingress, which NGINX runs as written. `null` (the default): none.  Changing it needs the admin permission on the project and on the cluster, otherwise the API answers 403.  Don't put credentials in it: it is stored and returned as written to everyone who can read this service.
+	NetworkIngressNginxControllerServerSnippet NullableString `json:"network.ingress.nginx_controller_server_snippet,omitempty"`
+	// An NGINX ingress setting: NGINX configuration added to the `location` block of the service's ingress, which NGINX runs as written. `null` (the default): none.  Changing it needs the admin permission on the project and on the cluster, otherwise the API answers 403.  Don't put credentials in it: it is stored and returned as written to everyone who can read this service.
+	NetworkIngressNginxControllerConfigurationSnippet NullableString `json:"network.ingress.nginx_controller_configuration_snippet,omitempty"`
+	// An NGINX ingress setting: the HTTP status codes, from 100 to 599 and separated by commas, for which NGINX serves its own error page instead of the service's response. `null` (the default): none.
+	NetworkIngressNginxCustomHttpErrors NullableString `json:"network.ingress.nginx_custom_http_errors,omitempty"`
+	// Sends every request of a visitor to the same instance (session affinity) through the Gateway API route. `network.gateway_api.sticky_session_type` sets how a visitor is recognised. Defaults to false.
+	NetworkGatewayApiEnableStickySession *bool `json:"network.gateway_api.enable_sticky_session,omitempty"`
+	// How the Gateway API route recognises a visitor when `network.gateway_api.enable_sticky_session` is true: `Cookie` (the gateway sets a cookie in the browser), `SourceIP` (visitors behind the same address share an instance), or a request header, written `{\"Header\":{\"name\":\"X-Header\"}}`. A bare header name, as older settings hold it, is read as a header too. Defaults to `Cookie`.
+	NetworkGatewayApiStickySessionType *string `json:"network.gateway_api.sticky_session_type,omitempty"`
+	// Redirects every HTTP request to its HTTPS URL with a 301 through the Gateway API route. Defaults to true.
+	NetworkGatewayApiForceSslRedirect *bool `json:"network.gateway_api.force_ssl_redirect,omitempty"`
+	// Adds CORS headers to the responses of the Gateway API route, from `network.gateway_api.cors_allow_origin`, `network.gateway_api.cors_allow_methods` and `network.gateway_api.cors_allow_headers`, so that websites on other domains can call the service from a browser. Defaults to false.
+	NetworkGatewayApiEnableCors *bool `json:"network.gateway_api.enable_cors,omitempty"`
+	// The origins allowed to call the service from a browser when `network.gateway_api.enable_cors` is true, separated by commas: the `Access-Control-Allow-Origin` header. Defaults to `*`, every origin. Don't put credentials in it.
+	NetworkGatewayApiCorsAllowOrigin *string `json:"network.gateway_api.cors_allow_origin,omitempty"`
+	// The HTTP methods allowed in cross-origin requests when `network.gateway_api.enable_cors` is true, separated by commas: the `Access-Control-Allow-Methods` header. Defaults to `GET, PUT, POST, DELETE, PATCH, OPTIONS`. Don't put credentials in it.
+	NetworkGatewayApiCorsAllowMethods *string `json:"network.gateway_api.cors_allow_methods,omitempty"`
+	// The request headers allowed in cross-origin requests when `network.gateway_api.enable_cors` is true, separated by commas: the `Access-Control-Allow-Headers` header. Defaults to `DNT,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization`. Don't put credentials in it.
+	NetworkGatewayApiCorsAllowHeaders *string `json:"network.gateway_api.cors_allow_headers,omitempty"`
+	// The IPv4 or IPv6 addresses or CIDR ranges allowed to reach the service through the Gateway API route, separated by commas: every other source is refused. Defaults to `0.0.0.0/0, ::/0`, everyone. Empty: everyone.
+	NetworkGatewayApiWhitelistSourceRange *string `json:"network.gateway_api.whitelist_source_range,omitempty"`
+	// The IPv4 or IPv6 addresses or CIDR ranges refused by the Gateway API route, separated by commas: every other source is allowed. Empty (the default): nobody is refused.
+	NetworkGatewayApiDenylistSourceRange *string `json:"network.gateway_api.denylist_source_range,omitempty"`
+	// The name of an environment variable of the service that holds the users of HTTP basic authentication on the Gateway API route, as plain `htpasswd` content (not base64), one `username:{SHA}...` entry per line. Visitors must then give a user name and a password. Empty (the default): no password.  It names the variable and never holds credentials: put the `htpasswd` content in a secret variable of the service.
+	NetworkGatewayApiBasicAuthEnvVar *string `json:"network.gateway_api.basic_auth_env_var,omitempty"`
+	// The most requests per minute the service accepts through the Gateway API route: the others get a 429. `null` (the default) or 0: no limit.
+	NetworkGatewayApiRouteLimitRpm NullableInt32 `json:"network.gateway_api.route_limit_rpm,omitempty"`
+	// The most requests per second the service accepts through the Gateway API route: the others get a 429. `null` (the default) or 0: no limit.
+	NetworkGatewayApiRouteLimitRps NullableInt32 `json:"network.gateway_api.route_limit_rps,omitempty"`
+	// The IPv4 or IPv6 addresses or CIDR ranges that `network.gateway_api.route_limit_rpm` and `network.gateway_api.route_limit_rps` apply to, separated by commas: traffic from other sources isn't limited. Empty (the default): the limits apply to every visitor.
+	NetworkGatewayApiRouteLimitSourceCidrs *string `json:"network.gateway_api.route_limit_source_cidrs,omitempty"`
+	// The request headers, separated by commas, whose values `network.gateway_api.route_limit_rpm` and `network.gateway_api.route_limit_rps` count requests by (for example the header that carries an API key), instead of the source IP address. Empty (the default): counted by source IP address. Don't put credentials in it.
+	NetworkGatewayApiRouteLimitHeaders *string `json:"network.gateway_api.route_limit_headers,omitempty"`
+	// The headers added to every response the Gateway API route sends to visitors, header name to value. Names use `[-a-zA-Z0-9]` only, values printable ASCII characters. Defaults to `{}`.  Don't put credentials in it: it is stored and returned as written to everyone who can read this service.
+	NetworkGatewayApiAddHeaders *map[string]string `json:"network.gateway_api.add_headers,omitempty"`
+	// The headers set on every request the Gateway API route forwards to the service, header name to value: each replaces a header of the same name. Names use `[-a-zA-Z0-9]` only, values printable ASCII characters. Defaults to `{}`.  Don't put credentials in it: it is stored and returned as written to everyone who can read this service.
+	NetworkGatewayApiProxySetHeaders *map[string]string `json:"network.gateway_api.proxy_set_headers,omitempty"`
+	// The HTTP status codes, from 100 to 599 and separated by commas, for which the Gateway API route serves its own error page instead of the service's response. `null` (the default): none.
+	NetworkGatewayApiCustomHttpErrors NullableString `json:"network.gateway_api.custom_http_errors,omitempty"`
+	// The most connections open at once from the Gateway API route to all the instances of the service: new ones get a 503. `null` (the default) or 0: no limit.
+	NetworkGatewayApiCircuitBreakerMaxConnections NullableInt32 `json:"network.gateway_api.circuit_breaker.max_connections,omitempty"`
+	// The most requests the Gateway API route holds while they wait for a connection to the service: new ones get a 503. `null` (the default) or 0: no limit.
+	NetworkGatewayApiCircuitBreakerMaxPendingRequests NullableInt32 `json:"network.gateway_api.circuit_breaker.max_pending_requests,omitempty"`
+	// The most requests, active and waiting, the Gateway API route has open at once to the service: new ones get a 503. `null` (the default) or 0: no limit.
+	NetworkGatewayApiCircuitBreakerMaxParallelRequests NullableInt32 `json:"network.gateway_api.circuit_breaker.max_parallel_requests,omitempty"`
+	// How long, in seconds, a connection from the Gateway API route to the service stays idle before the first TCP keepalive probe. `null` (the default) or 0: the gateway's default.
+	NetworkGatewayApiTcpKeepaliveIdleTimeSeconds NullableInt32 `json:"network.gateway_api.tcp_keepalive_idle_time_seconds,omitempty"`
+	// The time, in seconds, between two TCP keepalive probes on an idle connection from the Gateway API route to the service. `null` (the default) or 0: the gateway's default.
+	NetworkGatewayApiTcpKeepaliveIntervalSeconds NullableInt32 `json:"network.gateway_api.tcp_keepalive_interval_seconds,omitempty"`
 	// Sets a timeout (in seconds) for requests proxied through the Gateway API route.
 	NetworkGatewayApiHttpRequestTimeoutSeconds NullableInt32 `json:"network.gateway_api.http_request_timeout_seconds,omitempty"`
 	// Sets the idle timeout (in seconds) for HTTP connections proxied through the Gateway API route.
 	NetworkGatewayApiHttpConnectionIdleTimeoutSeconds NullableInt32 `json:"network.gateway_api.http_connection_idle_timeout_seconds,omitempty"`
+	// How long, in seconds, an HTTP stream proxied through the Gateway API route may last, even while data goes through it: the gateway closes it after that (Envoy's `max_stream_duration`). `null` (the default) or 0: the cluster's `envoy.gateway_api.http_max_stream_duration_seconds`, or the gateway's default when the cluster has none.
+	NetworkGatewayApiHttpMaxStreamDurationSeconds NullableInt32 `json:"network.gateway_api.http_max_stream_duration_seconds,omitempty"`
 	// Sets the number of retry attempts for requests proxied through the Gateway API route.
 	NetworkGatewayApiRetryNumRetries NullableInt32 `json:"network.gateway_api.retry.num_retries,omitempty"`
 	// Comma-separated retry triggers (for example connect-failure,reset,refused-stream,retriable-status-codes) for requests proxied through the Gateway API route.
@@ -116,7 +182,13 @@ type ApplicationAdvancedSettings struct {
 	SecurityAutomountServiceAccountToken *bool `json:"security.automount_service_account_token,omitempty"`
 	// Mounts the container's root filesystem as read-only
 	SecurityReadOnlyRootFilesystem *bool `json:"security.read_only_root_filesystem,omitempty"`
-	AdditionalProperties           map[string]interface{}
+	// The most CPU one instance of the service may use, in millicores (1000 is one vCPU). It must be at least the CPU the service reserves, or -1 to remove the limit: the instance may then use all the CPU of its node. `null` (the default): the CPU the service reserves. Setting it needs the cluster setting `allow_service_cpu_overcommit` to be true.
+	ResourcesOverrideLimitCpuInMilli NullableInt32 `json:"resources.override.limit.cpu_in_milli,omitempty"`
+	// The most memory one instance of the service may use, in MiB: above it, the instance is killed. It must be at least the memory the service reserves. `null` (the default): the memory the service reserves. Setting it needs the cluster setting `allow_service_ram_overcommit` to be true.
+	ResourcesOverrideLimitRamInMib NullableInt32 `json:"resources.override.limit.ram_in_mib,omitempty"`
+	// The DNS `ndots` option of the service's pods: a name with fewer dots than this is first looked up with the cluster's search domains appended. A value of 1 saves DNS queries for a service that mostly calls outside domains. `null` (the default): the Kubernetes default, 5.
+	NetworkDnsNdots      NullableInt32 `json:"network.dns.ndots,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ApplicationAdvancedSettings ApplicationAdvancedSettings
@@ -1116,6 +1188,38 @@ func (o *ApplicationAdvancedSettings) SetNetworkIngressProxyBuffering(v string) 
 	o.NetworkIngressProxyBuffering = &v
 }
 
+// GetNetworkIngressProxyRequestBuffering returns the NetworkIngressProxyRequestBuffering field value if set, zero value otherwise.
+func (o *ApplicationAdvancedSettings) GetNetworkIngressProxyRequestBuffering() string {
+	if o == nil || IsNil(o.NetworkIngressProxyRequestBuffering) {
+		var ret string
+		return ret
+	}
+	return *o.NetworkIngressProxyRequestBuffering
+}
+
+// GetNetworkIngressProxyRequestBufferingOk returns a tuple with the NetworkIngressProxyRequestBuffering field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApplicationAdvancedSettings) GetNetworkIngressProxyRequestBufferingOk() (*string, bool) {
+	if o == nil || IsNil(o.NetworkIngressProxyRequestBuffering) {
+		return nil, false
+	}
+	return o.NetworkIngressProxyRequestBuffering, true
+}
+
+// HasNetworkIngressProxyRequestBuffering returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkIngressProxyRequestBuffering() bool {
+	if o != nil && !IsNil(o.NetworkIngressProxyRequestBuffering) {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkIngressProxyRequestBuffering gets a reference to the given string and assigns it to the NetworkIngressProxyRequestBuffering field.
+func (o *ApplicationAdvancedSettings) SetNetworkIngressProxyRequestBuffering(v string) {
+	o.NetworkIngressProxyRequestBuffering = &v
+}
+
 // GetNetworkIngressWhitelistSourceRange returns the NetworkIngressWhitelistSourceRange field value if set, zero value otherwise.
 func (o *ApplicationAdvancedSettings) GetNetworkIngressWhitelistSourceRange() string {
 	if o == nil || IsNil(o.NetworkIngressWhitelistSourceRange) {
@@ -1340,6 +1444,1163 @@ func (o *ApplicationAdvancedSettings) SetNetworkIngressExtraHeaders(v string) {
 	o.NetworkIngressExtraHeaders = &v
 }
 
+// GetNetworkIngressAddHeaders returns the NetworkIngressAddHeaders field value if set, zero value otherwise.
+func (o *ApplicationAdvancedSettings) GetNetworkIngressAddHeaders() map[string]string {
+	if o == nil || IsNil(o.NetworkIngressAddHeaders) {
+		var ret map[string]string
+		return ret
+	}
+	return *o.NetworkIngressAddHeaders
+}
+
+// GetNetworkIngressAddHeadersOk returns a tuple with the NetworkIngressAddHeaders field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApplicationAdvancedSettings) GetNetworkIngressAddHeadersOk() (*map[string]string, bool) {
+	if o == nil || IsNil(o.NetworkIngressAddHeaders) {
+		return nil, false
+	}
+	return o.NetworkIngressAddHeaders, true
+}
+
+// HasNetworkIngressAddHeaders returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkIngressAddHeaders() bool {
+	if o != nil && !IsNil(o.NetworkIngressAddHeaders) {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkIngressAddHeaders gets a reference to the given map[string]string and assigns it to the NetworkIngressAddHeaders field.
+func (o *ApplicationAdvancedSettings) SetNetworkIngressAddHeaders(v map[string]string) {
+	o.NetworkIngressAddHeaders = &v
+}
+
+// GetNetworkIngressProxySetHeaders returns the NetworkIngressProxySetHeaders field value if set, zero value otherwise.
+func (o *ApplicationAdvancedSettings) GetNetworkIngressProxySetHeaders() map[string]string {
+	if o == nil || IsNil(o.NetworkIngressProxySetHeaders) {
+		var ret map[string]string
+		return ret
+	}
+	return *o.NetworkIngressProxySetHeaders
+}
+
+// GetNetworkIngressProxySetHeadersOk returns a tuple with the NetworkIngressProxySetHeaders field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApplicationAdvancedSettings) GetNetworkIngressProxySetHeadersOk() (*map[string]string, bool) {
+	if o == nil || IsNil(o.NetworkIngressProxySetHeaders) {
+		return nil, false
+	}
+	return o.NetworkIngressProxySetHeaders, true
+}
+
+// HasNetworkIngressProxySetHeaders returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkIngressProxySetHeaders() bool {
+	if o != nil && !IsNil(o.NetworkIngressProxySetHeaders) {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkIngressProxySetHeaders gets a reference to the given map[string]string and assigns it to the NetworkIngressProxySetHeaders field.
+func (o *ApplicationAdvancedSettings) SetNetworkIngressProxySetHeaders(v map[string]string) {
+	o.NetworkIngressProxySetHeaders = &v
+}
+
+// GetNetworkIngressNginxLimitRpm returns the NetworkIngressNginxLimitRpm field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ApplicationAdvancedSettings) GetNetworkIngressNginxLimitRpm() int32 {
+	if o == nil || IsNil(o.NetworkIngressNginxLimitRpm.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.NetworkIngressNginxLimitRpm.Get()
+}
+
+// GetNetworkIngressNginxLimitRpmOk returns a tuple with the NetworkIngressNginxLimitRpm field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ApplicationAdvancedSettings) GetNetworkIngressNginxLimitRpmOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.NetworkIngressNginxLimitRpm.Get(), o.NetworkIngressNginxLimitRpm.IsSet()
+}
+
+// HasNetworkIngressNginxLimitRpm returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkIngressNginxLimitRpm() bool {
+	if o != nil && o.NetworkIngressNginxLimitRpm.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkIngressNginxLimitRpm gets a reference to the given NullableInt32 and assigns it to the NetworkIngressNginxLimitRpm field.
+func (o *ApplicationAdvancedSettings) SetNetworkIngressNginxLimitRpm(v int32) {
+	o.NetworkIngressNginxLimitRpm.Set(&v)
+}
+
+// SetNetworkIngressNginxLimitRpmNil sets the value for NetworkIngressNginxLimitRpm to be an explicit nil
+func (o *ApplicationAdvancedSettings) SetNetworkIngressNginxLimitRpmNil() {
+	o.NetworkIngressNginxLimitRpm.Set(nil)
+}
+
+// UnsetNetworkIngressNginxLimitRpm ensures that no value is present for NetworkIngressNginxLimitRpm, not even an explicit nil
+func (o *ApplicationAdvancedSettings) UnsetNetworkIngressNginxLimitRpm() {
+	o.NetworkIngressNginxLimitRpm.Unset()
+}
+
+// GetNetworkIngressNginxLimitRps returns the NetworkIngressNginxLimitRps field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ApplicationAdvancedSettings) GetNetworkIngressNginxLimitRps() int32 {
+	if o == nil || IsNil(o.NetworkIngressNginxLimitRps.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.NetworkIngressNginxLimitRps.Get()
+}
+
+// GetNetworkIngressNginxLimitRpsOk returns a tuple with the NetworkIngressNginxLimitRps field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ApplicationAdvancedSettings) GetNetworkIngressNginxLimitRpsOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.NetworkIngressNginxLimitRps.Get(), o.NetworkIngressNginxLimitRps.IsSet()
+}
+
+// HasNetworkIngressNginxLimitRps returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkIngressNginxLimitRps() bool {
+	if o != nil && o.NetworkIngressNginxLimitRps.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkIngressNginxLimitRps gets a reference to the given NullableInt32 and assigns it to the NetworkIngressNginxLimitRps field.
+func (o *ApplicationAdvancedSettings) SetNetworkIngressNginxLimitRps(v int32) {
+	o.NetworkIngressNginxLimitRps.Set(&v)
+}
+
+// SetNetworkIngressNginxLimitRpsNil sets the value for NetworkIngressNginxLimitRps to be an explicit nil
+func (o *ApplicationAdvancedSettings) SetNetworkIngressNginxLimitRpsNil() {
+	o.NetworkIngressNginxLimitRps.Set(nil)
+}
+
+// UnsetNetworkIngressNginxLimitRps ensures that no value is present for NetworkIngressNginxLimitRps, not even an explicit nil
+func (o *ApplicationAdvancedSettings) UnsetNetworkIngressNginxLimitRps() {
+	o.NetworkIngressNginxLimitRps.Unset()
+}
+
+// GetNetworkIngressNginxLimitBurstMultiplier returns the NetworkIngressNginxLimitBurstMultiplier field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ApplicationAdvancedSettings) GetNetworkIngressNginxLimitBurstMultiplier() int32 {
+	if o == nil || IsNil(o.NetworkIngressNginxLimitBurstMultiplier.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.NetworkIngressNginxLimitBurstMultiplier.Get()
+}
+
+// GetNetworkIngressNginxLimitBurstMultiplierOk returns a tuple with the NetworkIngressNginxLimitBurstMultiplier field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ApplicationAdvancedSettings) GetNetworkIngressNginxLimitBurstMultiplierOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.NetworkIngressNginxLimitBurstMultiplier.Get(), o.NetworkIngressNginxLimitBurstMultiplier.IsSet()
+}
+
+// HasNetworkIngressNginxLimitBurstMultiplier returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkIngressNginxLimitBurstMultiplier() bool {
+	if o != nil && o.NetworkIngressNginxLimitBurstMultiplier.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkIngressNginxLimitBurstMultiplier gets a reference to the given NullableInt32 and assigns it to the NetworkIngressNginxLimitBurstMultiplier field.
+func (o *ApplicationAdvancedSettings) SetNetworkIngressNginxLimitBurstMultiplier(v int32) {
+	o.NetworkIngressNginxLimitBurstMultiplier.Set(&v)
+}
+
+// SetNetworkIngressNginxLimitBurstMultiplierNil sets the value for NetworkIngressNginxLimitBurstMultiplier to be an explicit nil
+func (o *ApplicationAdvancedSettings) SetNetworkIngressNginxLimitBurstMultiplierNil() {
+	o.NetworkIngressNginxLimitBurstMultiplier.Set(nil)
+}
+
+// UnsetNetworkIngressNginxLimitBurstMultiplier ensures that no value is present for NetworkIngressNginxLimitBurstMultiplier, not even an explicit nil
+func (o *ApplicationAdvancedSettings) UnsetNetworkIngressNginxLimitBurstMultiplier() {
+	o.NetworkIngressNginxLimitBurstMultiplier.Unset()
+}
+
+// GetNetworkIngressNginxLimitConnections returns the NetworkIngressNginxLimitConnections field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ApplicationAdvancedSettings) GetNetworkIngressNginxLimitConnections() int32 {
+	if o == nil || IsNil(o.NetworkIngressNginxLimitConnections.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.NetworkIngressNginxLimitConnections.Get()
+}
+
+// GetNetworkIngressNginxLimitConnectionsOk returns a tuple with the NetworkIngressNginxLimitConnections field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ApplicationAdvancedSettings) GetNetworkIngressNginxLimitConnectionsOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.NetworkIngressNginxLimitConnections.Get(), o.NetworkIngressNginxLimitConnections.IsSet()
+}
+
+// HasNetworkIngressNginxLimitConnections returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkIngressNginxLimitConnections() bool {
+	if o != nil && o.NetworkIngressNginxLimitConnections.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkIngressNginxLimitConnections gets a reference to the given NullableInt32 and assigns it to the NetworkIngressNginxLimitConnections field.
+func (o *ApplicationAdvancedSettings) SetNetworkIngressNginxLimitConnections(v int32) {
+	o.NetworkIngressNginxLimitConnections.Set(&v)
+}
+
+// SetNetworkIngressNginxLimitConnectionsNil sets the value for NetworkIngressNginxLimitConnections to be an explicit nil
+func (o *ApplicationAdvancedSettings) SetNetworkIngressNginxLimitConnectionsNil() {
+	o.NetworkIngressNginxLimitConnections.Set(nil)
+}
+
+// UnsetNetworkIngressNginxLimitConnections ensures that no value is present for NetworkIngressNginxLimitConnections, not even an explicit nil
+func (o *ApplicationAdvancedSettings) UnsetNetworkIngressNginxLimitConnections() {
+	o.NetworkIngressNginxLimitConnections.Unset()
+}
+
+// GetNetworkIngressNginxControllerServerSnippet returns the NetworkIngressNginxControllerServerSnippet field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ApplicationAdvancedSettings) GetNetworkIngressNginxControllerServerSnippet() string {
+	if o == nil || IsNil(o.NetworkIngressNginxControllerServerSnippet.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.NetworkIngressNginxControllerServerSnippet.Get()
+}
+
+// GetNetworkIngressNginxControllerServerSnippetOk returns a tuple with the NetworkIngressNginxControllerServerSnippet field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ApplicationAdvancedSettings) GetNetworkIngressNginxControllerServerSnippetOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.NetworkIngressNginxControllerServerSnippet.Get(), o.NetworkIngressNginxControllerServerSnippet.IsSet()
+}
+
+// HasNetworkIngressNginxControllerServerSnippet returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkIngressNginxControllerServerSnippet() bool {
+	if o != nil && o.NetworkIngressNginxControllerServerSnippet.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkIngressNginxControllerServerSnippet gets a reference to the given NullableString and assigns it to the NetworkIngressNginxControllerServerSnippet field.
+func (o *ApplicationAdvancedSettings) SetNetworkIngressNginxControllerServerSnippet(v string) {
+	o.NetworkIngressNginxControllerServerSnippet.Set(&v)
+}
+
+// SetNetworkIngressNginxControllerServerSnippetNil sets the value for NetworkIngressNginxControllerServerSnippet to be an explicit nil
+func (o *ApplicationAdvancedSettings) SetNetworkIngressNginxControllerServerSnippetNil() {
+	o.NetworkIngressNginxControllerServerSnippet.Set(nil)
+}
+
+// UnsetNetworkIngressNginxControllerServerSnippet ensures that no value is present for NetworkIngressNginxControllerServerSnippet, not even an explicit nil
+func (o *ApplicationAdvancedSettings) UnsetNetworkIngressNginxControllerServerSnippet() {
+	o.NetworkIngressNginxControllerServerSnippet.Unset()
+}
+
+// GetNetworkIngressNginxControllerConfigurationSnippet returns the NetworkIngressNginxControllerConfigurationSnippet field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ApplicationAdvancedSettings) GetNetworkIngressNginxControllerConfigurationSnippet() string {
+	if o == nil || IsNil(o.NetworkIngressNginxControllerConfigurationSnippet.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.NetworkIngressNginxControllerConfigurationSnippet.Get()
+}
+
+// GetNetworkIngressNginxControllerConfigurationSnippetOk returns a tuple with the NetworkIngressNginxControllerConfigurationSnippet field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ApplicationAdvancedSettings) GetNetworkIngressNginxControllerConfigurationSnippetOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.NetworkIngressNginxControllerConfigurationSnippet.Get(), o.NetworkIngressNginxControllerConfigurationSnippet.IsSet()
+}
+
+// HasNetworkIngressNginxControllerConfigurationSnippet returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkIngressNginxControllerConfigurationSnippet() bool {
+	if o != nil && o.NetworkIngressNginxControllerConfigurationSnippet.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkIngressNginxControllerConfigurationSnippet gets a reference to the given NullableString and assigns it to the NetworkIngressNginxControllerConfigurationSnippet field.
+func (o *ApplicationAdvancedSettings) SetNetworkIngressNginxControllerConfigurationSnippet(v string) {
+	o.NetworkIngressNginxControllerConfigurationSnippet.Set(&v)
+}
+
+// SetNetworkIngressNginxControllerConfigurationSnippetNil sets the value for NetworkIngressNginxControllerConfigurationSnippet to be an explicit nil
+func (o *ApplicationAdvancedSettings) SetNetworkIngressNginxControllerConfigurationSnippetNil() {
+	o.NetworkIngressNginxControllerConfigurationSnippet.Set(nil)
+}
+
+// UnsetNetworkIngressNginxControllerConfigurationSnippet ensures that no value is present for NetworkIngressNginxControllerConfigurationSnippet, not even an explicit nil
+func (o *ApplicationAdvancedSettings) UnsetNetworkIngressNginxControllerConfigurationSnippet() {
+	o.NetworkIngressNginxControllerConfigurationSnippet.Unset()
+}
+
+// GetNetworkIngressNginxCustomHttpErrors returns the NetworkIngressNginxCustomHttpErrors field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ApplicationAdvancedSettings) GetNetworkIngressNginxCustomHttpErrors() string {
+	if o == nil || IsNil(o.NetworkIngressNginxCustomHttpErrors.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.NetworkIngressNginxCustomHttpErrors.Get()
+}
+
+// GetNetworkIngressNginxCustomHttpErrorsOk returns a tuple with the NetworkIngressNginxCustomHttpErrors field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ApplicationAdvancedSettings) GetNetworkIngressNginxCustomHttpErrorsOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.NetworkIngressNginxCustomHttpErrors.Get(), o.NetworkIngressNginxCustomHttpErrors.IsSet()
+}
+
+// HasNetworkIngressNginxCustomHttpErrors returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkIngressNginxCustomHttpErrors() bool {
+	if o != nil && o.NetworkIngressNginxCustomHttpErrors.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkIngressNginxCustomHttpErrors gets a reference to the given NullableString and assigns it to the NetworkIngressNginxCustomHttpErrors field.
+func (o *ApplicationAdvancedSettings) SetNetworkIngressNginxCustomHttpErrors(v string) {
+	o.NetworkIngressNginxCustomHttpErrors.Set(&v)
+}
+
+// SetNetworkIngressNginxCustomHttpErrorsNil sets the value for NetworkIngressNginxCustomHttpErrors to be an explicit nil
+func (o *ApplicationAdvancedSettings) SetNetworkIngressNginxCustomHttpErrorsNil() {
+	o.NetworkIngressNginxCustomHttpErrors.Set(nil)
+}
+
+// UnsetNetworkIngressNginxCustomHttpErrors ensures that no value is present for NetworkIngressNginxCustomHttpErrors, not even an explicit nil
+func (o *ApplicationAdvancedSettings) UnsetNetworkIngressNginxCustomHttpErrors() {
+	o.NetworkIngressNginxCustomHttpErrors.Unset()
+}
+
+// GetNetworkGatewayApiEnableStickySession returns the NetworkGatewayApiEnableStickySession field value if set, zero value otherwise.
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiEnableStickySession() bool {
+	if o == nil || IsNil(o.NetworkGatewayApiEnableStickySession) {
+		var ret bool
+		return ret
+	}
+	return *o.NetworkGatewayApiEnableStickySession
+}
+
+// GetNetworkGatewayApiEnableStickySessionOk returns a tuple with the NetworkGatewayApiEnableStickySession field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiEnableStickySessionOk() (*bool, bool) {
+	if o == nil || IsNil(o.NetworkGatewayApiEnableStickySession) {
+		return nil, false
+	}
+	return o.NetworkGatewayApiEnableStickySession, true
+}
+
+// HasNetworkGatewayApiEnableStickySession returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkGatewayApiEnableStickySession() bool {
+	if o != nil && !IsNil(o.NetworkGatewayApiEnableStickySession) {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkGatewayApiEnableStickySession gets a reference to the given bool and assigns it to the NetworkGatewayApiEnableStickySession field.
+func (o *ApplicationAdvancedSettings) SetNetworkGatewayApiEnableStickySession(v bool) {
+	o.NetworkGatewayApiEnableStickySession = &v
+}
+
+// GetNetworkGatewayApiStickySessionType returns the NetworkGatewayApiStickySessionType field value if set, zero value otherwise.
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiStickySessionType() string {
+	if o == nil || IsNil(o.NetworkGatewayApiStickySessionType) {
+		var ret string
+		return ret
+	}
+	return *o.NetworkGatewayApiStickySessionType
+}
+
+// GetNetworkGatewayApiStickySessionTypeOk returns a tuple with the NetworkGatewayApiStickySessionType field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiStickySessionTypeOk() (*string, bool) {
+	if o == nil || IsNil(o.NetworkGatewayApiStickySessionType) {
+		return nil, false
+	}
+	return o.NetworkGatewayApiStickySessionType, true
+}
+
+// HasNetworkGatewayApiStickySessionType returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkGatewayApiStickySessionType() bool {
+	if o != nil && !IsNil(o.NetworkGatewayApiStickySessionType) {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkGatewayApiStickySessionType gets a reference to the given string and assigns it to the NetworkGatewayApiStickySessionType field.
+func (o *ApplicationAdvancedSettings) SetNetworkGatewayApiStickySessionType(v string) {
+	o.NetworkGatewayApiStickySessionType = &v
+}
+
+// GetNetworkGatewayApiForceSslRedirect returns the NetworkGatewayApiForceSslRedirect field value if set, zero value otherwise.
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiForceSslRedirect() bool {
+	if o == nil || IsNil(o.NetworkGatewayApiForceSslRedirect) {
+		var ret bool
+		return ret
+	}
+	return *o.NetworkGatewayApiForceSslRedirect
+}
+
+// GetNetworkGatewayApiForceSslRedirectOk returns a tuple with the NetworkGatewayApiForceSslRedirect field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiForceSslRedirectOk() (*bool, bool) {
+	if o == nil || IsNil(o.NetworkGatewayApiForceSslRedirect) {
+		return nil, false
+	}
+	return o.NetworkGatewayApiForceSslRedirect, true
+}
+
+// HasNetworkGatewayApiForceSslRedirect returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkGatewayApiForceSslRedirect() bool {
+	if o != nil && !IsNil(o.NetworkGatewayApiForceSslRedirect) {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkGatewayApiForceSslRedirect gets a reference to the given bool and assigns it to the NetworkGatewayApiForceSslRedirect field.
+func (o *ApplicationAdvancedSettings) SetNetworkGatewayApiForceSslRedirect(v bool) {
+	o.NetworkGatewayApiForceSslRedirect = &v
+}
+
+// GetNetworkGatewayApiEnableCors returns the NetworkGatewayApiEnableCors field value if set, zero value otherwise.
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiEnableCors() bool {
+	if o == nil || IsNil(o.NetworkGatewayApiEnableCors) {
+		var ret bool
+		return ret
+	}
+	return *o.NetworkGatewayApiEnableCors
+}
+
+// GetNetworkGatewayApiEnableCorsOk returns a tuple with the NetworkGatewayApiEnableCors field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiEnableCorsOk() (*bool, bool) {
+	if o == nil || IsNil(o.NetworkGatewayApiEnableCors) {
+		return nil, false
+	}
+	return o.NetworkGatewayApiEnableCors, true
+}
+
+// HasNetworkGatewayApiEnableCors returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkGatewayApiEnableCors() bool {
+	if o != nil && !IsNil(o.NetworkGatewayApiEnableCors) {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkGatewayApiEnableCors gets a reference to the given bool and assigns it to the NetworkGatewayApiEnableCors field.
+func (o *ApplicationAdvancedSettings) SetNetworkGatewayApiEnableCors(v bool) {
+	o.NetworkGatewayApiEnableCors = &v
+}
+
+// GetNetworkGatewayApiCorsAllowOrigin returns the NetworkGatewayApiCorsAllowOrigin field value if set, zero value otherwise.
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiCorsAllowOrigin() string {
+	if o == nil || IsNil(o.NetworkGatewayApiCorsAllowOrigin) {
+		var ret string
+		return ret
+	}
+	return *o.NetworkGatewayApiCorsAllowOrigin
+}
+
+// GetNetworkGatewayApiCorsAllowOriginOk returns a tuple with the NetworkGatewayApiCorsAllowOrigin field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiCorsAllowOriginOk() (*string, bool) {
+	if o == nil || IsNil(o.NetworkGatewayApiCorsAllowOrigin) {
+		return nil, false
+	}
+	return o.NetworkGatewayApiCorsAllowOrigin, true
+}
+
+// HasNetworkGatewayApiCorsAllowOrigin returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkGatewayApiCorsAllowOrigin() bool {
+	if o != nil && !IsNil(o.NetworkGatewayApiCorsAllowOrigin) {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkGatewayApiCorsAllowOrigin gets a reference to the given string and assigns it to the NetworkGatewayApiCorsAllowOrigin field.
+func (o *ApplicationAdvancedSettings) SetNetworkGatewayApiCorsAllowOrigin(v string) {
+	o.NetworkGatewayApiCorsAllowOrigin = &v
+}
+
+// GetNetworkGatewayApiCorsAllowMethods returns the NetworkGatewayApiCorsAllowMethods field value if set, zero value otherwise.
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiCorsAllowMethods() string {
+	if o == nil || IsNil(o.NetworkGatewayApiCorsAllowMethods) {
+		var ret string
+		return ret
+	}
+	return *o.NetworkGatewayApiCorsAllowMethods
+}
+
+// GetNetworkGatewayApiCorsAllowMethodsOk returns a tuple with the NetworkGatewayApiCorsAllowMethods field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiCorsAllowMethodsOk() (*string, bool) {
+	if o == nil || IsNil(o.NetworkGatewayApiCorsAllowMethods) {
+		return nil, false
+	}
+	return o.NetworkGatewayApiCorsAllowMethods, true
+}
+
+// HasNetworkGatewayApiCorsAllowMethods returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkGatewayApiCorsAllowMethods() bool {
+	if o != nil && !IsNil(o.NetworkGatewayApiCorsAllowMethods) {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkGatewayApiCorsAllowMethods gets a reference to the given string and assigns it to the NetworkGatewayApiCorsAllowMethods field.
+func (o *ApplicationAdvancedSettings) SetNetworkGatewayApiCorsAllowMethods(v string) {
+	o.NetworkGatewayApiCorsAllowMethods = &v
+}
+
+// GetNetworkGatewayApiCorsAllowHeaders returns the NetworkGatewayApiCorsAllowHeaders field value if set, zero value otherwise.
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiCorsAllowHeaders() string {
+	if o == nil || IsNil(o.NetworkGatewayApiCorsAllowHeaders) {
+		var ret string
+		return ret
+	}
+	return *o.NetworkGatewayApiCorsAllowHeaders
+}
+
+// GetNetworkGatewayApiCorsAllowHeadersOk returns a tuple with the NetworkGatewayApiCorsAllowHeaders field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiCorsAllowHeadersOk() (*string, bool) {
+	if o == nil || IsNil(o.NetworkGatewayApiCorsAllowHeaders) {
+		return nil, false
+	}
+	return o.NetworkGatewayApiCorsAllowHeaders, true
+}
+
+// HasNetworkGatewayApiCorsAllowHeaders returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkGatewayApiCorsAllowHeaders() bool {
+	if o != nil && !IsNil(o.NetworkGatewayApiCorsAllowHeaders) {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkGatewayApiCorsAllowHeaders gets a reference to the given string and assigns it to the NetworkGatewayApiCorsAllowHeaders field.
+func (o *ApplicationAdvancedSettings) SetNetworkGatewayApiCorsAllowHeaders(v string) {
+	o.NetworkGatewayApiCorsAllowHeaders = &v
+}
+
+// GetNetworkGatewayApiWhitelistSourceRange returns the NetworkGatewayApiWhitelistSourceRange field value if set, zero value otherwise.
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiWhitelistSourceRange() string {
+	if o == nil || IsNil(o.NetworkGatewayApiWhitelistSourceRange) {
+		var ret string
+		return ret
+	}
+	return *o.NetworkGatewayApiWhitelistSourceRange
+}
+
+// GetNetworkGatewayApiWhitelistSourceRangeOk returns a tuple with the NetworkGatewayApiWhitelistSourceRange field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiWhitelistSourceRangeOk() (*string, bool) {
+	if o == nil || IsNil(o.NetworkGatewayApiWhitelistSourceRange) {
+		return nil, false
+	}
+	return o.NetworkGatewayApiWhitelistSourceRange, true
+}
+
+// HasNetworkGatewayApiWhitelistSourceRange returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkGatewayApiWhitelistSourceRange() bool {
+	if o != nil && !IsNil(o.NetworkGatewayApiWhitelistSourceRange) {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkGatewayApiWhitelistSourceRange gets a reference to the given string and assigns it to the NetworkGatewayApiWhitelistSourceRange field.
+func (o *ApplicationAdvancedSettings) SetNetworkGatewayApiWhitelistSourceRange(v string) {
+	o.NetworkGatewayApiWhitelistSourceRange = &v
+}
+
+// GetNetworkGatewayApiDenylistSourceRange returns the NetworkGatewayApiDenylistSourceRange field value if set, zero value otherwise.
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiDenylistSourceRange() string {
+	if o == nil || IsNil(o.NetworkGatewayApiDenylistSourceRange) {
+		var ret string
+		return ret
+	}
+	return *o.NetworkGatewayApiDenylistSourceRange
+}
+
+// GetNetworkGatewayApiDenylistSourceRangeOk returns a tuple with the NetworkGatewayApiDenylistSourceRange field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiDenylistSourceRangeOk() (*string, bool) {
+	if o == nil || IsNil(o.NetworkGatewayApiDenylistSourceRange) {
+		return nil, false
+	}
+	return o.NetworkGatewayApiDenylistSourceRange, true
+}
+
+// HasNetworkGatewayApiDenylistSourceRange returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkGatewayApiDenylistSourceRange() bool {
+	if o != nil && !IsNil(o.NetworkGatewayApiDenylistSourceRange) {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkGatewayApiDenylistSourceRange gets a reference to the given string and assigns it to the NetworkGatewayApiDenylistSourceRange field.
+func (o *ApplicationAdvancedSettings) SetNetworkGatewayApiDenylistSourceRange(v string) {
+	o.NetworkGatewayApiDenylistSourceRange = &v
+}
+
+// GetNetworkGatewayApiBasicAuthEnvVar returns the NetworkGatewayApiBasicAuthEnvVar field value if set, zero value otherwise.
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiBasicAuthEnvVar() string {
+	if o == nil || IsNil(o.NetworkGatewayApiBasicAuthEnvVar) {
+		var ret string
+		return ret
+	}
+	return *o.NetworkGatewayApiBasicAuthEnvVar
+}
+
+// GetNetworkGatewayApiBasicAuthEnvVarOk returns a tuple with the NetworkGatewayApiBasicAuthEnvVar field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiBasicAuthEnvVarOk() (*string, bool) {
+	if o == nil || IsNil(o.NetworkGatewayApiBasicAuthEnvVar) {
+		return nil, false
+	}
+	return o.NetworkGatewayApiBasicAuthEnvVar, true
+}
+
+// HasNetworkGatewayApiBasicAuthEnvVar returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkGatewayApiBasicAuthEnvVar() bool {
+	if o != nil && !IsNil(o.NetworkGatewayApiBasicAuthEnvVar) {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkGatewayApiBasicAuthEnvVar gets a reference to the given string and assigns it to the NetworkGatewayApiBasicAuthEnvVar field.
+func (o *ApplicationAdvancedSettings) SetNetworkGatewayApiBasicAuthEnvVar(v string) {
+	o.NetworkGatewayApiBasicAuthEnvVar = &v
+}
+
+// GetNetworkGatewayApiRouteLimitRpm returns the NetworkGatewayApiRouteLimitRpm field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiRouteLimitRpm() int32 {
+	if o == nil || IsNil(o.NetworkGatewayApiRouteLimitRpm.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.NetworkGatewayApiRouteLimitRpm.Get()
+}
+
+// GetNetworkGatewayApiRouteLimitRpmOk returns a tuple with the NetworkGatewayApiRouteLimitRpm field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiRouteLimitRpmOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.NetworkGatewayApiRouteLimitRpm.Get(), o.NetworkGatewayApiRouteLimitRpm.IsSet()
+}
+
+// HasNetworkGatewayApiRouteLimitRpm returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkGatewayApiRouteLimitRpm() bool {
+	if o != nil && o.NetworkGatewayApiRouteLimitRpm.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkGatewayApiRouteLimitRpm gets a reference to the given NullableInt32 and assigns it to the NetworkGatewayApiRouteLimitRpm field.
+func (o *ApplicationAdvancedSettings) SetNetworkGatewayApiRouteLimitRpm(v int32) {
+	o.NetworkGatewayApiRouteLimitRpm.Set(&v)
+}
+
+// SetNetworkGatewayApiRouteLimitRpmNil sets the value for NetworkGatewayApiRouteLimitRpm to be an explicit nil
+func (o *ApplicationAdvancedSettings) SetNetworkGatewayApiRouteLimitRpmNil() {
+	o.NetworkGatewayApiRouteLimitRpm.Set(nil)
+}
+
+// UnsetNetworkGatewayApiRouteLimitRpm ensures that no value is present for NetworkGatewayApiRouteLimitRpm, not even an explicit nil
+func (o *ApplicationAdvancedSettings) UnsetNetworkGatewayApiRouteLimitRpm() {
+	o.NetworkGatewayApiRouteLimitRpm.Unset()
+}
+
+// GetNetworkGatewayApiRouteLimitRps returns the NetworkGatewayApiRouteLimitRps field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiRouteLimitRps() int32 {
+	if o == nil || IsNil(o.NetworkGatewayApiRouteLimitRps.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.NetworkGatewayApiRouteLimitRps.Get()
+}
+
+// GetNetworkGatewayApiRouteLimitRpsOk returns a tuple with the NetworkGatewayApiRouteLimitRps field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiRouteLimitRpsOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.NetworkGatewayApiRouteLimitRps.Get(), o.NetworkGatewayApiRouteLimitRps.IsSet()
+}
+
+// HasNetworkGatewayApiRouteLimitRps returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkGatewayApiRouteLimitRps() bool {
+	if o != nil && o.NetworkGatewayApiRouteLimitRps.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkGatewayApiRouteLimitRps gets a reference to the given NullableInt32 and assigns it to the NetworkGatewayApiRouteLimitRps field.
+func (o *ApplicationAdvancedSettings) SetNetworkGatewayApiRouteLimitRps(v int32) {
+	o.NetworkGatewayApiRouteLimitRps.Set(&v)
+}
+
+// SetNetworkGatewayApiRouteLimitRpsNil sets the value for NetworkGatewayApiRouteLimitRps to be an explicit nil
+func (o *ApplicationAdvancedSettings) SetNetworkGatewayApiRouteLimitRpsNil() {
+	o.NetworkGatewayApiRouteLimitRps.Set(nil)
+}
+
+// UnsetNetworkGatewayApiRouteLimitRps ensures that no value is present for NetworkGatewayApiRouteLimitRps, not even an explicit nil
+func (o *ApplicationAdvancedSettings) UnsetNetworkGatewayApiRouteLimitRps() {
+	o.NetworkGatewayApiRouteLimitRps.Unset()
+}
+
+// GetNetworkGatewayApiRouteLimitSourceCidrs returns the NetworkGatewayApiRouteLimitSourceCidrs field value if set, zero value otherwise.
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiRouteLimitSourceCidrs() string {
+	if o == nil || IsNil(o.NetworkGatewayApiRouteLimitSourceCidrs) {
+		var ret string
+		return ret
+	}
+	return *o.NetworkGatewayApiRouteLimitSourceCidrs
+}
+
+// GetNetworkGatewayApiRouteLimitSourceCidrsOk returns a tuple with the NetworkGatewayApiRouteLimitSourceCidrs field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiRouteLimitSourceCidrsOk() (*string, bool) {
+	if o == nil || IsNil(o.NetworkGatewayApiRouteLimitSourceCidrs) {
+		return nil, false
+	}
+	return o.NetworkGatewayApiRouteLimitSourceCidrs, true
+}
+
+// HasNetworkGatewayApiRouteLimitSourceCidrs returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkGatewayApiRouteLimitSourceCidrs() bool {
+	if o != nil && !IsNil(o.NetworkGatewayApiRouteLimitSourceCidrs) {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkGatewayApiRouteLimitSourceCidrs gets a reference to the given string and assigns it to the NetworkGatewayApiRouteLimitSourceCidrs field.
+func (o *ApplicationAdvancedSettings) SetNetworkGatewayApiRouteLimitSourceCidrs(v string) {
+	o.NetworkGatewayApiRouteLimitSourceCidrs = &v
+}
+
+// GetNetworkGatewayApiRouteLimitHeaders returns the NetworkGatewayApiRouteLimitHeaders field value if set, zero value otherwise.
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiRouteLimitHeaders() string {
+	if o == nil || IsNil(o.NetworkGatewayApiRouteLimitHeaders) {
+		var ret string
+		return ret
+	}
+	return *o.NetworkGatewayApiRouteLimitHeaders
+}
+
+// GetNetworkGatewayApiRouteLimitHeadersOk returns a tuple with the NetworkGatewayApiRouteLimitHeaders field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiRouteLimitHeadersOk() (*string, bool) {
+	if o == nil || IsNil(o.NetworkGatewayApiRouteLimitHeaders) {
+		return nil, false
+	}
+	return o.NetworkGatewayApiRouteLimitHeaders, true
+}
+
+// HasNetworkGatewayApiRouteLimitHeaders returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkGatewayApiRouteLimitHeaders() bool {
+	if o != nil && !IsNil(o.NetworkGatewayApiRouteLimitHeaders) {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkGatewayApiRouteLimitHeaders gets a reference to the given string and assigns it to the NetworkGatewayApiRouteLimitHeaders field.
+func (o *ApplicationAdvancedSettings) SetNetworkGatewayApiRouteLimitHeaders(v string) {
+	o.NetworkGatewayApiRouteLimitHeaders = &v
+}
+
+// GetNetworkGatewayApiAddHeaders returns the NetworkGatewayApiAddHeaders field value if set, zero value otherwise.
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiAddHeaders() map[string]string {
+	if o == nil || IsNil(o.NetworkGatewayApiAddHeaders) {
+		var ret map[string]string
+		return ret
+	}
+	return *o.NetworkGatewayApiAddHeaders
+}
+
+// GetNetworkGatewayApiAddHeadersOk returns a tuple with the NetworkGatewayApiAddHeaders field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiAddHeadersOk() (*map[string]string, bool) {
+	if o == nil || IsNil(o.NetworkGatewayApiAddHeaders) {
+		return nil, false
+	}
+	return o.NetworkGatewayApiAddHeaders, true
+}
+
+// HasNetworkGatewayApiAddHeaders returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkGatewayApiAddHeaders() bool {
+	if o != nil && !IsNil(o.NetworkGatewayApiAddHeaders) {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkGatewayApiAddHeaders gets a reference to the given map[string]string and assigns it to the NetworkGatewayApiAddHeaders field.
+func (o *ApplicationAdvancedSettings) SetNetworkGatewayApiAddHeaders(v map[string]string) {
+	o.NetworkGatewayApiAddHeaders = &v
+}
+
+// GetNetworkGatewayApiProxySetHeaders returns the NetworkGatewayApiProxySetHeaders field value if set, zero value otherwise.
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiProxySetHeaders() map[string]string {
+	if o == nil || IsNil(o.NetworkGatewayApiProxySetHeaders) {
+		var ret map[string]string
+		return ret
+	}
+	return *o.NetworkGatewayApiProxySetHeaders
+}
+
+// GetNetworkGatewayApiProxySetHeadersOk returns a tuple with the NetworkGatewayApiProxySetHeaders field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiProxySetHeadersOk() (*map[string]string, bool) {
+	if o == nil || IsNil(o.NetworkGatewayApiProxySetHeaders) {
+		return nil, false
+	}
+	return o.NetworkGatewayApiProxySetHeaders, true
+}
+
+// HasNetworkGatewayApiProxySetHeaders returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkGatewayApiProxySetHeaders() bool {
+	if o != nil && !IsNil(o.NetworkGatewayApiProxySetHeaders) {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkGatewayApiProxySetHeaders gets a reference to the given map[string]string and assigns it to the NetworkGatewayApiProxySetHeaders field.
+func (o *ApplicationAdvancedSettings) SetNetworkGatewayApiProxySetHeaders(v map[string]string) {
+	o.NetworkGatewayApiProxySetHeaders = &v
+}
+
+// GetNetworkGatewayApiCustomHttpErrors returns the NetworkGatewayApiCustomHttpErrors field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiCustomHttpErrors() string {
+	if o == nil || IsNil(o.NetworkGatewayApiCustomHttpErrors.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.NetworkGatewayApiCustomHttpErrors.Get()
+}
+
+// GetNetworkGatewayApiCustomHttpErrorsOk returns a tuple with the NetworkGatewayApiCustomHttpErrors field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiCustomHttpErrorsOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.NetworkGatewayApiCustomHttpErrors.Get(), o.NetworkGatewayApiCustomHttpErrors.IsSet()
+}
+
+// HasNetworkGatewayApiCustomHttpErrors returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkGatewayApiCustomHttpErrors() bool {
+	if o != nil && o.NetworkGatewayApiCustomHttpErrors.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkGatewayApiCustomHttpErrors gets a reference to the given NullableString and assigns it to the NetworkGatewayApiCustomHttpErrors field.
+func (o *ApplicationAdvancedSettings) SetNetworkGatewayApiCustomHttpErrors(v string) {
+	o.NetworkGatewayApiCustomHttpErrors.Set(&v)
+}
+
+// SetNetworkGatewayApiCustomHttpErrorsNil sets the value for NetworkGatewayApiCustomHttpErrors to be an explicit nil
+func (o *ApplicationAdvancedSettings) SetNetworkGatewayApiCustomHttpErrorsNil() {
+	o.NetworkGatewayApiCustomHttpErrors.Set(nil)
+}
+
+// UnsetNetworkGatewayApiCustomHttpErrors ensures that no value is present for NetworkGatewayApiCustomHttpErrors, not even an explicit nil
+func (o *ApplicationAdvancedSettings) UnsetNetworkGatewayApiCustomHttpErrors() {
+	o.NetworkGatewayApiCustomHttpErrors.Unset()
+}
+
+// GetNetworkGatewayApiCircuitBreakerMaxConnections returns the NetworkGatewayApiCircuitBreakerMaxConnections field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiCircuitBreakerMaxConnections() int32 {
+	if o == nil || IsNil(o.NetworkGatewayApiCircuitBreakerMaxConnections.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.NetworkGatewayApiCircuitBreakerMaxConnections.Get()
+}
+
+// GetNetworkGatewayApiCircuitBreakerMaxConnectionsOk returns a tuple with the NetworkGatewayApiCircuitBreakerMaxConnections field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiCircuitBreakerMaxConnectionsOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.NetworkGatewayApiCircuitBreakerMaxConnections.Get(), o.NetworkGatewayApiCircuitBreakerMaxConnections.IsSet()
+}
+
+// HasNetworkGatewayApiCircuitBreakerMaxConnections returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkGatewayApiCircuitBreakerMaxConnections() bool {
+	if o != nil && o.NetworkGatewayApiCircuitBreakerMaxConnections.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkGatewayApiCircuitBreakerMaxConnections gets a reference to the given NullableInt32 and assigns it to the NetworkGatewayApiCircuitBreakerMaxConnections field.
+func (o *ApplicationAdvancedSettings) SetNetworkGatewayApiCircuitBreakerMaxConnections(v int32) {
+	o.NetworkGatewayApiCircuitBreakerMaxConnections.Set(&v)
+}
+
+// SetNetworkGatewayApiCircuitBreakerMaxConnectionsNil sets the value for NetworkGatewayApiCircuitBreakerMaxConnections to be an explicit nil
+func (o *ApplicationAdvancedSettings) SetNetworkGatewayApiCircuitBreakerMaxConnectionsNil() {
+	o.NetworkGatewayApiCircuitBreakerMaxConnections.Set(nil)
+}
+
+// UnsetNetworkGatewayApiCircuitBreakerMaxConnections ensures that no value is present for NetworkGatewayApiCircuitBreakerMaxConnections, not even an explicit nil
+func (o *ApplicationAdvancedSettings) UnsetNetworkGatewayApiCircuitBreakerMaxConnections() {
+	o.NetworkGatewayApiCircuitBreakerMaxConnections.Unset()
+}
+
+// GetNetworkGatewayApiCircuitBreakerMaxPendingRequests returns the NetworkGatewayApiCircuitBreakerMaxPendingRequests field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiCircuitBreakerMaxPendingRequests() int32 {
+	if o == nil || IsNil(o.NetworkGatewayApiCircuitBreakerMaxPendingRequests.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.NetworkGatewayApiCircuitBreakerMaxPendingRequests.Get()
+}
+
+// GetNetworkGatewayApiCircuitBreakerMaxPendingRequestsOk returns a tuple with the NetworkGatewayApiCircuitBreakerMaxPendingRequests field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiCircuitBreakerMaxPendingRequestsOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.NetworkGatewayApiCircuitBreakerMaxPendingRequests.Get(), o.NetworkGatewayApiCircuitBreakerMaxPendingRequests.IsSet()
+}
+
+// HasNetworkGatewayApiCircuitBreakerMaxPendingRequests returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkGatewayApiCircuitBreakerMaxPendingRequests() bool {
+	if o != nil && o.NetworkGatewayApiCircuitBreakerMaxPendingRequests.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkGatewayApiCircuitBreakerMaxPendingRequests gets a reference to the given NullableInt32 and assigns it to the NetworkGatewayApiCircuitBreakerMaxPendingRequests field.
+func (o *ApplicationAdvancedSettings) SetNetworkGatewayApiCircuitBreakerMaxPendingRequests(v int32) {
+	o.NetworkGatewayApiCircuitBreakerMaxPendingRequests.Set(&v)
+}
+
+// SetNetworkGatewayApiCircuitBreakerMaxPendingRequestsNil sets the value for NetworkGatewayApiCircuitBreakerMaxPendingRequests to be an explicit nil
+func (o *ApplicationAdvancedSettings) SetNetworkGatewayApiCircuitBreakerMaxPendingRequestsNil() {
+	o.NetworkGatewayApiCircuitBreakerMaxPendingRequests.Set(nil)
+}
+
+// UnsetNetworkGatewayApiCircuitBreakerMaxPendingRequests ensures that no value is present for NetworkGatewayApiCircuitBreakerMaxPendingRequests, not even an explicit nil
+func (o *ApplicationAdvancedSettings) UnsetNetworkGatewayApiCircuitBreakerMaxPendingRequests() {
+	o.NetworkGatewayApiCircuitBreakerMaxPendingRequests.Unset()
+}
+
+// GetNetworkGatewayApiCircuitBreakerMaxParallelRequests returns the NetworkGatewayApiCircuitBreakerMaxParallelRequests field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiCircuitBreakerMaxParallelRequests() int32 {
+	if o == nil || IsNil(o.NetworkGatewayApiCircuitBreakerMaxParallelRequests.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.NetworkGatewayApiCircuitBreakerMaxParallelRequests.Get()
+}
+
+// GetNetworkGatewayApiCircuitBreakerMaxParallelRequestsOk returns a tuple with the NetworkGatewayApiCircuitBreakerMaxParallelRequests field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiCircuitBreakerMaxParallelRequestsOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.NetworkGatewayApiCircuitBreakerMaxParallelRequests.Get(), o.NetworkGatewayApiCircuitBreakerMaxParallelRequests.IsSet()
+}
+
+// HasNetworkGatewayApiCircuitBreakerMaxParallelRequests returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkGatewayApiCircuitBreakerMaxParallelRequests() bool {
+	if o != nil && o.NetworkGatewayApiCircuitBreakerMaxParallelRequests.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkGatewayApiCircuitBreakerMaxParallelRequests gets a reference to the given NullableInt32 and assigns it to the NetworkGatewayApiCircuitBreakerMaxParallelRequests field.
+func (o *ApplicationAdvancedSettings) SetNetworkGatewayApiCircuitBreakerMaxParallelRequests(v int32) {
+	o.NetworkGatewayApiCircuitBreakerMaxParallelRequests.Set(&v)
+}
+
+// SetNetworkGatewayApiCircuitBreakerMaxParallelRequestsNil sets the value for NetworkGatewayApiCircuitBreakerMaxParallelRequests to be an explicit nil
+func (o *ApplicationAdvancedSettings) SetNetworkGatewayApiCircuitBreakerMaxParallelRequestsNil() {
+	o.NetworkGatewayApiCircuitBreakerMaxParallelRequests.Set(nil)
+}
+
+// UnsetNetworkGatewayApiCircuitBreakerMaxParallelRequests ensures that no value is present for NetworkGatewayApiCircuitBreakerMaxParallelRequests, not even an explicit nil
+func (o *ApplicationAdvancedSettings) UnsetNetworkGatewayApiCircuitBreakerMaxParallelRequests() {
+	o.NetworkGatewayApiCircuitBreakerMaxParallelRequests.Unset()
+}
+
+// GetNetworkGatewayApiTcpKeepaliveIdleTimeSeconds returns the NetworkGatewayApiTcpKeepaliveIdleTimeSeconds field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiTcpKeepaliveIdleTimeSeconds() int32 {
+	if o == nil || IsNil(o.NetworkGatewayApiTcpKeepaliveIdleTimeSeconds.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.NetworkGatewayApiTcpKeepaliveIdleTimeSeconds.Get()
+}
+
+// GetNetworkGatewayApiTcpKeepaliveIdleTimeSecondsOk returns a tuple with the NetworkGatewayApiTcpKeepaliveIdleTimeSeconds field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiTcpKeepaliveIdleTimeSecondsOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.NetworkGatewayApiTcpKeepaliveIdleTimeSeconds.Get(), o.NetworkGatewayApiTcpKeepaliveIdleTimeSeconds.IsSet()
+}
+
+// HasNetworkGatewayApiTcpKeepaliveIdleTimeSeconds returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkGatewayApiTcpKeepaliveIdleTimeSeconds() bool {
+	if o != nil && o.NetworkGatewayApiTcpKeepaliveIdleTimeSeconds.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkGatewayApiTcpKeepaliveIdleTimeSeconds gets a reference to the given NullableInt32 and assigns it to the NetworkGatewayApiTcpKeepaliveIdleTimeSeconds field.
+func (o *ApplicationAdvancedSettings) SetNetworkGatewayApiTcpKeepaliveIdleTimeSeconds(v int32) {
+	o.NetworkGatewayApiTcpKeepaliveIdleTimeSeconds.Set(&v)
+}
+
+// SetNetworkGatewayApiTcpKeepaliveIdleTimeSecondsNil sets the value for NetworkGatewayApiTcpKeepaliveIdleTimeSeconds to be an explicit nil
+func (o *ApplicationAdvancedSettings) SetNetworkGatewayApiTcpKeepaliveIdleTimeSecondsNil() {
+	o.NetworkGatewayApiTcpKeepaliveIdleTimeSeconds.Set(nil)
+}
+
+// UnsetNetworkGatewayApiTcpKeepaliveIdleTimeSeconds ensures that no value is present for NetworkGatewayApiTcpKeepaliveIdleTimeSeconds, not even an explicit nil
+func (o *ApplicationAdvancedSettings) UnsetNetworkGatewayApiTcpKeepaliveIdleTimeSeconds() {
+	o.NetworkGatewayApiTcpKeepaliveIdleTimeSeconds.Unset()
+}
+
+// GetNetworkGatewayApiTcpKeepaliveIntervalSeconds returns the NetworkGatewayApiTcpKeepaliveIntervalSeconds field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiTcpKeepaliveIntervalSeconds() int32 {
+	if o == nil || IsNil(o.NetworkGatewayApiTcpKeepaliveIntervalSeconds.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.NetworkGatewayApiTcpKeepaliveIntervalSeconds.Get()
+}
+
+// GetNetworkGatewayApiTcpKeepaliveIntervalSecondsOk returns a tuple with the NetworkGatewayApiTcpKeepaliveIntervalSeconds field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiTcpKeepaliveIntervalSecondsOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.NetworkGatewayApiTcpKeepaliveIntervalSeconds.Get(), o.NetworkGatewayApiTcpKeepaliveIntervalSeconds.IsSet()
+}
+
+// HasNetworkGatewayApiTcpKeepaliveIntervalSeconds returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkGatewayApiTcpKeepaliveIntervalSeconds() bool {
+	if o != nil && o.NetworkGatewayApiTcpKeepaliveIntervalSeconds.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkGatewayApiTcpKeepaliveIntervalSeconds gets a reference to the given NullableInt32 and assigns it to the NetworkGatewayApiTcpKeepaliveIntervalSeconds field.
+func (o *ApplicationAdvancedSettings) SetNetworkGatewayApiTcpKeepaliveIntervalSeconds(v int32) {
+	o.NetworkGatewayApiTcpKeepaliveIntervalSeconds.Set(&v)
+}
+
+// SetNetworkGatewayApiTcpKeepaliveIntervalSecondsNil sets the value for NetworkGatewayApiTcpKeepaliveIntervalSeconds to be an explicit nil
+func (o *ApplicationAdvancedSettings) SetNetworkGatewayApiTcpKeepaliveIntervalSecondsNil() {
+	o.NetworkGatewayApiTcpKeepaliveIntervalSeconds.Set(nil)
+}
+
+// UnsetNetworkGatewayApiTcpKeepaliveIntervalSeconds ensures that no value is present for NetworkGatewayApiTcpKeepaliveIntervalSeconds, not even an explicit nil
+func (o *ApplicationAdvancedSettings) UnsetNetworkGatewayApiTcpKeepaliveIntervalSeconds() {
+	o.NetworkGatewayApiTcpKeepaliveIntervalSeconds.Unset()
+}
+
 // GetNetworkGatewayApiHttpRequestTimeoutSeconds returns the NetworkGatewayApiHttpRequestTimeoutSeconds field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiHttpRequestTimeoutSeconds() int32 {
 	if o == nil || IsNil(o.NetworkGatewayApiHttpRequestTimeoutSeconds.Get()) {
@@ -1424,6 +2685,49 @@ func (o *ApplicationAdvancedSettings) SetNetworkGatewayApiHttpConnectionIdleTime
 // UnsetNetworkGatewayApiHttpConnectionIdleTimeoutSeconds ensures that no value is present for NetworkGatewayApiHttpConnectionIdleTimeoutSeconds, not even an explicit nil
 func (o *ApplicationAdvancedSettings) UnsetNetworkGatewayApiHttpConnectionIdleTimeoutSeconds() {
 	o.NetworkGatewayApiHttpConnectionIdleTimeoutSeconds.Unset()
+}
+
+// GetNetworkGatewayApiHttpMaxStreamDurationSeconds returns the NetworkGatewayApiHttpMaxStreamDurationSeconds field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiHttpMaxStreamDurationSeconds() int32 {
+	if o == nil || IsNil(o.NetworkGatewayApiHttpMaxStreamDurationSeconds.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.NetworkGatewayApiHttpMaxStreamDurationSeconds.Get()
+}
+
+// GetNetworkGatewayApiHttpMaxStreamDurationSecondsOk returns a tuple with the NetworkGatewayApiHttpMaxStreamDurationSeconds field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ApplicationAdvancedSettings) GetNetworkGatewayApiHttpMaxStreamDurationSecondsOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.NetworkGatewayApiHttpMaxStreamDurationSeconds.Get(), o.NetworkGatewayApiHttpMaxStreamDurationSeconds.IsSet()
+}
+
+// HasNetworkGatewayApiHttpMaxStreamDurationSeconds returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkGatewayApiHttpMaxStreamDurationSeconds() bool {
+	if o != nil && o.NetworkGatewayApiHttpMaxStreamDurationSeconds.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkGatewayApiHttpMaxStreamDurationSeconds gets a reference to the given NullableInt32 and assigns it to the NetworkGatewayApiHttpMaxStreamDurationSeconds field.
+func (o *ApplicationAdvancedSettings) SetNetworkGatewayApiHttpMaxStreamDurationSeconds(v int32) {
+	o.NetworkGatewayApiHttpMaxStreamDurationSeconds.Set(&v)
+}
+
+// SetNetworkGatewayApiHttpMaxStreamDurationSecondsNil sets the value for NetworkGatewayApiHttpMaxStreamDurationSeconds to be an explicit nil
+func (o *ApplicationAdvancedSettings) SetNetworkGatewayApiHttpMaxStreamDurationSecondsNil() {
+	o.NetworkGatewayApiHttpMaxStreamDurationSeconds.Set(nil)
+}
+
+// UnsetNetworkGatewayApiHttpMaxStreamDurationSeconds ensures that no value is present for NetworkGatewayApiHttpMaxStreamDurationSeconds, not even an explicit nil
+func (o *ApplicationAdvancedSettings) UnsetNetworkGatewayApiHttpMaxStreamDurationSeconds() {
+	o.NetworkGatewayApiHttpMaxStreamDurationSeconds.Unset()
 }
 
 // GetNetworkGatewayApiRetryNumRetries returns the NetworkGatewayApiRetryNumRetries field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -1769,6 +3073,135 @@ func (o *ApplicationAdvancedSettings) SetSecurityReadOnlyRootFilesystem(v bool) 
 	o.SecurityReadOnlyRootFilesystem = &v
 }
 
+// GetResourcesOverrideLimitCpuInMilli returns the ResourcesOverrideLimitCpuInMilli field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ApplicationAdvancedSettings) GetResourcesOverrideLimitCpuInMilli() int32 {
+	if o == nil || IsNil(o.ResourcesOverrideLimitCpuInMilli.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.ResourcesOverrideLimitCpuInMilli.Get()
+}
+
+// GetResourcesOverrideLimitCpuInMilliOk returns a tuple with the ResourcesOverrideLimitCpuInMilli field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ApplicationAdvancedSettings) GetResourcesOverrideLimitCpuInMilliOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ResourcesOverrideLimitCpuInMilli.Get(), o.ResourcesOverrideLimitCpuInMilli.IsSet()
+}
+
+// HasResourcesOverrideLimitCpuInMilli returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasResourcesOverrideLimitCpuInMilli() bool {
+	if o != nil && o.ResourcesOverrideLimitCpuInMilli.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetResourcesOverrideLimitCpuInMilli gets a reference to the given NullableInt32 and assigns it to the ResourcesOverrideLimitCpuInMilli field.
+func (o *ApplicationAdvancedSettings) SetResourcesOverrideLimitCpuInMilli(v int32) {
+	o.ResourcesOverrideLimitCpuInMilli.Set(&v)
+}
+
+// SetResourcesOverrideLimitCpuInMilliNil sets the value for ResourcesOverrideLimitCpuInMilli to be an explicit nil
+func (o *ApplicationAdvancedSettings) SetResourcesOverrideLimitCpuInMilliNil() {
+	o.ResourcesOverrideLimitCpuInMilli.Set(nil)
+}
+
+// UnsetResourcesOverrideLimitCpuInMilli ensures that no value is present for ResourcesOverrideLimitCpuInMilli, not even an explicit nil
+func (o *ApplicationAdvancedSettings) UnsetResourcesOverrideLimitCpuInMilli() {
+	o.ResourcesOverrideLimitCpuInMilli.Unset()
+}
+
+// GetResourcesOverrideLimitRamInMib returns the ResourcesOverrideLimitRamInMib field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ApplicationAdvancedSettings) GetResourcesOverrideLimitRamInMib() int32 {
+	if o == nil || IsNil(o.ResourcesOverrideLimitRamInMib.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.ResourcesOverrideLimitRamInMib.Get()
+}
+
+// GetResourcesOverrideLimitRamInMibOk returns a tuple with the ResourcesOverrideLimitRamInMib field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ApplicationAdvancedSettings) GetResourcesOverrideLimitRamInMibOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ResourcesOverrideLimitRamInMib.Get(), o.ResourcesOverrideLimitRamInMib.IsSet()
+}
+
+// HasResourcesOverrideLimitRamInMib returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasResourcesOverrideLimitRamInMib() bool {
+	if o != nil && o.ResourcesOverrideLimitRamInMib.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetResourcesOverrideLimitRamInMib gets a reference to the given NullableInt32 and assigns it to the ResourcesOverrideLimitRamInMib field.
+func (o *ApplicationAdvancedSettings) SetResourcesOverrideLimitRamInMib(v int32) {
+	o.ResourcesOverrideLimitRamInMib.Set(&v)
+}
+
+// SetResourcesOverrideLimitRamInMibNil sets the value for ResourcesOverrideLimitRamInMib to be an explicit nil
+func (o *ApplicationAdvancedSettings) SetResourcesOverrideLimitRamInMibNil() {
+	o.ResourcesOverrideLimitRamInMib.Set(nil)
+}
+
+// UnsetResourcesOverrideLimitRamInMib ensures that no value is present for ResourcesOverrideLimitRamInMib, not even an explicit nil
+func (o *ApplicationAdvancedSettings) UnsetResourcesOverrideLimitRamInMib() {
+	o.ResourcesOverrideLimitRamInMib.Unset()
+}
+
+// GetNetworkDnsNdots returns the NetworkDnsNdots field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ApplicationAdvancedSettings) GetNetworkDnsNdots() int32 {
+	if o == nil || IsNil(o.NetworkDnsNdots.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.NetworkDnsNdots.Get()
+}
+
+// GetNetworkDnsNdotsOk returns a tuple with the NetworkDnsNdots field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ApplicationAdvancedSettings) GetNetworkDnsNdotsOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.NetworkDnsNdots.Get(), o.NetworkDnsNdots.IsSet()
+}
+
+// HasNetworkDnsNdots returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasNetworkDnsNdots() bool {
+	if o != nil && o.NetworkDnsNdots.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkDnsNdots gets a reference to the given NullableInt32 and assigns it to the NetworkDnsNdots field.
+func (o *ApplicationAdvancedSettings) SetNetworkDnsNdots(v int32) {
+	o.NetworkDnsNdots.Set(&v)
+}
+
+// SetNetworkDnsNdotsNil sets the value for NetworkDnsNdots to be an explicit nil
+func (o *ApplicationAdvancedSettings) SetNetworkDnsNdotsNil() {
+	o.NetworkDnsNdots.Set(nil)
+}
+
+// UnsetNetworkDnsNdots ensures that no value is present for NetworkDnsNdots, not even an explicit nil
+func (o *ApplicationAdvancedSettings) UnsetNetworkDnsNdots() {
+	o.NetworkDnsNdots.Unset()
+}
+
 func (o ApplicationAdvancedSettings) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -1869,6 +3302,9 @@ func (o ApplicationAdvancedSettings) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.NetworkIngressProxyBuffering) {
 		toSerialize["network.ingress.proxy_buffering"] = o.NetworkIngressProxyBuffering
 	}
+	if !IsNil(o.NetworkIngressProxyRequestBuffering) {
+		toSerialize["network.ingress.proxy_request_buffering"] = o.NetworkIngressProxyRequestBuffering
+	}
 	if !IsNil(o.NetworkIngressWhitelistSourceRange) {
 		toSerialize["network.ingress.whitelist_source_range"] = o.NetworkIngressWhitelistSourceRange
 	}
@@ -1890,11 +3326,107 @@ func (o ApplicationAdvancedSettings) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.NetworkIngressExtraHeaders) {
 		toSerialize["network.ingress.extra_headers"] = o.NetworkIngressExtraHeaders
 	}
+	if !IsNil(o.NetworkIngressAddHeaders) {
+		toSerialize["network.ingress.add_headers"] = o.NetworkIngressAddHeaders
+	}
+	if !IsNil(o.NetworkIngressProxySetHeaders) {
+		toSerialize["network.ingress.proxy_set_headers"] = o.NetworkIngressProxySetHeaders
+	}
+	if o.NetworkIngressNginxLimitRpm.IsSet() {
+		toSerialize["network.ingress.nginx_limit_rpm"] = o.NetworkIngressNginxLimitRpm.Get()
+	}
+	if o.NetworkIngressNginxLimitRps.IsSet() {
+		toSerialize["network.ingress.nginx_limit_rps"] = o.NetworkIngressNginxLimitRps.Get()
+	}
+	if o.NetworkIngressNginxLimitBurstMultiplier.IsSet() {
+		toSerialize["network.ingress.nginx_limit_burst_multiplier"] = o.NetworkIngressNginxLimitBurstMultiplier.Get()
+	}
+	if o.NetworkIngressNginxLimitConnections.IsSet() {
+		toSerialize["network.ingress.nginx_limit_connections"] = o.NetworkIngressNginxLimitConnections.Get()
+	}
+	if o.NetworkIngressNginxControllerServerSnippet.IsSet() {
+		toSerialize["network.ingress.nginx_controller_server_snippet"] = o.NetworkIngressNginxControllerServerSnippet.Get()
+	}
+	if o.NetworkIngressNginxControllerConfigurationSnippet.IsSet() {
+		toSerialize["network.ingress.nginx_controller_configuration_snippet"] = o.NetworkIngressNginxControllerConfigurationSnippet.Get()
+	}
+	if o.NetworkIngressNginxCustomHttpErrors.IsSet() {
+		toSerialize["network.ingress.nginx_custom_http_errors"] = o.NetworkIngressNginxCustomHttpErrors.Get()
+	}
+	if !IsNil(o.NetworkGatewayApiEnableStickySession) {
+		toSerialize["network.gateway_api.enable_sticky_session"] = o.NetworkGatewayApiEnableStickySession
+	}
+	if !IsNil(o.NetworkGatewayApiStickySessionType) {
+		toSerialize["network.gateway_api.sticky_session_type"] = o.NetworkGatewayApiStickySessionType
+	}
+	if !IsNil(o.NetworkGatewayApiForceSslRedirect) {
+		toSerialize["network.gateway_api.force_ssl_redirect"] = o.NetworkGatewayApiForceSslRedirect
+	}
+	if !IsNil(o.NetworkGatewayApiEnableCors) {
+		toSerialize["network.gateway_api.enable_cors"] = o.NetworkGatewayApiEnableCors
+	}
+	if !IsNil(o.NetworkGatewayApiCorsAllowOrigin) {
+		toSerialize["network.gateway_api.cors_allow_origin"] = o.NetworkGatewayApiCorsAllowOrigin
+	}
+	if !IsNil(o.NetworkGatewayApiCorsAllowMethods) {
+		toSerialize["network.gateway_api.cors_allow_methods"] = o.NetworkGatewayApiCorsAllowMethods
+	}
+	if !IsNil(o.NetworkGatewayApiCorsAllowHeaders) {
+		toSerialize["network.gateway_api.cors_allow_headers"] = o.NetworkGatewayApiCorsAllowHeaders
+	}
+	if !IsNil(o.NetworkGatewayApiWhitelistSourceRange) {
+		toSerialize["network.gateway_api.whitelist_source_range"] = o.NetworkGatewayApiWhitelistSourceRange
+	}
+	if !IsNil(o.NetworkGatewayApiDenylistSourceRange) {
+		toSerialize["network.gateway_api.denylist_source_range"] = o.NetworkGatewayApiDenylistSourceRange
+	}
+	if !IsNil(o.NetworkGatewayApiBasicAuthEnvVar) {
+		toSerialize["network.gateway_api.basic_auth_env_var"] = o.NetworkGatewayApiBasicAuthEnvVar
+	}
+	if o.NetworkGatewayApiRouteLimitRpm.IsSet() {
+		toSerialize["network.gateway_api.route_limit_rpm"] = o.NetworkGatewayApiRouteLimitRpm.Get()
+	}
+	if o.NetworkGatewayApiRouteLimitRps.IsSet() {
+		toSerialize["network.gateway_api.route_limit_rps"] = o.NetworkGatewayApiRouteLimitRps.Get()
+	}
+	if !IsNil(o.NetworkGatewayApiRouteLimitSourceCidrs) {
+		toSerialize["network.gateway_api.route_limit_source_cidrs"] = o.NetworkGatewayApiRouteLimitSourceCidrs
+	}
+	if !IsNil(o.NetworkGatewayApiRouteLimitHeaders) {
+		toSerialize["network.gateway_api.route_limit_headers"] = o.NetworkGatewayApiRouteLimitHeaders
+	}
+	if !IsNil(o.NetworkGatewayApiAddHeaders) {
+		toSerialize["network.gateway_api.add_headers"] = o.NetworkGatewayApiAddHeaders
+	}
+	if !IsNil(o.NetworkGatewayApiProxySetHeaders) {
+		toSerialize["network.gateway_api.proxy_set_headers"] = o.NetworkGatewayApiProxySetHeaders
+	}
+	if o.NetworkGatewayApiCustomHttpErrors.IsSet() {
+		toSerialize["network.gateway_api.custom_http_errors"] = o.NetworkGatewayApiCustomHttpErrors.Get()
+	}
+	if o.NetworkGatewayApiCircuitBreakerMaxConnections.IsSet() {
+		toSerialize["network.gateway_api.circuit_breaker.max_connections"] = o.NetworkGatewayApiCircuitBreakerMaxConnections.Get()
+	}
+	if o.NetworkGatewayApiCircuitBreakerMaxPendingRequests.IsSet() {
+		toSerialize["network.gateway_api.circuit_breaker.max_pending_requests"] = o.NetworkGatewayApiCircuitBreakerMaxPendingRequests.Get()
+	}
+	if o.NetworkGatewayApiCircuitBreakerMaxParallelRequests.IsSet() {
+		toSerialize["network.gateway_api.circuit_breaker.max_parallel_requests"] = o.NetworkGatewayApiCircuitBreakerMaxParallelRequests.Get()
+	}
+	if o.NetworkGatewayApiTcpKeepaliveIdleTimeSeconds.IsSet() {
+		toSerialize["network.gateway_api.tcp_keepalive_idle_time_seconds"] = o.NetworkGatewayApiTcpKeepaliveIdleTimeSeconds.Get()
+	}
+	if o.NetworkGatewayApiTcpKeepaliveIntervalSeconds.IsSet() {
+		toSerialize["network.gateway_api.tcp_keepalive_interval_seconds"] = o.NetworkGatewayApiTcpKeepaliveIntervalSeconds.Get()
+	}
 	if o.NetworkGatewayApiHttpRequestTimeoutSeconds.IsSet() {
 		toSerialize["network.gateway_api.http_request_timeout_seconds"] = o.NetworkGatewayApiHttpRequestTimeoutSeconds.Get()
 	}
 	if o.NetworkGatewayApiHttpConnectionIdleTimeoutSeconds.IsSet() {
 		toSerialize["network.gateway_api.http_connection_idle_timeout_seconds"] = o.NetworkGatewayApiHttpConnectionIdleTimeoutSeconds.Get()
+	}
+	if o.NetworkGatewayApiHttpMaxStreamDurationSeconds.IsSet() {
+		toSerialize["network.gateway_api.http_max_stream_duration_seconds"] = o.NetworkGatewayApiHttpMaxStreamDurationSeconds.Get()
 	}
 	if o.NetworkGatewayApiRetryNumRetries.IsSet() {
 		toSerialize["network.gateway_api.retry.num_retries"] = o.NetworkGatewayApiRetryNumRetries.Get()
@@ -1922,6 +3454,15 @@ func (o ApplicationAdvancedSettings) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.SecurityReadOnlyRootFilesystem) {
 		toSerialize["security.read_only_root_filesystem"] = o.SecurityReadOnlyRootFilesystem
+	}
+	if o.ResourcesOverrideLimitCpuInMilli.IsSet() {
+		toSerialize["resources.override.limit.cpu_in_milli"] = o.ResourcesOverrideLimitCpuInMilli.Get()
+	}
+	if o.ResourcesOverrideLimitRamInMib.IsSet() {
+		toSerialize["resources.override.limit.ram_in_mib"] = o.ResourcesOverrideLimitRamInMib.Get()
+	}
+	if o.NetworkDnsNdots.IsSet() {
+		toSerialize["network.dns.ndots"] = o.NetworkDnsNdots.Get()
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -1975,6 +3516,7 @@ func (o *ApplicationAdvancedSettings) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "network.ingress.proxy_send_timeout_seconds")
 		delete(additionalProperties, "network.ingress.proxy_read_timeout_seconds")
 		delete(additionalProperties, "network.ingress.proxy_buffering")
+		delete(additionalProperties, "network.ingress.proxy_request_buffering")
 		delete(additionalProperties, "network.ingress.whitelist_source_range")
 		delete(additionalProperties, "network.ingress.denylist_source_range")
 		delete(additionalProperties, "network.ingress.basic_auth_env_var")
@@ -1982,8 +3524,40 @@ func (o *ApplicationAdvancedSettings) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "network.ingress.grpc_send_timeout_seconds")
 		delete(additionalProperties, "network.ingress.grpc_read_timeout_seconds")
 		delete(additionalProperties, "network.ingress.extra_headers")
+		delete(additionalProperties, "network.ingress.add_headers")
+		delete(additionalProperties, "network.ingress.proxy_set_headers")
+		delete(additionalProperties, "network.ingress.nginx_limit_rpm")
+		delete(additionalProperties, "network.ingress.nginx_limit_rps")
+		delete(additionalProperties, "network.ingress.nginx_limit_burst_multiplier")
+		delete(additionalProperties, "network.ingress.nginx_limit_connections")
+		delete(additionalProperties, "network.ingress.nginx_controller_server_snippet")
+		delete(additionalProperties, "network.ingress.nginx_controller_configuration_snippet")
+		delete(additionalProperties, "network.ingress.nginx_custom_http_errors")
+		delete(additionalProperties, "network.gateway_api.enable_sticky_session")
+		delete(additionalProperties, "network.gateway_api.sticky_session_type")
+		delete(additionalProperties, "network.gateway_api.force_ssl_redirect")
+		delete(additionalProperties, "network.gateway_api.enable_cors")
+		delete(additionalProperties, "network.gateway_api.cors_allow_origin")
+		delete(additionalProperties, "network.gateway_api.cors_allow_methods")
+		delete(additionalProperties, "network.gateway_api.cors_allow_headers")
+		delete(additionalProperties, "network.gateway_api.whitelist_source_range")
+		delete(additionalProperties, "network.gateway_api.denylist_source_range")
+		delete(additionalProperties, "network.gateway_api.basic_auth_env_var")
+		delete(additionalProperties, "network.gateway_api.route_limit_rpm")
+		delete(additionalProperties, "network.gateway_api.route_limit_rps")
+		delete(additionalProperties, "network.gateway_api.route_limit_source_cidrs")
+		delete(additionalProperties, "network.gateway_api.route_limit_headers")
+		delete(additionalProperties, "network.gateway_api.add_headers")
+		delete(additionalProperties, "network.gateway_api.proxy_set_headers")
+		delete(additionalProperties, "network.gateway_api.custom_http_errors")
+		delete(additionalProperties, "network.gateway_api.circuit_breaker.max_connections")
+		delete(additionalProperties, "network.gateway_api.circuit_breaker.max_pending_requests")
+		delete(additionalProperties, "network.gateway_api.circuit_breaker.max_parallel_requests")
+		delete(additionalProperties, "network.gateway_api.tcp_keepalive_idle_time_seconds")
+		delete(additionalProperties, "network.gateway_api.tcp_keepalive_interval_seconds")
 		delete(additionalProperties, "network.gateway_api.http_request_timeout_seconds")
 		delete(additionalProperties, "network.gateway_api.http_connection_idle_timeout_seconds")
+		delete(additionalProperties, "network.gateway_api.http_max_stream_duration_seconds")
 		delete(additionalProperties, "network.gateway_api.retry.num_retries")
 		delete(additionalProperties, "network.gateway_api.retry.retry_on")
 		delete(additionalProperties, "network.gateway_api.retry.http_status_codes")
@@ -1993,6 +3567,9 @@ func (o *ApplicationAdvancedSettings) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "security.service_account_name")
 		delete(additionalProperties, "security.automount_service_account_token")
 		delete(additionalProperties, "security.read_only_root_filesystem")
+		delete(additionalProperties, "resources.override.limit.cpu_in_milli")
+		delete(additionalProperties, "resources.override.limit.ram_in_mib")
+		delete(additionalProperties, "network.dns.ndots")
 		o.AdditionalProperties = additionalProperties
 	}
 

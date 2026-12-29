@@ -19,6 +19,9 @@ Name | Type | Description | Notes
 **SecurityServiceAccountName** | Pointer to **string** | Allows you to set an existing Kubernetes service account name  | [optional] 
 **SecurityAutomountServiceAccountToken** | Pointer to **bool** | Automount Kubernetes service account token to have access to Kubernetes API from pods  | [optional] 
 **SecurityReadOnlyRootFilesystem** | Pointer to **bool** | Mounts the container&#39;s root filesystem as read-only  | [optional] 
+**ResourcesOverrideLimitCpuInMilli** | Pointer to **NullableInt32** | The most CPU one instance of the service may use, in millicores (1000 is one vCPU). It must be at least the CPU the service reserves, or -1 to remove the limit: the instance may then use all the CPU of its node. &#x60;null&#x60; (the default): the CPU the service reserves. Setting it needs the cluster setting &#x60;allow_service_cpu_overcommit&#x60; to be true.  | [optional] 
+**ResourcesOverrideLimitRamInMib** | Pointer to **NullableInt32** | The most memory one instance of the service may use, in MiB: above it, the instance is killed. It must be at least the memory the service reserves. &#x60;null&#x60; (the default): the memory the service reserves. Setting it needs the cluster setting &#x60;allow_service_ram_overcommit&#x60; to be true.  | [optional] 
+**NetworkDnsNdots** | Pointer to **NullableInt32** | The DNS &#x60;ndots&#x60; option of the service&#39;s pods: a name with fewer dots than this is first looked up with the cluster&#39;s search domains appended. A value of 1 saves DNS queries for a service that mostly calls outside domains. &#x60;null&#x60; (the default): the Kubernetes default, 5.  | [optional] 
 
 ## Methods
 
@@ -424,6 +427,111 @@ SetSecurityReadOnlyRootFilesystem sets SecurityReadOnlyRootFilesystem field to g
 
 HasSecurityReadOnlyRootFilesystem returns a boolean if a field has been set.
 
+### GetResourcesOverrideLimitCpuInMilli
+
+`func (o *JobAdvancedSettings) GetResourcesOverrideLimitCpuInMilli() int32`
+
+GetResourcesOverrideLimitCpuInMilli returns the ResourcesOverrideLimitCpuInMilli field if non-nil, zero value otherwise.
+
+### GetResourcesOverrideLimitCpuInMilliOk
+
+`func (o *JobAdvancedSettings) GetResourcesOverrideLimitCpuInMilliOk() (*int32, bool)`
+
+GetResourcesOverrideLimitCpuInMilliOk returns a tuple with the ResourcesOverrideLimitCpuInMilli field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetResourcesOverrideLimitCpuInMilli
+
+`func (o *JobAdvancedSettings) SetResourcesOverrideLimitCpuInMilli(v int32)`
+
+SetResourcesOverrideLimitCpuInMilli sets ResourcesOverrideLimitCpuInMilli field to given value.
+
+### HasResourcesOverrideLimitCpuInMilli
+
+`func (o *JobAdvancedSettings) HasResourcesOverrideLimitCpuInMilli() bool`
+
+HasResourcesOverrideLimitCpuInMilli returns a boolean if a field has been set.
+
+### SetResourcesOverrideLimitCpuInMilliNil
+
+`func (o *JobAdvancedSettings) SetResourcesOverrideLimitCpuInMilliNil(b bool)`
+
+ SetResourcesOverrideLimitCpuInMilliNil sets the value for ResourcesOverrideLimitCpuInMilli to be an explicit nil
+
+### UnsetResourcesOverrideLimitCpuInMilli
+`func (o *JobAdvancedSettings) UnsetResourcesOverrideLimitCpuInMilli()`
+
+UnsetResourcesOverrideLimitCpuInMilli ensures that no value is present for ResourcesOverrideLimitCpuInMilli, not even an explicit nil
+### GetResourcesOverrideLimitRamInMib
+
+`func (o *JobAdvancedSettings) GetResourcesOverrideLimitRamInMib() int32`
+
+GetResourcesOverrideLimitRamInMib returns the ResourcesOverrideLimitRamInMib field if non-nil, zero value otherwise.
+
+### GetResourcesOverrideLimitRamInMibOk
+
+`func (o *JobAdvancedSettings) GetResourcesOverrideLimitRamInMibOk() (*int32, bool)`
+
+GetResourcesOverrideLimitRamInMibOk returns a tuple with the ResourcesOverrideLimitRamInMib field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetResourcesOverrideLimitRamInMib
+
+`func (o *JobAdvancedSettings) SetResourcesOverrideLimitRamInMib(v int32)`
+
+SetResourcesOverrideLimitRamInMib sets ResourcesOverrideLimitRamInMib field to given value.
+
+### HasResourcesOverrideLimitRamInMib
+
+`func (o *JobAdvancedSettings) HasResourcesOverrideLimitRamInMib() bool`
+
+HasResourcesOverrideLimitRamInMib returns a boolean if a field has been set.
+
+### SetResourcesOverrideLimitRamInMibNil
+
+`func (o *JobAdvancedSettings) SetResourcesOverrideLimitRamInMibNil(b bool)`
+
+ SetResourcesOverrideLimitRamInMibNil sets the value for ResourcesOverrideLimitRamInMib to be an explicit nil
+
+### UnsetResourcesOverrideLimitRamInMib
+`func (o *JobAdvancedSettings) UnsetResourcesOverrideLimitRamInMib()`
+
+UnsetResourcesOverrideLimitRamInMib ensures that no value is present for ResourcesOverrideLimitRamInMib, not even an explicit nil
+### GetNetworkDnsNdots
+
+`func (o *JobAdvancedSettings) GetNetworkDnsNdots() int32`
+
+GetNetworkDnsNdots returns the NetworkDnsNdots field if non-nil, zero value otherwise.
+
+### GetNetworkDnsNdotsOk
+
+`func (o *JobAdvancedSettings) GetNetworkDnsNdotsOk() (*int32, bool)`
+
+GetNetworkDnsNdotsOk returns a tuple with the NetworkDnsNdots field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkDnsNdots
+
+`func (o *JobAdvancedSettings) SetNetworkDnsNdots(v int32)`
+
+SetNetworkDnsNdots sets NetworkDnsNdots field to given value.
+
+### HasNetworkDnsNdots
+
+`func (o *JobAdvancedSettings) HasNetworkDnsNdots() bool`
+
+HasNetworkDnsNdots returns a boolean if a field has been set.
+
+### SetNetworkDnsNdotsNil
+
+`func (o *JobAdvancedSettings) SetNetworkDnsNdotsNil(b bool)`
+
+ SetNetworkDnsNdotsNil sets the value for NetworkDnsNdots to be an explicit nil
+
+### UnsetNetworkDnsNdots
+`func (o *JobAdvancedSettings) UnsetNetworkDnsNdots()`
+
+UnsetNetworkDnsNdots ensures that no value is present for NetworkDnsNdots, not even an explicit nil
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

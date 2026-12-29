@@ -53,6 +53,8 @@ type APIClient struct {
 
 	AdminAPI *AdminAPIService
 
+	AdvancedSettingsAPI *AdvancedSettingsAPIService
+
 	AgentActivityAPI *AgentActivityAPIService
 
 	AgenticWorkflowsAPI *AgenticWorkflowsAPIService
@@ -288,6 +290,7 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 	// API Services
 	c.AccountInfoAPI = (*AccountInfoAPIService)(&c.common)
 	c.AdminAPI = (*AdminAPIService)(&c.common)
+	c.AdvancedSettingsAPI = (*AdvancedSettingsAPIService)(&c.common)
 	c.AgentActivityAPI = (*AgentActivityAPIService)(&c.common)
 	c.AgenticWorkflowsAPI = (*AgenticWorkflowsAPIService)(&c.common)
 	c.AlertReceiversAPI = (*AlertReceiversAPIService)(&c.common)

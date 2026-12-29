@@ -52,7 +52,13 @@ type JobAdvancedSettings struct {
 	SecurityAutomountServiceAccountToken *bool `json:"security.automount_service_account_token,omitempty"`
 	// Mounts the container's root filesystem as read-only
 	SecurityReadOnlyRootFilesystem *bool `json:"security.read_only_root_filesystem,omitempty"`
-	AdditionalProperties           map[string]interface{}
+	// The most CPU one instance of the service may use, in millicores (1000 is one vCPU). It must be at least the CPU the service reserves, or -1 to remove the limit: the instance may then use all the CPU of its node. `null` (the default): the CPU the service reserves. Setting it needs the cluster setting `allow_service_cpu_overcommit` to be true.
+	ResourcesOverrideLimitCpuInMilli NullableInt32 `json:"resources.override.limit.cpu_in_milli,omitempty"`
+	// The most memory one instance of the service may use, in MiB: above it, the instance is killed. It must be at least the memory the service reserves. `null` (the default): the memory the service reserves. Setting it needs the cluster setting `allow_service_ram_overcommit` to be true.
+	ResourcesOverrideLimitRamInMib NullableInt32 `json:"resources.override.limit.ram_in_mib,omitempty"`
+	// The DNS `ndots` option of the service's pods: a name with fewer dots than this is first looked up with the cluster's search domains appended. A value of 1 saves DNS queries for a service that mostly calls outside domains. `null` (the default): the Kubernetes default, 5.
+	NetworkDnsNdots      NullableInt32 `json:"network.dns.ndots,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _JobAdvancedSettings JobAdvancedSettings
@@ -583,6 +589,135 @@ func (o *JobAdvancedSettings) SetSecurityReadOnlyRootFilesystem(v bool) {
 	o.SecurityReadOnlyRootFilesystem = &v
 }
 
+// GetResourcesOverrideLimitCpuInMilli returns the ResourcesOverrideLimitCpuInMilli field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *JobAdvancedSettings) GetResourcesOverrideLimitCpuInMilli() int32 {
+	if o == nil || IsNil(o.ResourcesOverrideLimitCpuInMilli.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.ResourcesOverrideLimitCpuInMilli.Get()
+}
+
+// GetResourcesOverrideLimitCpuInMilliOk returns a tuple with the ResourcesOverrideLimitCpuInMilli field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *JobAdvancedSettings) GetResourcesOverrideLimitCpuInMilliOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ResourcesOverrideLimitCpuInMilli.Get(), o.ResourcesOverrideLimitCpuInMilli.IsSet()
+}
+
+// HasResourcesOverrideLimitCpuInMilli returns a boolean if a field has been set.
+func (o *JobAdvancedSettings) HasResourcesOverrideLimitCpuInMilli() bool {
+	if o != nil && o.ResourcesOverrideLimitCpuInMilli.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetResourcesOverrideLimitCpuInMilli gets a reference to the given NullableInt32 and assigns it to the ResourcesOverrideLimitCpuInMilli field.
+func (o *JobAdvancedSettings) SetResourcesOverrideLimitCpuInMilli(v int32) {
+	o.ResourcesOverrideLimitCpuInMilli.Set(&v)
+}
+
+// SetResourcesOverrideLimitCpuInMilliNil sets the value for ResourcesOverrideLimitCpuInMilli to be an explicit nil
+func (o *JobAdvancedSettings) SetResourcesOverrideLimitCpuInMilliNil() {
+	o.ResourcesOverrideLimitCpuInMilli.Set(nil)
+}
+
+// UnsetResourcesOverrideLimitCpuInMilli ensures that no value is present for ResourcesOverrideLimitCpuInMilli, not even an explicit nil
+func (o *JobAdvancedSettings) UnsetResourcesOverrideLimitCpuInMilli() {
+	o.ResourcesOverrideLimitCpuInMilli.Unset()
+}
+
+// GetResourcesOverrideLimitRamInMib returns the ResourcesOverrideLimitRamInMib field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *JobAdvancedSettings) GetResourcesOverrideLimitRamInMib() int32 {
+	if o == nil || IsNil(o.ResourcesOverrideLimitRamInMib.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.ResourcesOverrideLimitRamInMib.Get()
+}
+
+// GetResourcesOverrideLimitRamInMibOk returns a tuple with the ResourcesOverrideLimitRamInMib field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *JobAdvancedSettings) GetResourcesOverrideLimitRamInMibOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ResourcesOverrideLimitRamInMib.Get(), o.ResourcesOverrideLimitRamInMib.IsSet()
+}
+
+// HasResourcesOverrideLimitRamInMib returns a boolean if a field has been set.
+func (o *JobAdvancedSettings) HasResourcesOverrideLimitRamInMib() bool {
+	if o != nil && o.ResourcesOverrideLimitRamInMib.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetResourcesOverrideLimitRamInMib gets a reference to the given NullableInt32 and assigns it to the ResourcesOverrideLimitRamInMib field.
+func (o *JobAdvancedSettings) SetResourcesOverrideLimitRamInMib(v int32) {
+	o.ResourcesOverrideLimitRamInMib.Set(&v)
+}
+
+// SetResourcesOverrideLimitRamInMibNil sets the value for ResourcesOverrideLimitRamInMib to be an explicit nil
+func (o *JobAdvancedSettings) SetResourcesOverrideLimitRamInMibNil() {
+	o.ResourcesOverrideLimitRamInMib.Set(nil)
+}
+
+// UnsetResourcesOverrideLimitRamInMib ensures that no value is present for ResourcesOverrideLimitRamInMib, not even an explicit nil
+func (o *JobAdvancedSettings) UnsetResourcesOverrideLimitRamInMib() {
+	o.ResourcesOverrideLimitRamInMib.Unset()
+}
+
+// GetNetworkDnsNdots returns the NetworkDnsNdots field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *JobAdvancedSettings) GetNetworkDnsNdots() int32 {
+	if o == nil || IsNil(o.NetworkDnsNdots.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.NetworkDnsNdots.Get()
+}
+
+// GetNetworkDnsNdotsOk returns a tuple with the NetworkDnsNdots field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *JobAdvancedSettings) GetNetworkDnsNdotsOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.NetworkDnsNdots.Get(), o.NetworkDnsNdots.IsSet()
+}
+
+// HasNetworkDnsNdots returns a boolean if a field has been set.
+func (o *JobAdvancedSettings) HasNetworkDnsNdots() bool {
+	if o != nil && o.NetworkDnsNdots.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetNetworkDnsNdots gets a reference to the given NullableInt32 and assigns it to the NetworkDnsNdots field.
+func (o *JobAdvancedSettings) SetNetworkDnsNdots(v int32) {
+	o.NetworkDnsNdots.Set(&v)
+}
+
+// SetNetworkDnsNdotsNil sets the value for NetworkDnsNdots to be an explicit nil
+func (o *JobAdvancedSettings) SetNetworkDnsNdotsNil() {
+	o.NetworkDnsNdots.Set(nil)
+}
+
+// UnsetNetworkDnsNdots ensures that no value is present for NetworkDnsNdots, not even an explicit nil
+func (o *JobAdvancedSettings) UnsetNetworkDnsNdots() {
+	o.NetworkDnsNdots.Unset()
+}
+
 func (o JobAdvancedSettings) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -638,6 +773,15 @@ func (o JobAdvancedSettings) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.SecurityReadOnlyRootFilesystem) {
 		toSerialize["security.read_only_root_filesystem"] = o.SecurityReadOnlyRootFilesystem
 	}
+	if o.ResourcesOverrideLimitCpuInMilli.IsSet() {
+		toSerialize["resources.override.limit.cpu_in_milli"] = o.ResourcesOverrideLimitCpuInMilli.Get()
+	}
+	if o.ResourcesOverrideLimitRamInMib.IsSet() {
+		toSerialize["resources.override.limit.ram_in_mib"] = o.ResourcesOverrideLimitRamInMib.Get()
+	}
+	if o.NetworkDnsNdots.IsSet() {
+		toSerialize["network.dns.ndots"] = o.NetworkDnsNdots.Get()
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -675,6 +819,9 @@ func (o *JobAdvancedSettings) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "security.service_account_name")
 		delete(additionalProperties, "security.automount_service_account_token")
 		delete(additionalProperties, "security.read_only_root_filesystem")
+		delete(additionalProperties, "resources.override.limit.cpu_in_milli")
+		delete(additionalProperties, "resources.override.limit.ram_in_mib")
+		delete(additionalProperties, "network.dns.ndots")
 		o.AdditionalProperties = additionalProperties
 	}
 

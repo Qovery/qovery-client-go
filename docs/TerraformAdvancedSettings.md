@@ -8,6 +8,7 @@ Name | Type | Description | Notes
 **BuildCpuMaxInMilli** | Pointer to **int32** | define the max cpu resources (in milli) | [optional] 
 **BuildRamMaxInGib** | Pointer to **int32** | define the max ram resources (in gib) | [optional] 
 **BuildEphemeralStorageInGib** | Pointer to **int32** | Ephemeral storage for the build (in GiB) | [optional] 
+**BuildDisableBuildkitCache** | Pointer to **bool** | Disables the BuildKit registry cache during the build: each build starts from scratch instead of reusing the layers of earlier builds. Defaults to false. Set &#x60;disable_buildkit_cache&#x60; of the service&#39;s build settings instead.  | [optional] 
 **BuildSkipGitSubmodules** | Pointer to **bool** | skip git submodules update when cloning the repository | [optional] 
 **DeploymentTerminationGracePeriodSeconds** | Pointer to **int32** | define how long in seconds an application is supposed to be stopped gracefully | [optional] 
 **DeploymentAffinityNodeRequired** | Pointer to **map[string]string** | Set pod placement on specific Kubernetes nodes labels. Its &#x60;karpenter.sh/nodepool&#x60; entry is the service&#39;s &#x60;node_pool&#x60;: prefer that field.  | [optional] 
@@ -132,6 +133,31 @@ SetBuildEphemeralStorageInGib sets BuildEphemeralStorageInGib field to given val
 `func (o *TerraformAdvancedSettings) HasBuildEphemeralStorageInGib() bool`
 
 HasBuildEphemeralStorageInGib returns a boolean if a field has been set.
+
+### GetBuildDisableBuildkitCache
+
+`func (o *TerraformAdvancedSettings) GetBuildDisableBuildkitCache() bool`
+
+GetBuildDisableBuildkitCache returns the BuildDisableBuildkitCache field if non-nil, zero value otherwise.
+
+### GetBuildDisableBuildkitCacheOk
+
+`func (o *TerraformAdvancedSettings) GetBuildDisableBuildkitCacheOk() (*bool, bool)`
+
+GetBuildDisableBuildkitCacheOk returns a tuple with the BuildDisableBuildkitCache field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetBuildDisableBuildkitCache
+
+`func (o *TerraformAdvancedSettings) SetBuildDisableBuildkitCache(v bool)`
+
+SetBuildDisableBuildkitCache sets BuildDisableBuildkitCache field to given value.
+
+### HasBuildDisableBuildkitCache
+
+`func (o *TerraformAdvancedSettings) HasBuildDisableBuildkitCache() bool`
+
+HasBuildDisableBuildkitCache returns a boolean if a field has been set.
 
 ### GetBuildSkipGitSubmodules
 

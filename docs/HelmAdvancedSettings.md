@@ -27,8 +27,40 @@ Name | Type | Description | Notes
 **NetworkIngressExtraHeaders** | Pointer to **string** | Allows to define response headers | [optional] 
 **NetworkIngressBasicAuthEnvVar** | Pointer to **string** | Set the name of an environment variable to use as a basic authentication (&#x60;login:crypted_password&#x60;) from &#x60;htpasswd&#x60; command. You can add multiples comma separated values.  | [optional] 
 **NetworkIngressEnableStickySession** | Pointer to **bool** | Enable the load balancer to bind a user&#39;s session to a specific target. This ensures that all requests from the user during the session are sent to the same target  | [optional] 
+**NetworkIngressAddHeaders** | Pointer to **map[string]string** | An NGINX ingress setting: the headers added to every response sent to visitors, header name to value, such as &#x60;X-Frame-Options&#x60; or &#x60;Content-Security-Policy&#x60;. Defaults to &#x60;{}&#x60;.  Don&#39;t put credentials in it: it is stored and returned as written to everyone who can read this service.  | [optional] 
+**NetworkIngressProxySetHeaders** | Pointer to **map[string]string** | An NGINX ingress setting: the headers set on every request forwarded to the service, header name to value. Defaults to &#x60;{}&#x60;.  Don&#39;t put credentials in it: it is stored and returned as written to everyone who can read this service.  | [optional] 
+**NetworkIngressNginxLimitRpm** | Pointer to **NullableInt32** | An NGINX ingress setting: the rate limit, in requests per minute. &#x60;null&#x60; (the default): no limit.  | [optional] 
+**NetworkIngressNginxLimitRps** | Pointer to **NullableInt32** | An NGINX ingress setting: the rate limit, in requests per second. &#x60;null&#x60; (the default): no limit.  | [optional] 
+**NetworkIngressNginxLimitBurstMultiplier** | Pointer to **NullableInt32** | An NGINX ingress setting: the burst size of the rate limits, as a multiple of &#x60;network.ingress.nginx_limit_rps&#x60; or &#x60;network.ingress.nginx_limit_rpm&#x60;: how many requests over the limit a client may send in a short burst. &#x60;null&#x60; (the default): NGINX&#39;s default.  | [optional] 
+**NetworkIngressNginxLimitConnections** | Pointer to **NullableInt32** | An NGINX ingress setting: the most connections open at once from one IP address. &#x60;null&#x60; (the default): no limit.  | [optional] 
+**NetworkIngressNginxControllerServerSnippet** | Pointer to **NullableString** | An NGINX ingress setting: NGINX configuration added to the &#x60;server&#x60; block of the service&#39;s ingress, which NGINX runs as written. &#x60;null&#x60; (the default): none.  Changing it needs the admin permission on the project and on the cluster, otherwise the API answers 403.  Don&#39;t put credentials in it: it is stored and returned as written to everyone who can read this service.  | [optional] 
+**NetworkIngressNginxControllerConfigurationSnippet** | Pointer to **NullableString** | An NGINX ingress setting: NGINX configuration added to the &#x60;location&#x60; block of the service&#39;s ingress, which NGINX runs as written. &#x60;null&#x60; (the default): none.  Changing it needs the admin permission on the project and on the cluster, otherwise the API answers 403.  Don&#39;t put credentials in it: it is stored and returned as written to everyone who can read this service.  | [optional] 
+**NetworkIngressNginxCustomHttpErrors** | Pointer to **NullableString** | An NGINX ingress setting: the HTTP status codes, from 100 to 599 and separated by commas, for which NGINX serves its own error page instead of the service&#39;s response. &#x60;null&#x60; (the default): none.  | [optional] 
+**NetworkGatewayApiEnableStickySession** | Pointer to **bool** | Sends every request of a visitor to the same instance (session affinity) through the Gateway API route. &#x60;network.gateway_api.sticky_session_type&#x60; sets how a visitor is recognised. Defaults to false.  | [optional] 
+**NetworkGatewayApiStickySessionType** | Pointer to **string** | How the Gateway API route recognises a visitor when &#x60;network.gateway_api.enable_sticky_session&#x60; is true: &#x60;Cookie&#x60; (the gateway sets a cookie in the browser), &#x60;SourceIP&#x60; (visitors behind the same address share an instance), or a request header, written &#x60;{\&quot;Header\&quot;:{\&quot;name\&quot;:\&quot;X-Header\&quot;}}&#x60;. A bare header name, as older settings hold it, is read as a header too. Defaults to &#x60;Cookie&#x60;.  | [optional] 
+**NetworkGatewayApiForceSslRedirect** | Pointer to **bool** | Redirects every HTTP request to its HTTPS URL with a 301 through the Gateway API route. Defaults to true.  | [optional] 
+**NetworkGatewayApiEnableCors** | Pointer to **bool** | Adds CORS headers to the responses of the Gateway API route, from &#x60;network.gateway_api.cors_allow_origin&#x60;, &#x60;network.gateway_api.cors_allow_methods&#x60; and &#x60;network.gateway_api.cors_allow_headers&#x60;, so that websites on other domains can call the service from a browser. Defaults to false.  | [optional] 
+**NetworkGatewayApiCorsAllowOrigin** | Pointer to **string** | The origins allowed to call the service from a browser when &#x60;network.gateway_api.enable_cors&#x60; is true, separated by commas: the &#x60;Access-Control-Allow-Origin&#x60; header. Defaults to &#x60;*&#x60;, every origin. Don&#39;t put credentials in it.  | [optional] 
+**NetworkGatewayApiCorsAllowMethods** | Pointer to **string** | The HTTP methods allowed in cross-origin requests when &#x60;network.gateway_api.enable_cors&#x60; is true, separated by commas: the &#x60;Access-Control-Allow-Methods&#x60; header. Defaults to &#x60;GET, PUT, POST, DELETE, PATCH, OPTIONS&#x60;. Don&#39;t put credentials in it.  | [optional] 
+**NetworkGatewayApiCorsAllowHeaders** | Pointer to **string** | The request headers allowed in cross-origin requests when &#x60;network.gateway_api.enable_cors&#x60; is true, separated by commas: the &#x60;Access-Control-Allow-Headers&#x60; header. Defaults to &#x60;DNT,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization&#x60;. Don&#39;t put credentials in it.  | [optional] 
+**NetworkGatewayApiWhitelistSourceRange** | Pointer to **string** | The IPv4 or IPv6 addresses or CIDR ranges allowed to reach the service through the Gateway API route, separated by commas: every other source is refused. Defaults to &#x60;0.0.0.0/0, ::/0&#x60;, everyone. Empty: everyone.  | [optional] 
+**NetworkGatewayApiDenylistSourceRange** | Pointer to **string** | The IPv4 or IPv6 addresses or CIDR ranges refused by the Gateway API route, separated by commas: every other source is allowed. Empty (the default): nobody is refused.  | [optional] 
+**NetworkGatewayApiBasicAuthEnvVar** | Pointer to **string** | The name of an environment variable of the service that holds the users of HTTP basic authentication on the Gateway API route, as plain &#x60;htpasswd&#x60; content (not base64), one &#x60;username:{SHA}...&#x60; entry per line. Visitors must then give a user name and a password. Empty (the default): no password.  It names the variable and never holds credentials: put the &#x60;htpasswd&#x60; content in a secret variable of the service.  | [optional] 
+**NetworkGatewayApiRouteLimitRpm** | Pointer to **NullableInt32** | The most requests per minute the service accepts through the Gateway API route: the others get a 429. &#x60;null&#x60; (the default) or 0: no limit.  | [optional] 
+**NetworkGatewayApiRouteLimitRps** | Pointer to **NullableInt32** | The most requests per second the service accepts through the Gateway API route: the others get a 429. &#x60;null&#x60; (the default) or 0: no limit.  | [optional] 
+**NetworkGatewayApiRouteLimitSourceCidrs** | Pointer to **string** | The IPv4 or IPv6 addresses or CIDR ranges that &#x60;network.gateway_api.route_limit_rpm&#x60; and &#x60;network.gateway_api.route_limit_rps&#x60; apply to, separated by commas: traffic from other sources isn&#39;t limited. Empty (the default): the limits apply to every visitor.  | [optional] 
+**NetworkGatewayApiRouteLimitHeaders** | Pointer to **string** | The request headers, separated by commas, whose values &#x60;network.gateway_api.route_limit_rpm&#x60; and &#x60;network.gateway_api.route_limit_rps&#x60; count requests by (for example the header that carries an API key), instead of the source IP address. Empty (the default): counted by source IP address. Don&#39;t put credentials in it.  | [optional] 
+**NetworkGatewayApiAddHeaders** | Pointer to **map[string]string** | The headers added to every response the Gateway API route sends to visitors, header name to value. Names use &#x60;[-a-zA-Z0-9]&#x60; only, values printable ASCII characters. Defaults to &#x60;{}&#x60;.  Don&#39;t put credentials in it: it is stored and returned as written to everyone who can read this service.  | [optional] 
+**NetworkGatewayApiProxySetHeaders** | Pointer to **map[string]string** | The headers set on every request the Gateway API route forwards to the service, header name to value: each replaces a header of the same name. Names use &#x60;[-a-zA-Z0-9]&#x60; only, values printable ASCII characters. Defaults to &#x60;{}&#x60;.  Don&#39;t put credentials in it: it is stored and returned as written to everyone who can read this service.  | [optional] 
+**NetworkGatewayApiCustomHttpErrors** | Pointer to **NullableString** | The HTTP status codes, from 100 to 599 and separated by commas, for which the Gateway API route serves its own error page instead of the service&#39;s response. &#x60;null&#x60; (the default): none.  | [optional] 
+**NetworkGatewayApiCircuitBreakerMaxConnections** | Pointer to **NullableInt32** | The most connections open at once from the Gateway API route to all the instances of the service: new ones get a 503. &#x60;null&#x60; (the default) or 0: no limit.  | [optional] 
+**NetworkGatewayApiCircuitBreakerMaxPendingRequests** | Pointer to **NullableInt32** | The most requests the Gateway API route holds while they wait for a connection to the service: new ones get a 503. &#x60;null&#x60; (the default) or 0: no limit.  | [optional] 
+**NetworkGatewayApiCircuitBreakerMaxParallelRequests** | Pointer to **NullableInt32** | The most requests, active and waiting, the Gateway API route has open at once to the service: new ones get a 503. &#x60;null&#x60; (the default) or 0: no limit.  | [optional] 
+**NetworkGatewayApiTcpKeepaliveIdleTimeSeconds** | Pointer to **NullableInt32** | How long, in seconds, a connection from the Gateway API route to the service stays idle before the first TCP keepalive probe. &#x60;null&#x60; (the default) or 0: the gateway&#39;s default.  | [optional] 
+**NetworkGatewayApiTcpKeepaliveIntervalSeconds** | Pointer to **NullableInt32** | The time, in seconds, between two TCP keepalive probes on an idle connection from the Gateway API route to the service. &#x60;null&#x60; (the default) or 0: the gateway&#39;s default.  | [optional] 
 **NetworkGatewayApiHttpRequestTimeoutSeconds** | Pointer to **NullableInt32** | Sets a timeout (in seconds) for requests proxied through the Gateway API route. | [optional] 
 **NetworkGatewayApiHttpConnectionIdleTimeoutSeconds** | Pointer to **NullableInt32** | Sets the idle timeout (in seconds) for HTTP connections proxied through the Gateway API route. | [optional] 
+**NetworkGatewayApiHttpMaxStreamDurationSeconds** | Pointer to **NullableInt32** | How long, in seconds, an HTTP stream proxied through the Gateway API route may last, even while data goes through it: the gateway closes it after that (Envoy&#39;s &#x60;max_stream_duration&#x60;). &#x60;null&#x60; (the default) or 0: the cluster&#39;s &#x60;envoy.gateway_api.http_max_stream_duration_seconds&#x60;, or the gateway&#39;s default when the cluster has none.  | [optional] 
 **NetworkGatewayApiRetryNumRetries** | Pointer to **NullableInt32** | Sets the number of retry attempts for requests proxied through the Gateway API route. | [optional] 
 **NetworkGatewayApiRetryRetryOn** | Pointer to **NullableString** | Comma-separated retry triggers (for example connect-failure,reset,refused-stream,retriable-status-codes) for requests proxied through the Gateway API route. | [optional] 
 **NetworkGatewayApiRetryHttpStatusCodes** | Pointer to **NullableString** | Comma-separated HTTP status codes (100..599) retried when retry_on includes retriable-status-codes. | [optional] 
@@ -628,6 +660,931 @@ SetNetworkIngressEnableStickySession sets NetworkIngressEnableStickySession fiel
 
 HasNetworkIngressEnableStickySession returns a boolean if a field has been set.
 
+### GetNetworkIngressAddHeaders
+
+`func (o *HelmAdvancedSettings) GetNetworkIngressAddHeaders() map[string]string`
+
+GetNetworkIngressAddHeaders returns the NetworkIngressAddHeaders field if non-nil, zero value otherwise.
+
+### GetNetworkIngressAddHeadersOk
+
+`func (o *HelmAdvancedSettings) GetNetworkIngressAddHeadersOk() (*map[string]string, bool)`
+
+GetNetworkIngressAddHeadersOk returns a tuple with the NetworkIngressAddHeaders field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkIngressAddHeaders
+
+`func (o *HelmAdvancedSettings) SetNetworkIngressAddHeaders(v map[string]string)`
+
+SetNetworkIngressAddHeaders sets NetworkIngressAddHeaders field to given value.
+
+### HasNetworkIngressAddHeaders
+
+`func (o *HelmAdvancedSettings) HasNetworkIngressAddHeaders() bool`
+
+HasNetworkIngressAddHeaders returns a boolean if a field has been set.
+
+### GetNetworkIngressProxySetHeaders
+
+`func (o *HelmAdvancedSettings) GetNetworkIngressProxySetHeaders() map[string]string`
+
+GetNetworkIngressProxySetHeaders returns the NetworkIngressProxySetHeaders field if non-nil, zero value otherwise.
+
+### GetNetworkIngressProxySetHeadersOk
+
+`func (o *HelmAdvancedSettings) GetNetworkIngressProxySetHeadersOk() (*map[string]string, bool)`
+
+GetNetworkIngressProxySetHeadersOk returns a tuple with the NetworkIngressProxySetHeaders field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkIngressProxySetHeaders
+
+`func (o *HelmAdvancedSettings) SetNetworkIngressProxySetHeaders(v map[string]string)`
+
+SetNetworkIngressProxySetHeaders sets NetworkIngressProxySetHeaders field to given value.
+
+### HasNetworkIngressProxySetHeaders
+
+`func (o *HelmAdvancedSettings) HasNetworkIngressProxySetHeaders() bool`
+
+HasNetworkIngressProxySetHeaders returns a boolean if a field has been set.
+
+### GetNetworkIngressNginxLimitRpm
+
+`func (o *HelmAdvancedSettings) GetNetworkIngressNginxLimitRpm() int32`
+
+GetNetworkIngressNginxLimitRpm returns the NetworkIngressNginxLimitRpm field if non-nil, zero value otherwise.
+
+### GetNetworkIngressNginxLimitRpmOk
+
+`func (o *HelmAdvancedSettings) GetNetworkIngressNginxLimitRpmOk() (*int32, bool)`
+
+GetNetworkIngressNginxLimitRpmOk returns a tuple with the NetworkIngressNginxLimitRpm field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkIngressNginxLimitRpm
+
+`func (o *HelmAdvancedSettings) SetNetworkIngressNginxLimitRpm(v int32)`
+
+SetNetworkIngressNginxLimitRpm sets NetworkIngressNginxLimitRpm field to given value.
+
+### HasNetworkIngressNginxLimitRpm
+
+`func (o *HelmAdvancedSettings) HasNetworkIngressNginxLimitRpm() bool`
+
+HasNetworkIngressNginxLimitRpm returns a boolean if a field has been set.
+
+### SetNetworkIngressNginxLimitRpmNil
+
+`func (o *HelmAdvancedSettings) SetNetworkIngressNginxLimitRpmNil(b bool)`
+
+ SetNetworkIngressNginxLimitRpmNil sets the value for NetworkIngressNginxLimitRpm to be an explicit nil
+
+### UnsetNetworkIngressNginxLimitRpm
+`func (o *HelmAdvancedSettings) UnsetNetworkIngressNginxLimitRpm()`
+
+UnsetNetworkIngressNginxLimitRpm ensures that no value is present for NetworkIngressNginxLimitRpm, not even an explicit nil
+### GetNetworkIngressNginxLimitRps
+
+`func (o *HelmAdvancedSettings) GetNetworkIngressNginxLimitRps() int32`
+
+GetNetworkIngressNginxLimitRps returns the NetworkIngressNginxLimitRps field if non-nil, zero value otherwise.
+
+### GetNetworkIngressNginxLimitRpsOk
+
+`func (o *HelmAdvancedSettings) GetNetworkIngressNginxLimitRpsOk() (*int32, bool)`
+
+GetNetworkIngressNginxLimitRpsOk returns a tuple with the NetworkIngressNginxLimitRps field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkIngressNginxLimitRps
+
+`func (o *HelmAdvancedSettings) SetNetworkIngressNginxLimitRps(v int32)`
+
+SetNetworkIngressNginxLimitRps sets NetworkIngressNginxLimitRps field to given value.
+
+### HasNetworkIngressNginxLimitRps
+
+`func (o *HelmAdvancedSettings) HasNetworkIngressNginxLimitRps() bool`
+
+HasNetworkIngressNginxLimitRps returns a boolean if a field has been set.
+
+### SetNetworkIngressNginxLimitRpsNil
+
+`func (o *HelmAdvancedSettings) SetNetworkIngressNginxLimitRpsNil(b bool)`
+
+ SetNetworkIngressNginxLimitRpsNil sets the value for NetworkIngressNginxLimitRps to be an explicit nil
+
+### UnsetNetworkIngressNginxLimitRps
+`func (o *HelmAdvancedSettings) UnsetNetworkIngressNginxLimitRps()`
+
+UnsetNetworkIngressNginxLimitRps ensures that no value is present for NetworkIngressNginxLimitRps, not even an explicit nil
+### GetNetworkIngressNginxLimitBurstMultiplier
+
+`func (o *HelmAdvancedSettings) GetNetworkIngressNginxLimitBurstMultiplier() int32`
+
+GetNetworkIngressNginxLimitBurstMultiplier returns the NetworkIngressNginxLimitBurstMultiplier field if non-nil, zero value otherwise.
+
+### GetNetworkIngressNginxLimitBurstMultiplierOk
+
+`func (o *HelmAdvancedSettings) GetNetworkIngressNginxLimitBurstMultiplierOk() (*int32, bool)`
+
+GetNetworkIngressNginxLimitBurstMultiplierOk returns a tuple with the NetworkIngressNginxLimitBurstMultiplier field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkIngressNginxLimitBurstMultiplier
+
+`func (o *HelmAdvancedSettings) SetNetworkIngressNginxLimitBurstMultiplier(v int32)`
+
+SetNetworkIngressNginxLimitBurstMultiplier sets NetworkIngressNginxLimitBurstMultiplier field to given value.
+
+### HasNetworkIngressNginxLimitBurstMultiplier
+
+`func (o *HelmAdvancedSettings) HasNetworkIngressNginxLimitBurstMultiplier() bool`
+
+HasNetworkIngressNginxLimitBurstMultiplier returns a boolean if a field has been set.
+
+### SetNetworkIngressNginxLimitBurstMultiplierNil
+
+`func (o *HelmAdvancedSettings) SetNetworkIngressNginxLimitBurstMultiplierNil(b bool)`
+
+ SetNetworkIngressNginxLimitBurstMultiplierNil sets the value for NetworkIngressNginxLimitBurstMultiplier to be an explicit nil
+
+### UnsetNetworkIngressNginxLimitBurstMultiplier
+`func (o *HelmAdvancedSettings) UnsetNetworkIngressNginxLimitBurstMultiplier()`
+
+UnsetNetworkIngressNginxLimitBurstMultiplier ensures that no value is present for NetworkIngressNginxLimitBurstMultiplier, not even an explicit nil
+### GetNetworkIngressNginxLimitConnections
+
+`func (o *HelmAdvancedSettings) GetNetworkIngressNginxLimitConnections() int32`
+
+GetNetworkIngressNginxLimitConnections returns the NetworkIngressNginxLimitConnections field if non-nil, zero value otherwise.
+
+### GetNetworkIngressNginxLimitConnectionsOk
+
+`func (o *HelmAdvancedSettings) GetNetworkIngressNginxLimitConnectionsOk() (*int32, bool)`
+
+GetNetworkIngressNginxLimitConnectionsOk returns a tuple with the NetworkIngressNginxLimitConnections field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkIngressNginxLimitConnections
+
+`func (o *HelmAdvancedSettings) SetNetworkIngressNginxLimitConnections(v int32)`
+
+SetNetworkIngressNginxLimitConnections sets NetworkIngressNginxLimitConnections field to given value.
+
+### HasNetworkIngressNginxLimitConnections
+
+`func (o *HelmAdvancedSettings) HasNetworkIngressNginxLimitConnections() bool`
+
+HasNetworkIngressNginxLimitConnections returns a boolean if a field has been set.
+
+### SetNetworkIngressNginxLimitConnectionsNil
+
+`func (o *HelmAdvancedSettings) SetNetworkIngressNginxLimitConnectionsNil(b bool)`
+
+ SetNetworkIngressNginxLimitConnectionsNil sets the value for NetworkIngressNginxLimitConnections to be an explicit nil
+
+### UnsetNetworkIngressNginxLimitConnections
+`func (o *HelmAdvancedSettings) UnsetNetworkIngressNginxLimitConnections()`
+
+UnsetNetworkIngressNginxLimitConnections ensures that no value is present for NetworkIngressNginxLimitConnections, not even an explicit nil
+### GetNetworkIngressNginxControllerServerSnippet
+
+`func (o *HelmAdvancedSettings) GetNetworkIngressNginxControllerServerSnippet() string`
+
+GetNetworkIngressNginxControllerServerSnippet returns the NetworkIngressNginxControllerServerSnippet field if non-nil, zero value otherwise.
+
+### GetNetworkIngressNginxControllerServerSnippetOk
+
+`func (o *HelmAdvancedSettings) GetNetworkIngressNginxControllerServerSnippetOk() (*string, bool)`
+
+GetNetworkIngressNginxControllerServerSnippetOk returns a tuple with the NetworkIngressNginxControllerServerSnippet field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkIngressNginxControllerServerSnippet
+
+`func (o *HelmAdvancedSettings) SetNetworkIngressNginxControllerServerSnippet(v string)`
+
+SetNetworkIngressNginxControllerServerSnippet sets NetworkIngressNginxControllerServerSnippet field to given value.
+
+### HasNetworkIngressNginxControllerServerSnippet
+
+`func (o *HelmAdvancedSettings) HasNetworkIngressNginxControllerServerSnippet() bool`
+
+HasNetworkIngressNginxControllerServerSnippet returns a boolean if a field has been set.
+
+### SetNetworkIngressNginxControllerServerSnippetNil
+
+`func (o *HelmAdvancedSettings) SetNetworkIngressNginxControllerServerSnippetNil(b bool)`
+
+ SetNetworkIngressNginxControllerServerSnippetNil sets the value for NetworkIngressNginxControllerServerSnippet to be an explicit nil
+
+### UnsetNetworkIngressNginxControllerServerSnippet
+`func (o *HelmAdvancedSettings) UnsetNetworkIngressNginxControllerServerSnippet()`
+
+UnsetNetworkIngressNginxControllerServerSnippet ensures that no value is present for NetworkIngressNginxControllerServerSnippet, not even an explicit nil
+### GetNetworkIngressNginxControllerConfigurationSnippet
+
+`func (o *HelmAdvancedSettings) GetNetworkIngressNginxControllerConfigurationSnippet() string`
+
+GetNetworkIngressNginxControllerConfigurationSnippet returns the NetworkIngressNginxControllerConfigurationSnippet field if non-nil, zero value otherwise.
+
+### GetNetworkIngressNginxControllerConfigurationSnippetOk
+
+`func (o *HelmAdvancedSettings) GetNetworkIngressNginxControllerConfigurationSnippetOk() (*string, bool)`
+
+GetNetworkIngressNginxControllerConfigurationSnippetOk returns a tuple with the NetworkIngressNginxControllerConfigurationSnippet field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkIngressNginxControllerConfigurationSnippet
+
+`func (o *HelmAdvancedSettings) SetNetworkIngressNginxControllerConfigurationSnippet(v string)`
+
+SetNetworkIngressNginxControllerConfigurationSnippet sets NetworkIngressNginxControllerConfigurationSnippet field to given value.
+
+### HasNetworkIngressNginxControllerConfigurationSnippet
+
+`func (o *HelmAdvancedSettings) HasNetworkIngressNginxControllerConfigurationSnippet() bool`
+
+HasNetworkIngressNginxControllerConfigurationSnippet returns a boolean if a field has been set.
+
+### SetNetworkIngressNginxControllerConfigurationSnippetNil
+
+`func (o *HelmAdvancedSettings) SetNetworkIngressNginxControllerConfigurationSnippetNil(b bool)`
+
+ SetNetworkIngressNginxControllerConfigurationSnippetNil sets the value for NetworkIngressNginxControllerConfigurationSnippet to be an explicit nil
+
+### UnsetNetworkIngressNginxControllerConfigurationSnippet
+`func (o *HelmAdvancedSettings) UnsetNetworkIngressNginxControllerConfigurationSnippet()`
+
+UnsetNetworkIngressNginxControllerConfigurationSnippet ensures that no value is present for NetworkIngressNginxControllerConfigurationSnippet, not even an explicit nil
+### GetNetworkIngressNginxCustomHttpErrors
+
+`func (o *HelmAdvancedSettings) GetNetworkIngressNginxCustomHttpErrors() string`
+
+GetNetworkIngressNginxCustomHttpErrors returns the NetworkIngressNginxCustomHttpErrors field if non-nil, zero value otherwise.
+
+### GetNetworkIngressNginxCustomHttpErrorsOk
+
+`func (o *HelmAdvancedSettings) GetNetworkIngressNginxCustomHttpErrorsOk() (*string, bool)`
+
+GetNetworkIngressNginxCustomHttpErrorsOk returns a tuple with the NetworkIngressNginxCustomHttpErrors field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkIngressNginxCustomHttpErrors
+
+`func (o *HelmAdvancedSettings) SetNetworkIngressNginxCustomHttpErrors(v string)`
+
+SetNetworkIngressNginxCustomHttpErrors sets NetworkIngressNginxCustomHttpErrors field to given value.
+
+### HasNetworkIngressNginxCustomHttpErrors
+
+`func (o *HelmAdvancedSettings) HasNetworkIngressNginxCustomHttpErrors() bool`
+
+HasNetworkIngressNginxCustomHttpErrors returns a boolean if a field has been set.
+
+### SetNetworkIngressNginxCustomHttpErrorsNil
+
+`func (o *HelmAdvancedSettings) SetNetworkIngressNginxCustomHttpErrorsNil(b bool)`
+
+ SetNetworkIngressNginxCustomHttpErrorsNil sets the value for NetworkIngressNginxCustomHttpErrors to be an explicit nil
+
+### UnsetNetworkIngressNginxCustomHttpErrors
+`func (o *HelmAdvancedSettings) UnsetNetworkIngressNginxCustomHttpErrors()`
+
+UnsetNetworkIngressNginxCustomHttpErrors ensures that no value is present for NetworkIngressNginxCustomHttpErrors, not even an explicit nil
+### GetNetworkGatewayApiEnableStickySession
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiEnableStickySession() bool`
+
+GetNetworkGatewayApiEnableStickySession returns the NetworkGatewayApiEnableStickySession field if non-nil, zero value otherwise.
+
+### GetNetworkGatewayApiEnableStickySessionOk
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiEnableStickySessionOk() (*bool, bool)`
+
+GetNetworkGatewayApiEnableStickySessionOk returns a tuple with the NetworkGatewayApiEnableStickySession field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkGatewayApiEnableStickySession
+
+`func (o *HelmAdvancedSettings) SetNetworkGatewayApiEnableStickySession(v bool)`
+
+SetNetworkGatewayApiEnableStickySession sets NetworkGatewayApiEnableStickySession field to given value.
+
+### HasNetworkGatewayApiEnableStickySession
+
+`func (o *HelmAdvancedSettings) HasNetworkGatewayApiEnableStickySession() bool`
+
+HasNetworkGatewayApiEnableStickySession returns a boolean if a field has been set.
+
+### GetNetworkGatewayApiStickySessionType
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiStickySessionType() string`
+
+GetNetworkGatewayApiStickySessionType returns the NetworkGatewayApiStickySessionType field if non-nil, zero value otherwise.
+
+### GetNetworkGatewayApiStickySessionTypeOk
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiStickySessionTypeOk() (*string, bool)`
+
+GetNetworkGatewayApiStickySessionTypeOk returns a tuple with the NetworkGatewayApiStickySessionType field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkGatewayApiStickySessionType
+
+`func (o *HelmAdvancedSettings) SetNetworkGatewayApiStickySessionType(v string)`
+
+SetNetworkGatewayApiStickySessionType sets NetworkGatewayApiStickySessionType field to given value.
+
+### HasNetworkGatewayApiStickySessionType
+
+`func (o *HelmAdvancedSettings) HasNetworkGatewayApiStickySessionType() bool`
+
+HasNetworkGatewayApiStickySessionType returns a boolean if a field has been set.
+
+### GetNetworkGatewayApiForceSslRedirect
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiForceSslRedirect() bool`
+
+GetNetworkGatewayApiForceSslRedirect returns the NetworkGatewayApiForceSslRedirect field if non-nil, zero value otherwise.
+
+### GetNetworkGatewayApiForceSslRedirectOk
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiForceSslRedirectOk() (*bool, bool)`
+
+GetNetworkGatewayApiForceSslRedirectOk returns a tuple with the NetworkGatewayApiForceSslRedirect field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkGatewayApiForceSslRedirect
+
+`func (o *HelmAdvancedSettings) SetNetworkGatewayApiForceSslRedirect(v bool)`
+
+SetNetworkGatewayApiForceSslRedirect sets NetworkGatewayApiForceSslRedirect field to given value.
+
+### HasNetworkGatewayApiForceSslRedirect
+
+`func (o *HelmAdvancedSettings) HasNetworkGatewayApiForceSslRedirect() bool`
+
+HasNetworkGatewayApiForceSslRedirect returns a boolean if a field has been set.
+
+### GetNetworkGatewayApiEnableCors
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiEnableCors() bool`
+
+GetNetworkGatewayApiEnableCors returns the NetworkGatewayApiEnableCors field if non-nil, zero value otherwise.
+
+### GetNetworkGatewayApiEnableCorsOk
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiEnableCorsOk() (*bool, bool)`
+
+GetNetworkGatewayApiEnableCorsOk returns a tuple with the NetworkGatewayApiEnableCors field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkGatewayApiEnableCors
+
+`func (o *HelmAdvancedSettings) SetNetworkGatewayApiEnableCors(v bool)`
+
+SetNetworkGatewayApiEnableCors sets NetworkGatewayApiEnableCors field to given value.
+
+### HasNetworkGatewayApiEnableCors
+
+`func (o *HelmAdvancedSettings) HasNetworkGatewayApiEnableCors() bool`
+
+HasNetworkGatewayApiEnableCors returns a boolean if a field has been set.
+
+### GetNetworkGatewayApiCorsAllowOrigin
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiCorsAllowOrigin() string`
+
+GetNetworkGatewayApiCorsAllowOrigin returns the NetworkGatewayApiCorsAllowOrigin field if non-nil, zero value otherwise.
+
+### GetNetworkGatewayApiCorsAllowOriginOk
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiCorsAllowOriginOk() (*string, bool)`
+
+GetNetworkGatewayApiCorsAllowOriginOk returns a tuple with the NetworkGatewayApiCorsAllowOrigin field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkGatewayApiCorsAllowOrigin
+
+`func (o *HelmAdvancedSettings) SetNetworkGatewayApiCorsAllowOrigin(v string)`
+
+SetNetworkGatewayApiCorsAllowOrigin sets NetworkGatewayApiCorsAllowOrigin field to given value.
+
+### HasNetworkGatewayApiCorsAllowOrigin
+
+`func (o *HelmAdvancedSettings) HasNetworkGatewayApiCorsAllowOrigin() bool`
+
+HasNetworkGatewayApiCorsAllowOrigin returns a boolean if a field has been set.
+
+### GetNetworkGatewayApiCorsAllowMethods
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiCorsAllowMethods() string`
+
+GetNetworkGatewayApiCorsAllowMethods returns the NetworkGatewayApiCorsAllowMethods field if non-nil, zero value otherwise.
+
+### GetNetworkGatewayApiCorsAllowMethodsOk
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiCorsAllowMethodsOk() (*string, bool)`
+
+GetNetworkGatewayApiCorsAllowMethodsOk returns a tuple with the NetworkGatewayApiCorsAllowMethods field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkGatewayApiCorsAllowMethods
+
+`func (o *HelmAdvancedSettings) SetNetworkGatewayApiCorsAllowMethods(v string)`
+
+SetNetworkGatewayApiCorsAllowMethods sets NetworkGatewayApiCorsAllowMethods field to given value.
+
+### HasNetworkGatewayApiCorsAllowMethods
+
+`func (o *HelmAdvancedSettings) HasNetworkGatewayApiCorsAllowMethods() bool`
+
+HasNetworkGatewayApiCorsAllowMethods returns a boolean if a field has been set.
+
+### GetNetworkGatewayApiCorsAllowHeaders
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiCorsAllowHeaders() string`
+
+GetNetworkGatewayApiCorsAllowHeaders returns the NetworkGatewayApiCorsAllowHeaders field if non-nil, zero value otherwise.
+
+### GetNetworkGatewayApiCorsAllowHeadersOk
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiCorsAllowHeadersOk() (*string, bool)`
+
+GetNetworkGatewayApiCorsAllowHeadersOk returns a tuple with the NetworkGatewayApiCorsAllowHeaders field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkGatewayApiCorsAllowHeaders
+
+`func (o *HelmAdvancedSettings) SetNetworkGatewayApiCorsAllowHeaders(v string)`
+
+SetNetworkGatewayApiCorsAllowHeaders sets NetworkGatewayApiCorsAllowHeaders field to given value.
+
+### HasNetworkGatewayApiCorsAllowHeaders
+
+`func (o *HelmAdvancedSettings) HasNetworkGatewayApiCorsAllowHeaders() bool`
+
+HasNetworkGatewayApiCorsAllowHeaders returns a boolean if a field has been set.
+
+### GetNetworkGatewayApiWhitelistSourceRange
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiWhitelistSourceRange() string`
+
+GetNetworkGatewayApiWhitelistSourceRange returns the NetworkGatewayApiWhitelistSourceRange field if non-nil, zero value otherwise.
+
+### GetNetworkGatewayApiWhitelistSourceRangeOk
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiWhitelistSourceRangeOk() (*string, bool)`
+
+GetNetworkGatewayApiWhitelistSourceRangeOk returns a tuple with the NetworkGatewayApiWhitelistSourceRange field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkGatewayApiWhitelistSourceRange
+
+`func (o *HelmAdvancedSettings) SetNetworkGatewayApiWhitelistSourceRange(v string)`
+
+SetNetworkGatewayApiWhitelistSourceRange sets NetworkGatewayApiWhitelistSourceRange field to given value.
+
+### HasNetworkGatewayApiWhitelistSourceRange
+
+`func (o *HelmAdvancedSettings) HasNetworkGatewayApiWhitelistSourceRange() bool`
+
+HasNetworkGatewayApiWhitelistSourceRange returns a boolean if a field has been set.
+
+### GetNetworkGatewayApiDenylistSourceRange
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiDenylistSourceRange() string`
+
+GetNetworkGatewayApiDenylistSourceRange returns the NetworkGatewayApiDenylistSourceRange field if non-nil, zero value otherwise.
+
+### GetNetworkGatewayApiDenylistSourceRangeOk
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiDenylistSourceRangeOk() (*string, bool)`
+
+GetNetworkGatewayApiDenylistSourceRangeOk returns a tuple with the NetworkGatewayApiDenylistSourceRange field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkGatewayApiDenylistSourceRange
+
+`func (o *HelmAdvancedSettings) SetNetworkGatewayApiDenylistSourceRange(v string)`
+
+SetNetworkGatewayApiDenylistSourceRange sets NetworkGatewayApiDenylistSourceRange field to given value.
+
+### HasNetworkGatewayApiDenylistSourceRange
+
+`func (o *HelmAdvancedSettings) HasNetworkGatewayApiDenylistSourceRange() bool`
+
+HasNetworkGatewayApiDenylistSourceRange returns a boolean if a field has been set.
+
+### GetNetworkGatewayApiBasicAuthEnvVar
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiBasicAuthEnvVar() string`
+
+GetNetworkGatewayApiBasicAuthEnvVar returns the NetworkGatewayApiBasicAuthEnvVar field if non-nil, zero value otherwise.
+
+### GetNetworkGatewayApiBasicAuthEnvVarOk
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiBasicAuthEnvVarOk() (*string, bool)`
+
+GetNetworkGatewayApiBasicAuthEnvVarOk returns a tuple with the NetworkGatewayApiBasicAuthEnvVar field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkGatewayApiBasicAuthEnvVar
+
+`func (o *HelmAdvancedSettings) SetNetworkGatewayApiBasicAuthEnvVar(v string)`
+
+SetNetworkGatewayApiBasicAuthEnvVar sets NetworkGatewayApiBasicAuthEnvVar field to given value.
+
+### HasNetworkGatewayApiBasicAuthEnvVar
+
+`func (o *HelmAdvancedSettings) HasNetworkGatewayApiBasicAuthEnvVar() bool`
+
+HasNetworkGatewayApiBasicAuthEnvVar returns a boolean if a field has been set.
+
+### GetNetworkGatewayApiRouteLimitRpm
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiRouteLimitRpm() int32`
+
+GetNetworkGatewayApiRouteLimitRpm returns the NetworkGatewayApiRouteLimitRpm field if non-nil, zero value otherwise.
+
+### GetNetworkGatewayApiRouteLimitRpmOk
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiRouteLimitRpmOk() (*int32, bool)`
+
+GetNetworkGatewayApiRouteLimitRpmOk returns a tuple with the NetworkGatewayApiRouteLimitRpm field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkGatewayApiRouteLimitRpm
+
+`func (o *HelmAdvancedSettings) SetNetworkGatewayApiRouteLimitRpm(v int32)`
+
+SetNetworkGatewayApiRouteLimitRpm sets NetworkGatewayApiRouteLimitRpm field to given value.
+
+### HasNetworkGatewayApiRouteLimitRpm
+
+`func (o *HelmAdvancedSettings) HasNetworkGatewayApiRouteLimitRpm() bool`
+
+HasNetworkGatewayApiRouteLimitRpm returns a boolean if a field has been set.
+
+### SetNetworkGatewayApiRouteLimitRpmNil
+
+`func (o *HelmAdvancedSettings) SetNetworkGatewayApiRouteLimitRpmNil(b bool)`
+
+ SetNetworkGatewayApiRouteLimitRpmNil sets the value for NetworkGatewayApiRouteLimitRpm to be an explicit nil
+
+### UnsetNetworkGatewayApiRouteLimitRpm
+`func (o *HelmAdvancedSettings) UnsetNetworkGatewayApiRouteLimitRpm()`
+
+UnsetNetworkGatewayApiRouteLimitRpm ensures that no value is present for NetworkGatewayApiRouteLimitRpm, not even an explicit nil
+### GetNetworkGatewayApiRouteLimitRps
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiRouteLimitRps() int32`
+
+GetNetworkGatewayApiRouteLimitRps returns the NetworkGatewayApiRouteLimitRps field if non-nil, zero value otherwise.
+
+### GetNetworkGatewayApiRouteLimitRpsOk
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiRouteLimitRpsOk() (*int32, bool)`
+
+GetNetworkGatewayApiRouteLimitRpsOk returns a tuple with the NetworkGatewayApiRouteLimitRps field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkGatewayApiRouteLimitRps
+
+`func (o *HelmAdvancedSettings) SetNetworkGatewayApiRouteLimitRps(v int32)`
+
+SetNetworkGatewayApiRouteLimitRps sets NetworkGatewayApiRouteLimitRps field to given value.
+
+### HasNetworkGatewayApiRouteLimitRps
+
+`func (o *HelmAdvancedSettings) HasNetworkGatewayApiRouteLimitRps() bool`
+
+HasNetworkGatewayApiRouteLimitRps returns a boolean if a field has been set.
+
+### SetNetworkGatewayApiRouteLimitRpsNil
+
+`func (o *HelmAdvancedSettings) SetNetworkGatewayApiRouteLimitRpsNil(b bool)`
+
+ SetNetworkGatewayApiRouteLimitRpsNil sets the value for NetworkGatewayApiRouteLimitRps to be an explicit nil
+
+### UnsetNetworkGatewayApiRouteLimitRps
+`func (o *HelmAdvancedSettings) UnsetNetworkGatewayApiRouteLimitRps()`
+
+UnsetNetworkGatewayApiRouteLimitRps ensures that no value is present for NetworkGatewayApiRouteLimitRps, not even an explicit nil
+### GetNetworkGatewayApiRouteLimitSourceCidrs
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiRouteLimitSourceCidrs() string`
+
+GetNetworkGatewayApiRouteLimitSourceCidrs returns the NetworkGatewayApiRouteLimitSourceCidrs field if non-nil, zero value otherwise.
+
+### GetNetworkGatewayApiRouteLimitSourceCidrsOk
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiRouteLimitSourceCidrsOk() (*string, bool)`
+
+GetNetworkGatewayApiRouteLimitSourceCidrsOk returns a tuple with the NetworkGatewayApiRouteLimitSourceCidrs field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkGatewayApiRouteLimitSourceCidrs
+
+`func (o *HelmAdvancedSettings) SetNetworkGatewayApiRouteLimitSourceCidrs(v string)`
+
+SetNetworkGatewayApiRouteLimitSourceCidrs sets NetworkGatewayApiRouteLimitSourceCidrs field to given value.
+
+### HasNetworkGatewayApiRouteLimitSourceCidrs
+
+`func (o *HelmAdvancedSettings) HasNetworkGatewayApiRouteLimitSourceCidrs() bool`
+
+HasNetworkGatewayApiRouteLimitSourceCidrs returns a boolean if a field has been set.
+
+### GetNetworkGatewayApiRouteLimitHeaders
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiRouteLimitHeaders() string`
+
+GetNetworkGatewayApiRouteLimitHeaders returns the NetworkGatewayApiRouteLimitHeaders field if non-nil, zero value otherwise.
+
+### GetNetworkGatewayApiRouteLimitHeadersOk
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiRouteLimitHeadersOk() (*string, bool)`
+
+GetNetworkGatewayApiRouteLimitHeadersOk returns a tuple with the NetworkGatewayApiRouteLimitHeaders field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkGatewayApiRouteLimitHeaders
+
+`func (o *HelmAdvancedSettings) SetNetworkGatewayApiRouteLimitHeaders(v string)`
+
+SetNetworkGatewayApiRouteLimitHeaders sets NetworkGatewayApiRouteLimitHeaders field to given value.
+
+### HasNetworkGatewayApiRouteLimitHeaders
+
+`func (o *HelmAdvancedSettings) HasNetworkGatewayApiRouteLimitHeaders() bool`
+
+HasNetworkGatewayApiRouteLimitHeaders returns a boolean if a field has been set.
+
+### GetNetworkGatewayApiAddHeaders
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiAddHeaders() map[string]string`
+
+GetNetworkGatewayApiAddHeaders returns the NetworkGatewayApiAddHeaders field if non-nil, zero value otherwise.
+
+### GetNetworkGatewayApiAddHeadersOk
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiAddHeadersOk() (*map[string]string, bool)`
+
+GetNetworkGatewayApiAddHeadersOk returns a tuple with the NetworkGatewayApiAddHeaders field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkGatewayApiAddHeaders
+
+`func (o *HelmAdvancedSettings) SetNetworkGatewayApiAddHeaders(v map[string]string)`
+
+SetNetworkGatewayApiAddHeaders sets NetworkGatewayApiAddHeaders field to given value.
+
+### HasNetworkGatewayApiAddHeaders
+
+`func (o *HelmAdvancedSettings) HasNetworkGatewayApiAddHeaders() bool`
+
+HasNetworkGatewayApiAddHeaders returns a boolean if a field has been set.
+
+### GetNetworkGatewayApiProxySetHeaders
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiProxySetHeaders() map[string]string`
+
+GetNetworkGatewayApiProxySetHeaders returns the NetworkGatewayApiProxySetHeaders field if non-nil, zero value otherwise.
+
+### GetNetworkGatewayApiProxySetHeadersOk
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiProxySetHeadersOk() (*map[string]string, bool)`
+
+GetNetworkGatewayApiProxySetHeadersOk returns a tuple with the NetworkGatewayApiProxySetHeaders field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkGatewayApiProxySetHeaders
+
+`func (o *HelmAdvancedSettings) SetNetworkGatewayApiProxySetHeaders(v map[string]string)`
+
+SetNetworkGatewayApiProxySetHeaders sets NetworkGatewayApiProxySetHeaders field to given value.
+
+### HasNetworkGatewayApiProxySetHeaders
+
+`func (o *HelmAdvancedSettings) HasNetworkGatewayApiProxySetHeaders() bool`
+
+HasNetworkGatewayApiProxySetHeaders returns a boolean if a field has been set.
+
+### GetNetworkGatewayApiCustomHttpErrors
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiCustomHttpErrors() string`
+
+GetNetworkGatewayApiCustomHttpErrors returns the NetworkGatewayApiCustomHttpErrors field if non-nil, zero value otherwise.
+
+### GetNetworkGatewayApiCustomHttpErrorsOk
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiCustomHttpErrorsOk() (*string, bool)`
+
+GetNetworkGatewayApiCustomHttpErrorsOk returns a tuple with the NetworkGatewayApiCustomHttpErrors field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkGatewayApiCustomHttpErrors
+
+`func (o *HelmAdvancedSettings) SetNetworkGatewayApiCustomHttpErrors(v string)`
+
+SetNetworkGatewayApiCustomHttpErrors sets NetworkGatewayApiCustomHttpErrors field to given value.
+
+### HasNetworkGatewayApiCustomHttpErrors
+
+`func (o *HelmAdvancedSettings) HasNetworkGatewayApiCustomHttpErrors() bool`
+
+HasNetworkGatewayApiCustomHttpErrors returns a boolean if a field has been set.
+
+### SetNetworkGatewayApiCustomHttpErrorsNil
+
+`func (o *HelmAdvancedSettings) SetNetworkGatewayApiCustomHttpErrorsNil(b bool)`
+
+ SetNetworkGatewayApiCustomHttpErrorsNil sets the value for NetworkGatewayApiCustomHttpErrors to be an explicit nil
+
+### UnsetNetworkGatewayApiCustomHttpErrors
+`func (o *HelmAdvancedSettings) UnsetNetworkGatewayApiCustomHttpErrors()`
+
+UnsetNetworkGatewayApiCustomHttpErrors ensures that no value is present for NetworkGatewayApiCustomHttpErrors, not even an explicit nil
+### GetNetworkGatewayApiCircuitBreakerMaxConnections
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiCircuitBreakerMaxConnections() int32`
+
+GetNetworkGatewayApiCircuitBreakerMaxConnections returns the NetworkGatewayApiCircuitBreakerMaxConnections field if non-nil, zero value otherwise.
+
+### GetNetworkGatewayApiCircuitBreakerMaxConnectionsOk
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiCircuitBreakerMaxConnectionsOk() (*int32, bool)`
+
+GetNetworkGatewayApiCircuitBreakerMaxConnectionsOk returns a tuple with the NetworkGatewayApiCircuitBreakerMaxConnections field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkGatewayApiCircuitBreakerMaxConnections
+
+`func (o *HelmAdvancedSettings) SetNetworkGatewayApiCircuitBreakerMaxConnections(v int32)`
+
+SetNetworkGatewayApiCircuitBreakerMaxConnections sets NetworkGatewayApiCircuitBreakerMaxConnections field to given value.
+
+### HasNetworkGatewayApiCircuitBreakerMaxConnections
+
+`func (o *HelmAdvancedSettings) HasNetworkGatewayApiCircuitBreakerMaxConnections() bool`
+
+HasNetworkGatewayApiCircuitBreakerMaxConnections returns a boolean if a field has been set.
+
+### SetNetworkGatewayApiCircuitBreakerMaxConnectionsNil
+
+`func (o *HelmAdvancedSettings) SetNetworkGatewayApiCircuitBreakerMaxConnectionsNil(b bool)`
+
+ SetNetworkGatewayApiCircuitBreakerMaxConnectionsNil sets the value for NetworkGatewayApiCircuitBreakerMaxConnections to be an explicit nil
+
+### UnsetNetworkGatewayApiCircuitBreakerMaxConnections
+`func (o *HelmAdvancedSettings) UnsetNetworkGatewayApiCircuitBreakerMaxConnections()`
+
+UnsetNetworkGatewayApiCircuitBreakerMaxConnections ensures that no value is present for NetworkGatewayApiCircuitBreakerMaxConnections, not even an explicit nil
+### GetNetworkGatewayApiCircuitBreakerMaxPendingRequests
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiCircuitBreakerMaxPendingRequests() int32`
+
+GetNetworkGatewayApiCircuitBreakerMaxPendingRequests returns the NetworkGatewayApiCircuitBreakerMaxPendingRequests field if non-nil, zero value otherwise.
+
+### GetNetworkGatewayApiCircuitBreakerMaxPendingRequestsOk
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiCircuitBreakerMaxPendingRequestsOk() (*int32, bool)`
+
+GetNetworkGatewayApiCircuitBreakerMaxPendingRequestsOk returns a tuple with the NetworkGatewayApiCircuitBreakerMaxPendingRequests field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkGatewayApiCircuitBreakerMaxPendingRequests
+
+`func (o *HelmAdvancedSettings) SetNetworkGatewayApiCircuitBreakerMaxPendingRequests(v int32)`
+
+SetNetworkGatewayApiCircuitBreakerMaxPendingRequests sets NetworkGatewayApiCircuitBreakerMaxPendingRequests field to given value.
+
+### HasNetworkGatewayApiCircuitBreakerMaxPendingRequests
+
+`func (o *HelmAdvancedSettings) HasNetworkGatewayApiCircuitBreakerMaxPendingRequests() bool`
+
+HasNetworkGatewayApiCircuitBreakerMaxPendingRequests returns a boolean if a field has been set.
+
+### SetNetworkGatewayApiCircuitBreakerMaxPendingRequestsNil
+
+`func (o *HelmAdvancedSettings) SetNetworkGatewayApiCircuitBreakerMaxPendingRequestsNil(b bool)`
+
+ SetNetworkGatewayApiCircuitBreakerMaxPendingRequestsNil sets the value for NetworkGatewayApiCircuitBreakerMaxPendingRequests to be an explicit nil
+
+### UnsetNetworkGatewayApiCircuitBreakerMaxPendingRequests
+`func (o *HelmAdvancedSettings) UnsetNetworkGatewayApiCircuitBreakerMaxPendingRequests()`
+
+UnsetNetworkGatewayApiCircuitBreakerMaxPendingRequests ensures that no value is present for NetworkGatewayApiCircuitBreakerMaxPendingRequests, not even an explicit nil
+### GetNetworkGatewayApiCircuitBreakerMaxParallelRequests
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiCircuitBreakerMaxParallelRequests() int32`
+
+GetNetworkGatewayApiCircuitBreakerMaxParallelRequests returns the NetworkGatewayApiCircuitBreakerMaxParallelRequests field if non-nil, zero value otherwise.
+
+### GetNetworkGatewayApiCircuitBreakerMaxParallelRequestsOk
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiCircuitBreakerMaxParallelRequestsOk() (*int32, bool)`
+
+GetNetworkGatewayApiCircuitBreakerMaxParallelRequestsOk returns a tuple with the NetworkGatewayApiCircuitBreakerMaxParallelRequests field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkGatewayApiCircuitBreakerMaxParallelRequests
+
+`func (o *HelmAdvancedSettings) SetNetworkGatewayApiCircuitBreakerMaxParallelRequests(v int32)`
+
+SetNetworkGatewayApiCircuitBreakerMaxParallelRequests sets NetworkGatewayApiCircuitBreakerMaxParallelRequests field to given value.
+
+### HasNetworkGatewayApiCircuitBreakerMaxParallelRequests
+
+`func (o *HelmAdvancedSettings) HasNetworkGatewayApiCircuitBreakerMaxParallelRequests() bool`
+
+HasNetworkGatewayApiCircuitBreakerMaxParallelRequests returns a boolean if a field has been set.
+
+### SetNetworkGatewayApiCircuitBreakerMaxParallelRequestsNil
+
+`func (o *HelmAdvancedSettings) SetNetworkGatewayApiCircuitBreakerMaxParallelRequestsNil(b bool)`
+
+ SetNetworkGatewayApiCircuitBreakerMaxParallelRequestsNil sets the value for NetworkGatewayApiCircuitBreakerMaxParallelRequests to be an explicit nil
+
+### UnsetNetworkGatewayApiCircuitBreakerMaxParallelRequests
+`func (o *HelmAdvancedSettings) UnsetNetworkGatewayApiCircuitBreakerMaxParallelRequests()`
+
+UnsetNetworkGatewayApiCircuitBreakerMaxParallelRequests ensures that no value is present for NetworkGatewayApiCircuitBreakerMaxParallelRequests, not even an explicit nil
+### GetNetworkGatewayApiTcpKeepaliveIdleTimeSeconds
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiTcpKeepaliveIdleTimeSeconds() int32`
+
+GetNetworkGatewayApiTcpKeepaliveIdleTimeSeconds returns the NetworkGatewayApiTcpKeepaliveIdleTimeSeconds field if non-nil, zero value otherwise.
+
+### GetNetworkGatewayApiTcpKeepaliveIdleTimeSecondsOk
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiTcpKeepaliveIdleTimeSecondsOk() (*int32, bool)`
+
+GetNetworkGatewayApiTcpKeepaliveIdleTimeSecondsOk returns a tuple with the NetworkGatewayApiTcpKeepaliveIdleTimeSeconds field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkGatewayApiTcpKeepaliveIdleTimeSeconds
+
+`func (o *HelmAdvancedSettings) SetNetworkGatewayApiTcpKeepaliveIdleTimeSeconds(v int32)`
+
+SetNetworkGatewayApiTcpKeepaliveIdleTimeSeconds sets NetworkGatewayApiTcpKeepaliveIdleTimeSeconds field to given value.
+
+### HasNetworkGatewayApiTcpKeepaliveIdleTimeSeconds
+
+`func (o *HelmAdvancedSettings) HasNetworkGatewayApiTcpKeepaliveIdleTimeSeconds() bool`
+
+HasNetworkGatewayApiTcpKeepaliveIdleTimeSeconds returns a boolean if a field has been set.
+
+### SetNetworkGatewayApiTcpKeepaliveIdleTimeSecondsNil
+
+`func (o *HelmAdvancedSettings) SetNetworkGatewayApiTcpKeepaliveIdleTimeSecondsNil(b bool)`
+
+ SetNetworkGatewayApiTcpKeepaliveIdleTimeSecondsNil sets the value for NetworkGatewayApiTcpKeepaliveIdleTimeSeconds to be an explicit nil
+
+### UnsetNetworkGatewayApiTcpKeepaliveIdleTimeSeconds
+`func (o *HelmAdvancedSettings) UnsetNetworkGatewayApiTcpKeepaliveIdleTimeSeconds()`
+
+UnsetNetworkGatewayApiTcpKeepaliveIdleTimeSeconds ensures that no value is present for NetworkGatewayApiTcpKeepaliveIdleTimeSeconds, not even an explicit nil
+### GetNetworkGatewayApiTcpKeepaliveIntervalSeconds
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiTcpKeepaliveIntervalSeconds() int32`
+
+GetNetworkGatewayApiTcpKeepaliveIntervalSeconds returns the NetworkGatewayApiTcpKeepaliveIntervalSeconds field if non-nil, zero value otherwise.
+
+### GetNetworkGatewayApiTcpKeepaliveIntervalSecondsOk
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiTcpKeepaliveIntervalSecondsOk() (*int32, bool)`
+
+GetNetworkGatewayApiTcpKeepaliveIntervalSecondsOk returns a tuple with the NetworkGatewayApiTcpKeepaliveIntervalSeconds field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkGatewayApiTcpKeepaliveIntervalSeconds
+
+`func (o *HelmAdvancedSettings) SetNetworkGatewayApiTcpKeepaliveIntervalSeconds(v int32)`
+
+SetNetworkGatewayApiTcpKeepaliveIntervalSeconds sets NetworkGatewayApiTcpKeepaliveIntervalSeconds field to given value.
+
+### HasNetworkGatewayApiTcpKeepaliveIntervalSeconds
+
+`func (o *HelmAdvancedSettings) HasNetworkGatewayApiTcpKeepaliveIntervalSeconds() bool`
+
+HasNetworkGatewayApiTcpKeepaliveIntervalSeconds returns a boolean if a field has been set.
+
+### SetNetworkGatewayApiTcpKeepaliveIntervalSecondsNil
+
+`func (o *HelmAdvancedSettings) SetNetworkGatewayApiTcpKeepaliveIntervalSecondsNil(b bool)`
+
+ SetNetworkGatewayApiTcpKeepaliveIntervalSecondsNil sets the value for NetworkGatewayApiTcpKeepaliveIntervalSeconds to be an explicit nil
+
+### UnsetNetworkGatewayApiTcpKeepaliveIntervalSeconds
+`func (o *HelmAdvancedSettings) UnsetNetworkGatewayApiTcpKeepaliveIntervalSeconds()`
+
+UnsetNetworkGatewayApiTcpKeepaliveIntervalSeconds ensures that no value is present for NetworkGatewayApiTcpKeepaliveIntervalSeconds, not even an explicit nil
 ### GetNetworkGatewayApiHttpRequestTimeoutSeconds
 
 `func (o *HelmAdvancedSettings) GetNetworkGatewayApiHttpRequestTimeoutSeconds() int32`
@@ -698,6 +1655,41 @@ HasNetworkGatewayApiHttpConnectionIdleTimeoutSeconds returns a boolean if a fiel
 `func (o *HelmAdvancedSettings) UnsetNetworkGatewayApiHttpConnectionIdleTimeoutSeconds()`
 
 UnsetNetworkGatewayApiHttpConnectionIdleTimeoutSeconds ensures that no value is present for NetworkGatewayApiHttpConnectionIdleTimeoutSeconds, not even an explicit nil
+### GetNetworkGatewayApiHttpMaxStreamDurationSeconds
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiHttpMaxStreamDurationSeconds() int32`
+
+GetNetworkGatewayApiHttpMaxStreamDurationSeconds returns the NetworkGatewayApiHttpMaxStreamDurationSeconds field if non-nil, zero value otherwise.
+
+### GetNetworkGatewayApiHttpMaxStreamDurationSecondsOk
+
+`func (o *HelmAdvancedSettings) GetNetworkGatewayApiHttpMaxStreamDurationSecondsOk() (*int32, bool)`
+
+GetNetworkGatewayApiHttpMaxStreamDurationSecondsOk returns a tuple with the NetworkGatewayApiHttpMaxStreamDurationSeconds field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNetworkGatewayApiHttpMaxStreamDurationSeconds
+
+`func (o *HelmAdvancedSettings) SetNetworkGatewayApiHttpMaxStreamDurationSeconds(v int32)`
+
+SetNetworkGatewayApiHttpMaxStreamDurationSeconds sets NetworkGatewayApiHttpMaxStreamDurationSeconds field to given value.
+
+### HasNetworkGatewayApiHttpMaxStreamDurationSeconds
+
+`func (o *HelmAdvancedSettings) HasNetworkGatewayApiHttpMaxStreamDurationSeconds() bool`
+
+HasNetworkGatewayApiHttpMaxStreamDurationSeconds returns a boolean if a field has been set.
+
+### SetNetworkGatewayApiHttpMaxStreamDurationSecondsNil
+
+`func (o *HelmAdvancedSettings) SetNetworkGatewayApiHttpMaxStreamDurationSecondsNil(b bool)`
+
+ SetNetworkGatewayApiHttpMaxStreamDurationSecondsNil sets the value for NetworkGatewayApiHttpMaxStreamDurationSeconds to be an explicit nil
+
+### UnsetNetworkGatewayApiHttpMaxStreamDurationSeconds
+`func (o *HelmAdvancedSettings) UnsetNetworkGatewayApiHttpMaxStreamDurationSeconds()`
+
+UnsetNetworkGatewayApiHttpMaxStreamDurationSeconds ensures that no value is present for NetworkGatewayApiHttpMaxStreamDurationSeconds, not even an explicit nil
 ### GetNetworkGatewayApiRetryNumRetries
 
 `func (o *HelmAdvancedSettings) GetNetworkGatewayApiRetryNumRetries() int32`

@@ -86,6 +86,8 @@ Class | Method | HTTP request | Description
 *AdminAPI* | [**GetPublicServiceVersion**](docs/AdminAPI.md#getpublicserviceversion) | **Get** /engine/serviceVersion | Get a service version
 *AdminAPI* | [**ListUserSignUps**](docs/AdminAPI.md#listusersignups) | **Get** /admin/listUserSignUp | Search user signups
 *AdminAPI* | [**StoreCliDemoDebugLogs**](docs/AdminAPI.md#storeclidemodebuglogs) | **Post** /admin/demoDebugLog | Store CLI demo debug logs
+*AdvancedSettingsAPI* | [**GetClusterAdvancedSettingsDefinitions**](docs/AdvancedSettingsAPI.md#getclusteradvancedsettingsdefinitions) | **Get** /v1/advancedSettings/cluster/definitions | List the definitions of the cluster advanced settings
+*AdvancedSettingsAPI* | [**GetServiceAdvancedSettingsDefinitions**](docs/AdvancedSettingsAPI.md#getserviceadvancedsettingsdefinitions) | **Get** /v1/advancedSettings/service/definitions | List the definitions of the service advanced settings
 *AgentActivityAPI* | [**GetAgentActivity**](docs/AgentActivityAPI.md#getagentactivity) | **Get** /organization/{organizationId}/agentActivity | Get agent activity
 *AgentActivityAPI* | [**GetMyAgentActivity**](docs/AgentActivityAPI.md#getmyagentactivity) | **Get** /organization/{organizationId}/agentActivity/me | Get my agent activity
 *AgenticWorkflowsAPI* | [**CancelAgenticWorkflowDeployment**](docs/AgenticWorkflowsAPI.md#cancelagenticworkflowdeployment) | **Post** /agenticWorkflow/{agenticWorkflowId}/cancelDeployment | Cancel agentic workflow deployment
@@ -722,11 +724,21 @@ Class | Method | HTTP request | Description
  - [APIVariableTypeEnum](docs/APIVariableTypeEnum.md)
  - [AccountInfo](docs/AccountInfo.md)
  - [AccountInfoEditRequest](docs/AccountInfoEditRequest.md)
+ - [AdvancedSettingBooleanTexts](docs/AdvancedSettingBooleanTexts.md)
+ - [AdvancedSettingCategory](docs/AdvancedSettingCategory.md)
  - [AdvancedSettingCertificateSummary](docs/AdvancedSettingCertificateSummary.md)
+ - [AdvancedSettingChoice](docs/AdvancedSettingChoice.md)
+ - [AdvancedSettingCommonNeed](docs/AdvancedSettingCommonNeed.md)
+ - [AdvancedSettingCommonValue](docs/AdvancedSettingCommonValue.md)
  - [AdvancedSettingContext](docs/AdvancedSettingContext.md)
  - [AdvancedSettingContextCertificate](docs/AdvancedSettingContextCertificate.md)
  - [AdvancedSettingContextLastChange](docs/AdvancedSettingContextLastChange.md)
+ - [AdvancedSettingImpact](docs/AdvancedSettingImpact.md)
  - [AdvancedSettingLastChange](docs/AdvancedSettingLastChange.md)
+ - [AdvancedSettingLock](docs/AdvancedSettingLock.md)
+ - [AdvancedSettingRequirement](docs/AdvancedSettingRequirement.md)
+ - [AdvancedSettingSpecialValue](docs/AdvancedSettingSpecialValue.md)
+ - [AdvancedSettingTopic](docs/AdvancedSettingTopic.md)
  - [AdvancedSettingUnmetRequirement](docs/AdvancedSettingUnmetRequirement.md)
  - [AdvancedSettingUnsupportedChoice](docs/AdvancedSettingUnsupportedChoice.md)
  - [AdvancedSettingsConflictProblemResponse](docs/AdvancedSettingsConflictProblemResponse.md)
@@ -974,7 +986,12 @@ Class | Method | HTTP request | Description
  - [CloudflareDnsProviderRequest](docs/CloudflareDnsProviderRequest.md)
  - [CloudflareDnsProviderResponse](docs/CloudflareDnsProviderResponse.md)
  - [Cluster](docs/Cluster.md)
+ - [ClusterAdvancedSettingDefinition](docs/ClusterAdvancedSettingDefinition.md)
+ - [ClusterAdvancedSettingDefinitionBooleanTexts](docs/ClusterAdvancedSettingDefinitionBooleanTexts.md)
+ - [ClusterAdvancedSettingDefinitionLocked](docs/ClusterAdvancedSettingDefinitionLocked.md)
  - [ClusterAdvancedSettings](docs/ClusterAdvancedSettings.md)
+ - [ClusterAdvancedSettingsDefinitionsResponse](docs/ClusterAdvancedSettingsDefinitionsResponse.md)
+ - [ClusterAdvancedSettingsEnvoyCustomCertificate](docs/ClusterAdvancedSettingsEnvoyCustomCertificate.md)
  - [ClusterAnalysisKind](docs/ClusterAnalysisKind.md)
  - [ClusterAnalysisLogResponse](docs/ClusterAnalysisLogResponse.md)
  - [ClusterAnalysisLogResponseList](docs/ClusterAnalysisLogResponseList.md)
@@ -1279,6 +1296,8 @@ Class | Method | HTTP request | Description
  - [EnvironmentVariableOverride](docs/EnvironmentVariableOverride.md)
  - [EnvironmentVariableRequest](docs/EnvironmentVariableRequest.md)
  - [EnvironmentVariableResponseList](docs/EnvironmentVariableResponseList.md)
+ - [EnvoyClientValidationCaCertificate](docs/EnvoyClientValidationCaCertificate.md)
+ - [EnvoyCustomCertificate](docs/EnvoyCustomCertificate.md)
  - [ExistingVariableResponse](docs/ExistingVariableResponse.md)
  - [ExternalSecretAssociatedServiceResponse](docs/ExternalSecretAssociatedServiceResponse.md)
  - [ExternalSecretAssociatedServiceResponseList](docs/ExternalSecretAssociatedServiceResponseList.md)
@@ -1689,6 +1708,8 @@ Class | Method | HTTP request | Description
  - [Service](docs/Service.md)
  - [ServiceActionEnum](docs/ServiceActionEnum.md)
  - [ServiceActionStatusEnum](docs/ServiceActionStatusEnum.md)
+ - [ServiceAdvancedSettingDefinition](docs/ServiceAdvancedSettingDefinition.md)
+ - [ServiceAdvancedSettingsDefinitionsResponse](docs/ServiceAdvancedSettingsDefinitionsResponse.md)
  - [ServiceAnnotationRequest](docs/ServiceAnnotationRequest.md)
  - [ServiceDeploymentRestrictionRequest](docs/ServiceDeploymentRestrictionRequest.md)
  - [ServiceDeploymentRestrictionResponse](docs/ServiceDeploymentRestrictionResponse.md)
