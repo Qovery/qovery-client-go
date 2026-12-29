@@ -3436,12 +3436,19 @@ paths:
             schema:
               $ref: '#/components/schemas/ClusterAdvancedSettings'
       responses:
-        "201":
+        "200":
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ClusterAdvancedSettings'
           description: Updated advanced settings
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClusterAdvancedSettings'
+          description: "Not sent by the API, which answers 200. Kept for backward\
+            \ compatibility."
         "400":
           description: Bad request
         "401":
@@ -17077,12 +17084,19 @@ paths:
             schema:
               $ref: '#/components/schemas/ApplicationAdvancedSettings'
       responses:
-        "201":
+        "200":
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApplicationAdvancedSettings'
           description: Updated advanced settings
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationAdvancedSettings'
+          description: "Not sent by the API, which answers 200. Kept for backward\
+            \ compatibility."
         "400":
           description: Bad request
         "401":
@@ -17457,12 +17471,19 @@ paths:
             schema:
               $ref: '#/components/schemas/ContainerAdvancedSettings'
       responses:
-        "201":
+        "200":
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ContainerAdvancedSettings'
           description: Updated advanced settings
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContainerAdvancedSettings'
+          description: "Not sent by the API, which answers 200. Kept for backward\
+            \ compatibility."
         "400":
           description: Bad request
         "401":
@@ -20052,12 +20073,19 @@ paths:
             schema:
               $ref: '#/components/schemas/HelmAdvancedSettings'
       responses:
-        "201":
+        "200":
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/HelmAdvancedSettings'
           description: Updated advanced settings
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HelmAdvancedSettings'
+          description: "Not sent by the API, which answers 200. Kept for backward\
+            \ compatibility."
         "400":
           description: Bad request
         "401":
@@ -21439,12 +21467,19 @@ paths:
             schema:
               $ref: '#/components/schemas/JobAdvancedSettings'
       responses:
-        "201":
+        "200":
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/JobAdvancedSettings'
           description: Updated advanced settings
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobAdvancedSettings'
+          description: "Not sent by the API, which answers 200. Kept for backward\
+            \ compatibility."
         "400":
           description: Bad request
         "401":
@@ -25802,12 +25837,19 @@ paths:
             schema:
               $ref: '#/components/schemas/TerraformAdvancedSettings'
       responses:
-        "201":
+        "200":
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/TerraformAdvancedSettings'
           description: Updated advanced settings
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TerraformAdvancedSettings'
+          description: "Not sent by the API, which answers 200. Kept for backward\
+            \ compatibility."
         "400":
           description: Bad request
         "401":
