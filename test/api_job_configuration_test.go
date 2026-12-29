@@ -50,4 +50,19 @@ func Test_qovery_JobConfigurationAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test JobConfigurationAPIService GetJobAdvancedSettingsContext", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		var organizationId string
+		var jobId string
+
+		resp, httpRes, err := apiClient.JobConfigurationAPI.GetJobAdvancedSettingsContext(context.Background(), organizationId, jobId).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 }

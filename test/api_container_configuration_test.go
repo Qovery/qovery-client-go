@@ -64,6 +64,21 @@ func Test_qovery_ContainerConfigurationAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test ContainerConfigurationAPIService GetContainerAdvancedSettingsContext", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		var organizationId string
+		var containerId string
+
+		resp, httpRes, err := apiClient.ContainerConfigurationAPI.GetContainerAdvancedSettingsContext(context.Background(), organizationId, containerId).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test ContainerConfigurationAPIService GetContainerNetwork", func(t *testing.T) {
 
 		t.Skip("skip test") // remove to run test

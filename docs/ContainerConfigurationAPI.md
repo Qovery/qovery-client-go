@@ -7,6 +7,7 @@ Method | HTTP request | Description
 [**EditContainerAdvancedSettings**](ContainerConfigurationAPI.md#EditContainerAdvancedSettings) | **Put** /container/{containerId}/advancedSettings | Edit advanced settings
 [**EditContainerNetwork**](ContainerConfigurationAPI.md#EditContainerNetwork) | **Put** /container/{containerId}/network | Edit Container Network
 [**GetContainerAdvancedSettings**](ContainerConfigurationAPI.md#GetContainerAdvancedSettings) | **Get** /container/{containerId}/advancedSettings | Get advanced settings
+[**GetContainerAdvancedSettingsContext**](ContainerConfigurationAPI.md#GetContainerAdvancedSettingsContext) | **Get** /v1/organization/{organizationId}/container/{containerId}/advancedSettings/context | Get advanced settings context
 [**GetContainerNetwork**](ContainerConfigurationAPI.md#GetContainerNetwork) | **Get** /container/{containerId}/network | Get Container Network information
 
 
@@ -210,6 +211,79 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**ContainerAdvancedSettings**](ContainerAdvancedSettings.md)
+
+### Authorization
+
+[ApiKeyAuth](../README.md#ApiKeyAuth), [bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## GetContainerAdvancedSettingsContext
+
+> AdvancedSettingsContextResponse GetContainerAdvancedSettingsContext(ctx, organizationId, containerId).Execute()
+
+Get advanced settings context
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/qovery/qovery-client-go"
+)
+
+func main() {
+	organizationId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Organization ID
+	containerId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Container ID
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.ContainerConfigurationAPI.GetContainerAdvancedSettingsContext(context.Background(), organizationId, containerId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ContainerConfigurationAPI.GetContainerAdvancedSettingsContext``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetContainerAdvancedSettingsContext`: AdvancedSettingsContextResponse
+	fmt.Fprintf(os.Stdout, "Response from `ContainerConfigurationAPI.GetContainerAdvancedSettingsContext`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**organizationId** | **string** | Organization ID | 
+**containerId** | **string** | Container ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetContainerAdvancedSettingsContextRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+
+### Return type
+
+[**AdvancedSettingsContextResponse**](AdvancedSettingsContextResponse.md)
 
 ### Authorization
 

@@ -50,4 +50,19 @@ func Test_qovery_TerraformConfigurationAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test TerraformConfigurationAPIService GetTerraformAdvancedSettingsContext", func(t *testing.T) {
+
+		t.Skip("skip test") // remove to run test
+
+		var organizationId string
+		var terraformId string
+
+		resp, httpRes, err := apiClient.TerraformConfigurationAPI.GetTerraformAdvancedSettingsContext(context.Background(), organizationId, terraformId).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 }

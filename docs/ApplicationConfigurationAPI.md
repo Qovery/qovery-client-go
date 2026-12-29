@@ -7,6 +7,7 @@ Method | HTTP request | Description
 [**EditAdvancedSettings**](ApplicationConfigurationAPI.md#EditAdvancedSettings) | **Put** /application/{applicationId}/advancedSettings | Edit advanced settings
 [**EditApplicationNetwork**](ApplicationConfigurationAPI.md#EditApplicationNetwork) | **Put** /application/{applicationId}/network | Edit Application Network
 [**GetAdvancedSettings**](ApplicationConfigurationAPI.md#GetAdvancedSettings) | **Get** /application/{applicationId}/advancedSettings | Get advanced settings
+[**GetApplicationAdvancedSettingsContext**](ApplicationConfigurationAPI.md#GetApplicationAdvancedSettingsContext) | **Get** /v1/organization/{organizationId}/application/{applicationId}/advancedSettings/context | Get advanced settings context
 [**GetApplicationNetwork**](ApplicationConfigurationAPI.md#GetApplicationNetwork) | **Get** /application/{applicationId}/network | Get Application Network information
 
 
@@ -210,6 +211,79 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**ApplicationAdvancedSettings**](ApplicationAdvancedSettings.md)
+
+### Authorization
+
+[ApiKeyAuth](../README.md#ApiKeyAuth), [bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## GetApplicationAdvancedSettingsContext
+
+> AdvancedSettingsContextResponse GetApplicationAdvancedSettingsContext(ctx, organizationId, applicationId).Execute()
+
+Get advanced settings context
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/qovery/qovery-client-go"
+)
+
+func main() {
+	organizationId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Organization ID
+	applicationId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Application ID
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.ApplicationConfigurationAPI.GetApplicationAdvancedSettingsContext(context.Background(), organizationId, applicationId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ApplicationConfigurationAPI.GetApplicationAdvancedSettingsContext``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetApplicationAdvancedSettingsContext`: AdvancedSettingsContextResponse
+	fmt.Fprintf(os.Stdout, "Response from `ApplicationConfigurationAPI.GetApplicationAdvancedSettingsContext`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**organizationId** | **string** | Organization ID | 
+**applicationId** | **string** | Application ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetApplicationAdvancedSettingsContextRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+
+### Return type
+
+[**AdvancedSettingsContextResponse**](AdvancedSettingsContextResponse.md)
 
 ### Authorization
 

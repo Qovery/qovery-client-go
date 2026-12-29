@@ -17,6 +17,7 @@ Method | HTTP request | Description
 [**EditClusterNodePool**](ClustersAPI.md#EditClusterNodePool) | **Put** /organization/{organizationId}/cluster/{clusterId}/nodePool/{nodePoolName} | Edit a custom node pool
 [**EditRoutingTable**](ClustersAPI.md#EditRoutingTable) | **Put** /organization/{organizationId}/cluster/{clusterId}/routingTable | Edit routing table
 [**GetClusterAdvancedSettings**](ClustersAPI.md#GetClusterAdvancedSettings) | **Get** /organization/{organizationId}/cluster/{clusterId}/advancedSettings | Get advanced settings
+[**GetClusterAdvancedSettingsContext**](ClustersAPI.md#GetClusterAdvancedSettingsContext) | **Get** /v1/organization/{organizationId}/cluster/{clusterId}/advancedSettings/context | Get advanced settings context
 [**GetClusterAnalysis**](ClustersAPI.md#GetClusterAnalysis) | **Get** /clusters/{clusterId}/analysis/{analysisId} | Get cluster analysis
 [**GetClusterDnsProvider**](ClustersAPI.md#GetClusterDnsProvider) | **Get** /cluster/{clusterId}/dnsProvider | Get cluster DNS provider
 [**GetClusterKubeconfig**](ClustersAPI.md#GetClusterKubeconfig) | **Get** /organization/{organizationId}/cluster/{clusterId}/kubeconfig | Get cluster kubeconfig
@@ -992,6 +993,79 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**ClusterAdvancedSettings**](ClusterAdvancedSettings.md)
+
+### Authorization
+
+[ApiKeyAuth](../README.md#ApiKeyAuth), [bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## GetClusterAdvancedSettingsContext
+
+> AdvancedSettingsContextResponse GetClusterAdvancedSettingsContext(ctx, organizationId, clusterId).Execute()
+
+Get advanced settings context
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/qovery/qovery-client-go"
+)
+
+func main() {
+	organizationId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Organization ID
+	clusterId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Cluster ID
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.ClustersAPI.GetClusterAdvancedSettingsContext(context.Background(), organizationId, clusterId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ClustersAPI.GetClusterAdvancedSettingsContext``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetClusterAdvancedSettingsContext`: AdvancedSettingsContextResponse
+	fmt.Fprintf(os.Stdout, "Response from `ClustersAPI.GetClusterAdvancedSettingsContext`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**organizationId** | **string** | Organization ID | 
+**clusterId** | **string** | Cluster ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetClusterAdvancedSettingsContextRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+
+### Return type
+
+[**AdvancedSettingsContextResponse**](AdvancedSettingsContextResponse.md)
 
 ### Authorization
 
