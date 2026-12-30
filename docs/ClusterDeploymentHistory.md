@@ -9,7 +9,7 @@ Name | Type | Description | Notes
 **Status** | [**StateEnum**](StateEnum.md) |  | 
 **ActionStatus** | [**DeploymentHistoryActionStatus**](DeploymentHistoryActionStatus.md) |  | 
 **TriggerAction** | [**DeploymentHistoryTriggerAction**](DeploymentHistoryTriggerAction.md) |  | 
-**Operation** | **string** | OPERATOR_UPDATE for a Qovery Operator update, CLUSTER for any other cluster deployment, stop, or delete. Deployments recorded before this field existed read as CLUSTER. | 
+**Operation** | **string** | OPERATOR_UPDATE for a Qovery Operator update, KUBERNETES_UPGRADE for a run of a Kubernetes upgrade of an on-premise cluster (see &#x60;GET /cluster/{clusterId}/kubernetesUpgradeStatus&#x60;), CLUSTER for any other cluster deployment, stop, or delete. Deployments recorded before this field existed read as CLUSTER. | 
 **IsDryRun** | **bool** |  | 
 **Reason** | **string** |  | 
 **TotalDuration** | Pointer to **NullableString** |  | [optional] 

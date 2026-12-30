@@ -440,6 +440,7 @@ docs/ClusterEksAnywhereGitRepository.md
 docs/ClusterEnvironmentResponse.md
 docs/ClusterEnvironmentResponseList.md
 docs/ClusterEnvironmentServiceResponse.md
+docs/ClusterEtcdSnapshot.md
 docs/ClusterFailureContextResponse.md
 docs/ClusterFeatureAwsExistingVpc.md
 docs/ClusterFeatureAwsExistingVpcResponse.md
@@ -472,6 +473,7 @@ docs/ClusterInstanceTypeResponseList.md
 docs/ClusterInstanceTypeResponseListResultsInner.md
 docs/ClusterKarpenterPrivateSubnetIdsPutRequest.md
 docs/ClusterKeda.md
+docs/ClusterKubernetesUpgradeStatusResponse.md
 docs/ClusterLabelsGroup.md
 docs/ClusterLock.md
 docs/ClusterLockList.md
@@ -926,6 +928,7 @@ docs/KedaTriggerAuthenticationRequest.md
 docs/KedaTriggerAuthenticationResponse.md
 docs/KedaTriggerAuthenticationResponseList.md
 docs/Key.md
+docs/KubernetesDistributionEnum.md
 docs/KubernetesEnum.md
 docs/KubernetesMetadata.md
 docs/KubernetesSelector.md
@@ -933,6 +936,12 @@ docs/KubernetesService.md
 docs/KubernetesServicePort.md
 docs/KubernetesServiceResponseList.md
 docs/KubernetesServiceSpec.md
+docs/KubernetesUpgrade.md
+docs/KubernetesUpgradeAvailabilityReasonEnum.md
+docs/KubernetesUpgradeNode.md
+docs/KubernetesUpgradeNodeStateEnum.md
+docs/KubernetesUpgradeStateEnum.md
+docs/KubernetesUpgradeStopReasonEnum.md
 docs/LLMProvidersAPI.md
 docs/Label.md
 docs/LabelsGroupAssociatedItemType.md
@@ -1683,6 +1692,7 @@ model_cluster_eks_anywhere_git_repository.go
 model_cluster_environment_response.go
 model_cluster_environment_response_list.go
 model_cluster_environment_service_response.go
+model_cluster_etcd_snapshot.go
 model_cluster_failure_context_response.go
 model_cluster_feature_aws_existing_vpc.go
 model_cluster_feature_aws_existing_vpc_response.go
@@ -1715,6 +1725,7 @@ model_cluster_instance_type_response_list.go
 model_cluster_instance_type_response_list_results_inner.go
 model_cluster_karpenter_private_subnet_ids_put_request.go
 model_cluster_keda.go
+model_cluster_kubernetes_upgrade_status_response.go
 model_cluster_labels_group.go
 model_cluster_lock.go
 model_cluster_lock_list.go
@@ -2119,6 +2130,7 @@ model_keda_trigger_authentication_request.go
 model_keda_trigger_authentication_response.go
 model_keda_trigger_authentication_response_list.go
 model_key.go
+model_kubernetes_distribution_enum.go
 model_kubernetes_enum.go
 model_kubernetes_metadata.go
 model_kubernetes_selector.go
@@ -2126,6 +2138,12 @@ model_kubernetes_service.go
 model_kubernetes_service_port.go
 model_kubernetes_service_response_list.go
 model_kubernetes_service_spec.go
+model_kubernetes_upgrade.go
+model_kubernetes_upgrade_availability_reason_enum.go
+model_kubernetes_upgrade_node.go
+model_kubernetes_upgrade_node_state_enum.go
+model_kubernetes_upgrade_state_enum.go
+model_kubernetes_upgrade_stop_reason_enum.go
 model_label.go
 model_labels_group_associated_item_type.go
 model_lifecycle_job_response.go

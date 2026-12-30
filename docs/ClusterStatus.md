@@ -7,7 +7,7 @@ Name | Type | Description | Notes
 **ClusterId** | **string** |  | 
 **Status** | [**ClusterStateEnum**](ClusterStateEnum.md) |  | 
 **IsDeployed** | **bool** |  | 
-**NextK8sAvailableVersion** | Pointer to **NullableString** |  | [optional] 
+**NextK8sAvailableVersion** | Pointer to **NullableString** | Next Kubernetes version &#x60;POST /cluster/{clusterId}/upgrade&#x60; upgrades the cluster to. Null when there is none. Also set for on-premise RKE2 clusters eligible for an upgrade, whose full target version is &#x60;next_version&#x60; in &#x60;GET /cluster/{clusterId}/kubernetesUpgradeStatus&#x60;. | [optional] 
 **LastExecutionId** | Pointer to **NullableString** |  | [optional] 
 **ClusterLock** | Pointer to [**NullableClusterLock**](ClusterLock.md) |  | [optional] 
 **LastDeploymentDate** | Pointer to **NullableTime** |  | [optional] 

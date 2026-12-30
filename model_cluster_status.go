@@ -22,9 +22,10 @@ var _ MappedNullable = &ClusterStatus{}
 
 // ClusterStatus struct for ClusterStatus
 type ClusterStatus struct {
-	ClusterId               string                `json:"cluster_id"`
-	Status                  ClusterStateEnum      `json:"status"`
-	IsDeployed              bool                  `json:"is_deployed"`
+	ClusterId  string           `json:"cluster_id"`
+	Status     ClusterStateEnum `json:"status"`
+	IsDeployed bool             `json:"is_deployed"`
+	// Next Kubernetes version `POST /cluster/{clusterId}/upgrade` upgrades the cluster to. Null when there is none. Also set for on-premise RKE2 clusters eligible for an upgrade, whose full target version is `next_version` in `GET /cluster/{clusterId}/kubernetesUpgradeStatus`.
 	NextK8sAvailableVersion NullableString        `json:"next_k8s_available_version,omitempty"`
 	LastExecutionId         NullableString        `json:"last_execution_id,omitempty"`
 	ClusterLock             NullableClusterLock   `json:"cluster_lock,omitempty"`

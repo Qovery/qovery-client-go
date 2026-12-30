@@ -2594,6 +2594,140 @@ func (a *ClustersAPIService) GetClusterKubernetesEventsExecute(r ApiGetClusterKu
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+type ApiGetClusterKubernetesUpgradeStatusRequest struct {
+	ctx        context.Context
+	ApiService *ClustersAPIService
+	clusterId  string
+}
+
+func (r ApiGetClusterKubernetesUpgradeStatusRequest) Execute() (*ClusterKubernetesUpgradeStatusResponse, *http.Response, error) {
+	return r.ApiService.GetClusterKubernetesUpgradeStatusExecute(r)
+}
+
+/*
+GetClusterKubernetesUpgradeStatus Get the Kubernetes upgrade status of a cluster
+
+What Qovery observes on an on-premise cluster's nodes: the Kubernetes distribution and
+version, the latest etcd snapshots RKE2 recorded, whether `POST /cluster/{clusterId}/upgrade`
+can upgrade the cluster now (and why not), and the cluster's latest upgrade, node by node.
+Qovery refreshes what it observes about every 10 minutes, without a deployment. Every cluster
+answers: on a cluster Qovery doesn't observe, `distribution` is `NOT_REPORTED`. The response
+holds no node address, annotation, S3 bucket, endpoint or credential. Requires VIEWER role.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param clusterId Cluster ID
+	@return ApiGetClusterKubernetesUpgradeStatusRequest
+*/
+func (a *ClustersAPIService) GetClusterKubernetesUpgradeStatus(ctx context.Context, clusterId string) ApiGetClusterKubernetesUpgradeStatusRequest {
+	return ApiGetClusterKubernetesUpgradeStatusRequest{
+		ApiService: a,
+		ctx:        ctx,
+		clusterId:  clusterId,
+	}
+}
+
+// Execute executes the request
+//
+//	@return ClusterKubernetesUpgradeStatusResponse
+func (a *ClustersAPIService) GetClusterKubernetesUpgradeStatusExecute(r ApiGetClusterKubernetesUpgradeStatusRequest) (*ClusterKubernetesUpgradeStatusResponse, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodGet
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *ClusterKubernetesUpgradeStatusResponse
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ClustersAPIService.GetClusterKubernetesUpgradeStatus")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/cluster/{clusterId}/kubernetesUpgradeStatus"
+	localVarPath = strings.Replace(localVarPath, "{"+"clusterId"+"}", url.PathEscape(parameterValueToString(r.clusterId, "clusterId")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["ApiKeyAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Authorization"] = key
+			}
+		}
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v ForbiddenErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 type ApiGetClusterLogsRequest struct {
 	ctx        context.Context
 	ApiService *ClustersAPIService
@@ -6437,6 +6571,28 @@ func (r ApiUpgradeClusterRequest) Execute() (*ClusterStatus, *http.Response, err
 UpgradeCluster Upgrade a cluster
 
 allows to upgrade a cluster to next available kubernetes version
+
+On an on-premise cluster attached to the Qovery Operator (`is_catalog_managed` true), in an
+organization where Kubernetes upgrades from Qovery are enabled, this call upgrades RKE2
+clusters only, when `GET /cluster/{clusterId}/kubernetesUpgradeStatus` says `available`, to
+its `next_version`. Otherwise it answers 400 with that endpoint's `reason_message`. Every other
+cluster, an on-premise one with `is_catalog_managed` false included, keeps the behaviour
+above. On a cluster the new behaviour covers:
+  - Before each run that upgrades a node, Qovery takes an etcd snapshot to the customer's own S3
+    bucket, the one set with etcd-s3 in the cluster's RKE2 configuration, and refuses to start
+    when it can't prove the snapshot is there. Qovery never holds the bucket's credentials.
+  - It upgrades one node at a time, control plane nodes first, then workers, and stops when a
+    node doesn't come back, leaving that node cordoned.
+  - A paused upgrade, whose run ran out of time, continues by itself.
+  - The same call resumes a stopped or paused upgrade, or one whose run Qovery lost contact with,
+    to that upgrade's own target version.
+  - Qovery never restores a snapshot or downgrades a node: a restore from the snapshot is done by
+    hand.
+  - The cluster needs at least 3 etcd members, and every control plane node must also run etcd:
+    a node that runs only etcd, or only the control plane, makes the upgrade unavailable.
+
+Progress shows node by node in `GET /cluster/{clusterId}/kubernetesUpgradeStatus`. Requires
+ADMIN role.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param clusterId Cluster ID

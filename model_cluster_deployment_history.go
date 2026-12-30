@@ -26,7 +26,7 @@ type ClusterDeploymentHistory struct {
 	Status        StateEnum                            `json:"status"`
 	ActionStatus  DeploymentHistoryActionStatus        `json:"action_status"`
 	TriggerAction DeploymentHistoryTriggerAction       `json:"trigger_action"`
-	// OPERATOR_UPDATE for a Qovery Operator update, CLUSTER for any other cluster deployment, stop, or delete. Deployments recorded before this field existed read as CLUSTER.
+	// OPERATOR_UPDATE for a Qovery Operator update, KUBERNETES_UPGRADE for a run of a Kubernetes upgrade of an on-premise cluster (see `GET /cluster/{clusterId}/kubernetesUpgradeStatus`), CLUSTER for any other cluster deployment, stop, or delete. Deployments recorded before this field existed read as CLUSTER.
 	Operation            string         `json:"operation"`
 	IsDryRun             bool           `json:"is_dry_run"`
 	Reason               string         `json:"reason"`

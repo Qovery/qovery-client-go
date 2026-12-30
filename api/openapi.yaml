@@ -8828,7 +8828,30 @@ paths:
       - ArgoCD
   /cluster/{clusterId}/upgrade:
     post:
-      description: allows to upgrade a cluster to next available kubernetes version
+      description: |
+        allows to upgrade a cluster to next available kubernetes version
+
+        On an on-premise cluster attached to the Qovery Operator (`is_catalog_managed` true), in an
+        organization where Kubernetes upgrades from Qovery are enabled, this call upgrades RKE2
+        clusters only, when `GET /cluster/{clusterId}/kubernetesUpgradeStatus` says `available`, to
+        its `next_version`. Otherwise it answers 400 with that endpoint's `reason_message`. Every other
+        cluster, an on-premise one with `is_catalog_managed` false included, keeps the behaviour
+        above. On a cluster the new behaviour covers:
+        * Before each run that upgrades a node, Qovery takes an etcd snapshot to the customer's own S3
+          bucket, the one set with etcd-s3 in the cluster's RKE2 configuration, and refuses to start
+          when it can't prove the snapshot is there. Qovery never holds the bucket's credentials.
+        * It upgrades one node at a time, control plane nodes first, then workers, and stops when a
+          node doesn't come back, leaving that node cordoned.
+        * A paused upgrade, whose run ran out of time, continues by itself.
+        * The same call resumes a stopped or paused upgrade, or one whose run Qovery lost contact with,
+          to that upgrade's own target version.
+        * Qovery never restores a snapshot or downgrades a node: a restore from the snapshot is done by
+          hand.
+        * The cluster needs at least 3 etcd members, and every control plane node must also run etcd:
+          a node that runs only etcd, or only the control plane, makes the upgrade unavailable.
+
+        Progress shows node by node in `GET /cluster/{clusterId}/kubernetesUpgradeStatus`. Requires
+        ADMIN role.
       operationId: upgradeCluster
       parameters:
       - description: Cluster ID
@@ -8862,6 +8885,50 @@ paths:
         "404":
           description: Resource not found
       summary: Upgrade a cluster
+      tags:
+      - Clusters
+  /cluster/{clusterId}/kubernetesUpgradeStatus:
+    get:
+      description: |
+        What Qovery observes on an on-premise cluster's nodes: the Kubernetes distribution and
+        version, the latest etcd snapshots RKE2 recorded, whether `POST /cluster/{clusterId}/upgrade`
+        can upgrade the cluster now (and why not), and the cluster's latest upgrade, node by node.
+        Qovery refreshes what it observes about every 10 minutes, without a deployment. Every cluster
+        answers: on a cluster Qovery doesn't observe, `distribution` is `NOT_REPORTED`. The response
+        holds no node address, annotation, S3 bucket, endpoint or credential. Requires VIEWER role.
+      operationId: getClusterKubernetesUpgradeStatus
+      parameters:
+      - description: Cluster ID
+        explode: false
+        in: path
+        name: clusterId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClusterKubernetesUpgradeStatusResponse'
+          description: Kubernetes upgrade status of the cluster
+        "400":
+          description: Bad request
+        "401":
+          description: Access token is missing or invalid
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenErrorResponse'
+          description: Access forbidden. The body is optional. A request made with
+            an API or policy token from an address outside the token's `allowed_cidrs`
+            gets a JSON body with `error` set to `IP_NOT_ALLOWED`.
+        "404":
+          description: Resource not found
+      summary: Get the Kubernetes upgrade status of a cluster
       tags:
       - Clusters
   /organization/{organizationId}/cluster/{clusterId}/karpenterPrivateSubnetIds:
@@ -41246,12 +41313,15 @@ components:
         trigger_action:
           $ref: '#/components/schemas/DeploymentHistoryTriggerAction'
         operation:
-          description: "OPERATOR_UPDATE for a Qovery Operator update, CLUSTER for\
-            \ any other cluster deployment, stop, or delete. Deployments recorded\
-            \ before this field existed read as CLUSTER."
+          description: "OPERATOR_UPDATE for a Qovery Operator update, KUBERNETES_UPGRADE\
+            \ for a run of a Kubernetes upgrade of an on-premise cluster (see `GET\
+            \ /cluster/{clusterId}/kubernetesUpgradeStatus`), CLUSTER for any other\
+            \ cluster deployment, stop, or delete. Deployments recorded before this\
+            \ field existed read as CLUSTER."
           enum:
           - CLUSTER
           - OPERATOR_UPDATE
+          - KUBERNETES_UPGRADE
           type: string
         is_dry_run:
           type: boolean
@@ -41402,6 +41472,10 @@ components:
         is_deployed:
           type: boolean
         next_k8s_available_version:
+          description: "Next Kubernetes version `POST /cluster/{clusterId}/upgrade`\
+            \ upgrades the cluster to. Null when there is none. Also set for on-premise\
+            \ RKE2 clusters eligible for an upgrade, whose full target version is\
+            \ `next_version` in `GET /cluster/{clusterId}/kubernetesUpgradeStatus`."
           example: "1.28"
           nullable: true
           type: string
@@ -41456,6 +41530,355 @@ components:
             $ref: '#/components/schemas/ClusterStatus'
           type: array
       type: object
+    ClusterKubernetesUpgradeStatusResponse:
+      description: "What Qovery observes on an on-premise cluster's nodes, whether\
+        \ it can upgrade the cluster now, and the cluster's latest upgrade. `last_successful_s3_snapshot`\
+        \ is the newest etcd snapshot stored on S3, ready to use, not empty and with\
+        \ no error; `last_snapshot` the newest one RKE2 recorded, on S3 or on a node,\
+        \ whatever its outcome. Each is null when there is none. `current_upgrade`\
+        \ is the cluster's latest upgrade from Qovery, whatever its state, null when\
+        \ Qovery never upgraded this cluster."
+      example:
+        observed_version: v1.35.12+rke2r1
+        reason: AVAILABLE
+        last_snapshot: ""
+        reported_at: 2026-12-29T10:00:00Z
+        reason_message: "No etcd snapshot of this cluster is stored on S3. Set etcd-s3\
+          \ in the RKE2 configuration of your control plane nodes, then try again."
+        available: true
+        current_upgrade: ""
+        last_successful_s3_snapshot: ""
+        distribution: RKE2
+        next_version: v1.36.8+rke2r1
+      properties:
+        distribution:
+          $ref: '#/components/schemas/KubernetesDistributionEnum'
+        observed_version:
+          description: "Kubernetes version the cluster's nodes report, the lowest\
+            \ one when they differ. Null until Qovery has a report of the cluster's\
+            \ nodes, or when `distribution` is `UNSUPPORTED`."
+          example: v1.35.12+rke2r1
+          nullable: true
+          type: string
+        reported_at:
+          description: "When Qovery last received the report of the cluster's nodes\
+            \ and etcd snapshots, refreshed about every 10 minutes. Null when it never\
+            \ did."
+          example: 2026-12-29T10:00:00Z
+          format: date-time
+          nullable: true
+          type: string
+        last_successful_s3_snapshot:
+          allOf:
+          - $ref: '#/components/schemas/ClusterEtcdSnapshot'
+          nullable: true
+        last_snapshot:
+          allOf:
+          - $ref: '#/components/schemas/ClusterEtcdSnapshot'
+          nullable: true
+        available:
+          description: "True when `POST /cluster/{clusterId}/upgrade` starts or resumes\
+            \ an upgrade of this cluster now, to `next_version`."
+          type: boolean
+        reason:
+          $ref: '#/components/schemas/KubernetesUpgradeAvailabilityReasonEnum'
+        reason_message:
+          description: "A message for people: what `reason` means for this cluster\
+            \ and what to do. May be null when `available` is true."
+          example: "No etcd snapshot of this cluster is stored on S3. Set etcd-s3\
+            \ in the RKE2 configuration of your control plane nodes, then try again."
+          nullable: true
+          type: string
+        next_version:
+          description: "Full RKE2 version an upgrade goes to: the release Qovery offers\
+            \ for the next Kubernetes minor version or, when the call resumes `current_upgrade`,\
+            \ that upgrade's own `target_version`. Null when `available` is false."
+          example: v1.36.8+rke2r1
+          nullable: true
+          type: string
+        current_upgrade:
+          allOf:
+          - $ref: '#/components/schemas/KubernetesUpgrade'
+          nullable: true
+      required:
+      - available
+      - distribution
+      - reason
+      type: object
+    KubernetesDistributionEnum:
+      description: |
+        Kubernetes distribution Qovery observes on a cluster's nodes.
+        * `RKE2`: every node reports an RKE2 Kubernetes version, such as `v1.36.8+rke2r1`.
+        * `UNSUPPORTED`: at least one node runs another distribution, such as k3s or kubeadm.
+        * `NOT_REPORTED`: Qovery has no report of the cluster's nodes: the cluster's Qovery components predate the report, or haven't answered yet. A cluster Qovery doesn't observe, such as a Qovery-managed one, reads `NOT_REPORTED` too.
+      enum:
+      - RKE2
+      - UNSUPPORTED
+      - NOT_REPORTED
+      type: string
+    KubernetesUpgradeAvailabilityReasonEnum:
+      description: |
+        Whether `POST /cluster/{clusterId}/upgrade` can upgrade the cluster now and, if not, why. One reason, even when several apply.
+        * `AVAILABLE`: the call upgrades the cluster to `next_version`, or resumes `current_upgrade` to its own target.
+        * `NOT_ENABLED`: Kubernetes upgrades from Qovery aren't enabled for the cluster's organization.
+        * `NOT_REPORTED`: Qovery hasn't received the cluster's node versions yet. Update the cluster's Qovery components.
+        * `UNSUPPORTED_DISTRIBUTION`: the cluster's nodes don't all run RKE2. Qovery upgrades RKE2 clusters only.
+        * `RANCHER_MANAGED`: Rancher manages the cluster. Upgrade Kubernetes from Rancher.
+        * `UNSUPPORTED_CONTROL_PLANE_LAYOUT`: a node runs only etcd, or only the control plane. Qovery upgrades clusters whose control plane nodes all run etcd too.
+        * `TOO_FEW_ETCD_MEMBERS`: the cluster has fewer than 3 etcd members. Qovery upgrades one control plane node at a time and needs at least 3 healthy members to keep etcd's quorum; it checks their health again when a run starts.
+        * `MIXED_VERSIONS`: the nodes run different Kubernetes minor versions, and no upgrade Qovery can resume explains them.
+        * `NO_S3_SNAPSHOT`: no successful etcd snapshot of the cluster is stored on S3. Set etcd-s3 in the RKE2 configuration of the control plane nodes.
+        * `FOREIGN_UPGRADE_PLAN`: another tool is upgrading RKE2 on the cluster: a system-upgrade-controller Plan runs an RKE2 upgrade image, or is applying.
+        * `UPGRADE_RUNNING`: an upgrade run is in progress, shown in `current_upgrade`.
+        * `LATEST`: Qovery offers no newer Kubernetes version for the cluster yet.
+      enum:
+      - AVAILABLE
+      - NOT_ENABLED
+      - NOT_REPORTED
+      - UNSUPPORTED_DISTRIBUTION
+      - RANCHER_MANAGED
+      - UNSUPPORTED_CONTROL_PLANE_LAYOUT
+      - TOO_FEW_ETCD_MEMBERS
+      - MIXED_VERSIONS
+      - NO_S3_SNAPSHOT
+      - FOREIGN_UPGRADE_PLAN
+      - UPGRADE_RUNNING
+      - LATEST
+      type: string
+    ClusterEtcdSnapshot:
+      description: "An etcd snapshot as RKE2 records it on the cluster. Only these\
+        \ fields are exposed: never the snapshot's location, bucket, endpoint, size\
+        \ or error text."
+      properties:
+        name:
+          description: "RKE2's name for the snapshot. One Qovery took before an upgrade\
+            \ run starts with `qovery-` and a UUID Qovery draws for that run, then\
+            \ RKE2 appends the node name and a Unix time: `qovery-<uuid>-<node>-<unix\
+            \ time>`. One of RKE2's scheduled snapshots is named `etcd-snapshot-<node>-<unix\
+            \ time>` by default."
+          example: etcd-snapshot-control-plane-1-1767002400
+          type: string
+        taken_at:
+          description: When etcd took the snapshot. Null when RKE2 recorded no time.
+          example: 2026-12-29T10:00:00Z
+          format: date-time
+          nullable: true
+          type: string
+        storage:
+          description: "Where RKE2 stored the snapshot. S3 for the S3 bucket set with\
+            \ etcd-s3 in the cluster's RKE2 configuration, LOCAL for the disk of the\
+            \ control plane node that took it."
+          enum:
+          - S3
+          - LOCAL
+          type: string
+        ready:
+          description: True when RKE2 marks the snapshot ready to restore.
+          type: boolean
+        failed:
+          description: True when RKE2 recorded an error for the snapshot. The error
+            text is not exposed.
+          type: boolean
+      type: object
+    KubernetesUpgrade:
+      description: "A Kubernetes upgrade of an on-premise cluster, from `source_version`\
+        \ to `target_version`. An upgrade can take several runs: a resume, or Qovery\
+        \ continuing a paused upgrade by itself, is a new run of the same upgrade.\
+        \ `pre_upgrade_snapshot` is the etcd snapshot Qovery took and proved on S3\
+        \ before the upgrade's latest run upgraded a node: the restore point, which\
+        \ Qovery never restores. It is null until one is proved."
+      properties:
+        id:
+          description: "Identifier of the upgrade, the same across all its runs."
+          format: uuid
+          type: string
+        state:
+          $ref: '#/components/schemas/KubernetesUpgradeStateEnum'
+        source_version:
+          description: Kubernetes version every node ran when the upgrade started.
+          example: v1.35.12+rke2r1
+          type: string
+        target_version:
+          description: Kubernetes version the upgrade installs. A resume always goes
+            to this version.
+          example: v1.36.8+rke2r1
+          type: string
+        started_at:
+          description: When the upgrade's first run started.
+          example: 2026-12-29T10:00:00Z
+          format: date-time
+          type: string
+        finished_at:
+          description: When the upgrade's last run ended. Null while a run is in progress.
+          example: 2026-12-29T10:40:00Z
+          format: date-time
+          nullable: true
+          type: string
+        stop_reason:
+          allOf:
+          - $ref: '#/components/schemas/KubernetesUpgradeStopReasonEnum'
+          description: "Why the upgrade stopped, or why Qovery no longer continues\
+            \ it by itself. Null otherwise."
+          nullable: true
+        stop_message:
+          description: "A message for people, Qovery's own text: what stopped the\
+            \ upgrade and what to do. Never a pod or Job log, or an error text from\
+            \ RKE2. Null when `stop_reason` is null."
+          example: Qovery lost contact with the upgrade run. Some nodes may have changed.
+            Resume to check every node and go on.
+          nullable: true
+          type: string
+        stopped_node:
+          description: "Name of the node the last run stopped at. It stays cordoned\
+            \ when the run had cordoned it; when a check refused to release it, or\
+            \ when the add-ons didn't settle after it came back, Qovery left it as\
+            \ it was. Null unless `state` is `STOPPED_AT_NODE`."
+          example: control-plane-2
+          nullable: true
+          type: string
+        pre_upgrade_snapshot:
+          allOf:
+          - $ref: '#/components/schemas/ClusterEtcdSnapshot'
+          nullable: true
+        nodes:
+          description: "The cluster's nodes, in upgrade order, control plane nodes\
+            \ first, then workers."
+          items:
+            $ref: '#/components/schemas/KubernetesUpgradeNode'
+          type: array
+        can_resume:
+          description: "True when the upgrade can be resumed: it is stopped or paused,\
+            \ or Qovery lost contact with its run. `POST /cluster/{clusterId}/upgrade`\
+            \ then resumes it to its own `target_version`, when `available` is true.\
+            \ False once the upgrade is closed: it succeeded, or it is `STOPPED_BEFORE_NODES`\
+            \ with every node still on `source_version` (`ENGINE_TOO_OLD` included).\
+            \ The same call then starts a new upgrade."
+          type: boolean
+        auto_continues:
+          description: "How many times Qovery resumed this upgrade by itself after\
+            \ a paused run, at most 10. Qovery doesn't continue an upgrade by itself\
+            \ after a stop, after it lost contact with a run, or after a paused run\
+            \ that made no progress (`NO_PROGRESS`)."
+          minimum: 0
+          type: integer
+      type: object
+    KubernetesUpgradeStateEnum:
+      description: |
+        State of a Kubernetes upgrade.
+        * `RUNNING`: a run of the upgrade is in progress.
+        * `PAUSED`: the last run ended before the upgrade was done, because its next step didn't fit in the time the run had left. No node is in flight. Qovery continues the upgrade by itself, up to 10 times (`auto_continues`), unless `stop_reason` is `NO_PROGRESS`; it can also be resumed.
+        * `SUCCEEDED`: every node is back on `target_version`, and Qovery removed what it created on the cluster.
+        * `STOPPED_BEFORE_NODES`: the last run stopped before it upgraded any node, for `stop_reason`. That run changed no node; nodes that earlier runs upgraded keep their version.
+        * `STOPPED_AT_NODE`: the last run stopped at `stopped_node`, for `stop_reason`, and no node after it was upgraded. That node stays cordoned only when the run had cordoned it (see `stopped_node`). Fix what `stop_message` names, then resume.
+        * `DRIVER_LOST`: Qovery lost contact with the run before it reported its end. Some nodes may have changed. Resume to check every node and go on.
+      enum:
+      - RUNNING
+      - PAUSED
+      - SUCCEEDED
+      - STOPPED_BEFORE_NODES
+      - STOPPED_AT_NODE
+      - DRIVER_LOST
+      type: string
+    KubernetesUpgradeStopReasonEnum:
+      description: |
+        Why a Kubernetes upgrade stopped. The snapshot reasons stop a run before it changes any node.
+        * `SNAPSHOT_CRD_MISSING`: the cluster has no `ETCDSnapshotFile` resource type, where RKE2 records its etcd snapshots, so Qovery can't prove one. The cluster's RKE2 version is too old.
+        * `SNAPSHOT_COMMAND_FAILED`: RKE2's snapshot command failed, or didn't start within 5 minutes.
+        * `SNAPSHOT_NOT_IN_S3`: RKE2 saved the snapshot on the node only, not on S3. Set etcd-s3 in the RKE2 configuration of the control plane nodes.
+        * `SNAPSHOT_NOT_CONFIRMED`: RKE2 didn't record the snapshot on S3, ready and with no error, within 10 minutes.
+        * `SNAPSHOT_EMPTY`: RKE2 recorded the snapshot on S3 with a size of zero.
+        * `UPGRADE_JOB_NOT_STARTED`: a node's upgrade job wasn't scheduled, or its image not pulled, within 5 minutes.
+        * `UPGRADE_JOB_FAILED`: a node's upgrade job failed, or didn't end within 10 minutes.
+        * `DRAIN_TIMEOUT`: a worker couldn't be drained within 15 minutes, usually because a pod disruption budget allows no disruption.
+        * `NODE_NOT_BACK`: a node didn't come back within 10 minutes of its upgrade: its heartbeat didn't move, it wasn't Ready, or, on a control plane node, etcd and kube-apiserver didn't restart.
+        * `ADDONS_NOT_SETTLED`: RKE2's bundled add-ons, such as the network plugin and CoreDNS, didn't finish rolling out within 10 minutes.
+        * `PREFLIGHT_REFUSED`: the checks on the live cluster refused the upgrade: distribution, node layout, Rancher, another upgrade plan or node versions. Qovery runs them before any change, and again before it releases each control plane node. With `STOPPED_BEFORE_NODES` the run changed no node; with `STOPPED_AT_NODE` the nodes before `stopped_node` are already upgraded, and `stopped_node` itself wasn't released.
+        * `DRIVER_LOST`: Qovery lost contact with the run before it reported its end. Some nodes may have changed.
+        * `ENGINE_TOO_OLD`: the Qovery engine that ran doesn't support Kubernetes upgrades yet, and refused the upgrade. Nothing was changed on the cluster. Try again after the next engine rollout.
+        * `NO_PROGRESS`: comes with `PAUSED`. The last run upgraded no node and passed no add-ons check, so Qovery no longer continues the upgrade by itself. It can be resumed; if it pauses again with no progress, check how long the etcd snapshot takes on the control plane nodes.
+      enum:
+      - SNAPSHOT_CRD_MISSING
+      - SNAPSHOT_COMMAND_FAILED
+      - SNAPSHOT_NOT_IN_S3
+      - SNAPSHOT_NOT_CONFIRMED
+      - SNAPSHOT_EMPTY
+      - UPGRADE_JOB_NOT_STARTED
+      - UPGRADE_JOB_FAILED
+      - DRAIN_TIMEOUT
+      - NODE_NOT_BACK
+      - ADDONS_NOT_SETTLED
+      - PREFLIGHT_REFUSED
+      - DRIVER_LOST
+      - ENGINE_TOO_OLD
+      - NO_PROGRESS
+      type: string
+    KubernetesUpgradeNode:
+      description: "One node of a Kubernetes upgrade. Only its name, role, versions,\
+        \ state and times are exposed: never its addresses or annotations."
+      properties:
+        name:
+          description: Kubernetes name of the node.
+          example: control-plane-1
+          type: string
+        role:
+          description: "CONTROL_PLANE for a node that runs the control plane and etcd.\
+            \ Control plane nodes are upgraded first, one at a time, cordoned but\
+            \ not drained. WORKER for a node that runs neither. Workers are upgraded\
+            \ next, one at a time, drained first."
+          enum:
+          - CONTROL_PLANE
+          - WORKER
+          type: string
+        version_before:
+          description: Kubernetes version the node ran before the upgrade. Null when
+            unknown.
+          example: v1.35.12+rke2r1
+          nullable: true
+          type: string
+        version_now:
+          description: Kubernetes version the node reported last. Null when unknown.
+          example: v1.36.8+rke2r1
+          nullable: true
+          type: string
+        state:
+          $ref: '#/components/schemas/KubernetesUpgradeNodeStateEnum'
+        started_at:
+          description: When Qovery started upgrading the node. Null while the node
+            waits.
+          example: 2026-12-29T10:05:00Z
+          format: date-time
+          nullable: true
+          type: string
+        finished_at:
+          description: "When the node's upgrade ended, back or stopped. Null until\
+            \ then."
+          example: 2026-12-29T10:09:00Z
+          format: date-time
+          nullable: true
+          type: string
+        last_heartbeat_at:
+          description: "Last time Qovery saw the node's heartbeat, its Lease in `kube-node-lease`,\
+            \ renewed during the upgrade. Null before Qovery checked it."
+          example: 2026-12-29T10:08:40Z
+          format: date-time
+          nullable: true
+          type: string
+      type: object
+    KubernetesUpgradeNodeStateEnum:
+      description: |
+        State of one node in a Kubernetes upgrade.
+        * `WAITING`: the upgrade hasn't reached the node yet.
+        * `UPGRADING`: the node is cordoned, drained first for a worker, and its upgrade job runs.
+        * `CHECKING_HEARTBEAT`: the node's upgrade job ended. Qovery checks the node is back (fresh heartbeats, Ready and, on a control plane node, etcd and kube-apiserver restarted) before it upgrades the next node.
+        * `UPGRADED`: the node is back on `target_version`, and schedulable again when Qovery cordoned it.
+        * `STOPPED`: the upgrade stopped at this node. It stays cordoned when the run had cordoned it; when a check refused to release it, or when the add-ons didn't settle after it came back, Qovery left it as it was.
+      enum:
+      - WAITING
+      - UPGRADING
+      - CHECKING_HEARTBEAT
+      - UPGRADED
+      - STOPPED
+      type: string
     ClusterOperatorBootstrapResponse:
       description: Sensitive bootstrap material used to install or manually upgrade
         the Qovery Operator on a self-managed cluster.

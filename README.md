@@ -266,6 +266,7 @@ Class | Method | HTTP request | Description
 *ClustersAPI* | [**GetClusterDnsProvider**](docs/ClustersAPI.md#getclusterdnsprovider) | **Get** /cluster/{clusterId}/dnsProvider | Get cluster DNS provider
 *ClustersAPI* | [**GetClusterKubeconfig**](docs/ClustersAPI.md#getclusterkubeconfig) | **Get** /organization/{organizationId}/cluster/{clusterId}/kubeconfig | Get cluster kubeconfig
 *ClustersAPI* | [**GetClusterKubernetesEvents**](docs/ClustersAPI.md#getclusterkubernetesevents) | **Get** /cluster/{clusterId}/events | List Cluster Kubernetes Events
+*ClustersAPI* | [**GetClusterKubernetesUpgradeStatus**](docs/ClustersAPI.md#getclusterkubernetesupgradestatus) | **Get** /cluster/{clusterId}/kubernetesUpgradeStatus | Get the Kubernetes upgrade status of a cluster
 *ClustersAPI* | [**GetClusterLogs**](docs/ClustersAPI.md#getclusterlogs) | **Get** /cluster/{clusterId}/logs | Fetch cluster logs
 *ClustersAPI* | [**GetClusterMetrics**](docs/ClustersAPI.md#getclustermetrics) | **Get** /cluster/{clusterId}/metrics | Fetch cluster metrics
 *ClustersAPI* | [**GetClusterNodePool**](docs/ClustersAPI.md#getclusternodepool) | **Get** /organization/{organizationId}/cluster/{clusterId}/nodePool/{nodePoolName} | Get a custom node pool
@@ -1020,6 +1021,7 @@ Class | Method | HTTP request | Description
  - [ClusterEnvironmentResponse](docs/ClusterEnvironmentResponse.md)
  - [ClusterEnvironmentResponseList](docs/ClusterEnvironmentResponseList.md)
  - [ClusterEnvironmentServiceResponse](docs/ClusterEnvironmentServiceResponse.md)
+ - [ClusterEtcdSnapshot](docs/ClusterEtcdSnapshot.md)
  - [ClusterFailureContextResponse](docs/ClusterFailureContextResponse.md)
  - [ClusterFeatureAwsExistingVpc](docs/ClusterFeatureAwsExistingVpc.md)
  - [ClusterFeatureAwsExistingVpcResponse](docs/ClusterFeatureAwsExistingVpcResponse.md)
@@ -1052,6 +1054,7 @@ Class | Method | HTTP request | Description
  - [ClusterInstanceTypeResponseListResultsInner](docs/ClusterInstanceTypeResponseListResultsInner.md)
  - [ClusterKarpenterPrivateSubnetIdsPutRequest](docs/ClusterKarpenterPrivateSubnetIdsPutRequest.md)
  - [ClusterKeda](docs/ClusterKeda.md)
+ - [ClusterKubernetesUpgradeStatusResponse](docs/ClusterKubernetesUpgradeStatusResponse.md)
  - [ClusterLabelsGroup](docs/ClusterLabelsGroup.md)
  - [ClusterLock](docs/ClusterLock.md)
  - [ClusterLockList](docs/ClusterLockList.md)
@@ -1456,6 +1459,7 @@ Class | Method | HTTP request | Description
  - [KedaTriggerAuthenticationResponse](docs/KedaTriggerAuthenticationResponse.md)
  - [KedaTriggerAuthenticationResponseList](docs/KedaTriggerAuthenticationResponseList.md)
  - [Key](docs/Key.md)
+ - [KubernetesDistributionEnum](docs/KubernetesDistributionEnum.md)
  - [KubernetesEnum](docs/KubernetesEnum.md)
  - [KubernetesMetadata](docs/KubernetesMetadata.md)
  - [KubernetesSelector](docs/KubernetesSelector.md)
@@ -1463,6 +1467,12 @@ Class | Method | HTTP request | Description
  - [KubernetesServicePort](docs/KubernetesServicePort.md)
  - [KubernetesServiceResponseList](docs/KubernetesServiceResponseList.md)
  - [KubernetesServiceSpec](docs/KubernetesServiceSpec.md)
+ - [KubernetesUpgrade](docs/KubernetesUpgrade.md)
+ - [KubernetesUpgradeAvailabilityReasonEnum](docs/KubernetesUpgradeAvailabilityReasonEnum.md)
+ - [KubernetesUpgradeNode](docs/KubernetesUpgradeNode.md)
+ - [KubernetesUpgradeNodeStateEnum](docs/KubernetesUpgradeNodeStateEnum.md)
+ - [KubernetesUpgradeStateEnum](docs/KubernetesUpgradeStateEnum.md)
+ - [KubernetesUpgradeStopReasonEnum](docs/KubernetesUpgradeStopReasonEnum.md)
  - [Label](docs/Label.md)
  - [LabelsGroupAssociatedItemType](docs/LabelsGroupAssociatedItemType.md)
  - [LifecycleJobResponse](docs/LifecycleJobResponse.md)
