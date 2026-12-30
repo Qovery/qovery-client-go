@@ -1033,10 +1033,11 @@ paths:
     post:
       description: |
         Read the repository's `package.json` and Dockerfile with the organization's Git connection
-        and return the settings derived from them: the frontend framework, and the folder of the
-        final image that holds the static files. A setting that isn't detected has a `status` that
-        says why.
-        `package.json` is read next to the Dockerfile, else in `root_path`.
+        and return the settings derived from them: the build preset that builds the application,
+        the UI framework it is written with, and the folder of the final image that holds the
+        static files. A setting that isn't detected has a `status` that says why.
+        `package.json` is read next to the Dockerfile, else in `root_path`. The build preset and
+        the framework both come from that one `package.json`.
         The response holds only derived settings, never file contents. Nothing is saved.
 
         A 400 means that the input is invalid, or that the host of `url` isn't the Git connection's.
@@ -1064,9 +1065,13 @@ paths:
             application/json:
               example:
                 outcome: ANALYZED
-                framework:
+                build_preset:
                   status: DETECTED
                   value: VITE
+                  source_path: apps/web/package.json
+                framework:
+                  status: DETECTED
+                  value: REACT
                   source_path: apps/web/package.json
                 output_directory:
                   status: DETECTED
@@ -56004,13 +56009,23 @@ components:
         framework: ""
         output_directory: ""
         outcome: ANALYZED
+        build_preset: ""
       properties:
         outcome:
           $ref: '#/components/schemas/GitRepositoryBuildSettingsOutcomeEnum'
+        build_preset:
+          allOf:
+          - $ref: '#/components/schemas/GitRepositoryBuildPresetDetection'
+          description: "The build tool or meta-framework that builds the application,\
+            \ such as Vite or Next.js. Present only when `outcome` is `ANALYZED`."
         framework:
           allOf:
           - $ref: '#/components/schemas/GitRepositoryFrameworkDetection'
-          description: The frontend framework. Present only when `outcome` is `ANALYZED`.
+          description: "The UI framework the application is written with, such as\
+            \ React or Vue. It is read from the same `package.json` as `build_preset`:\
+            \ both have the same `source_path`, and the same `status` unless one is\
+            \ `DETECTED` and the other `NOT_RECOGNIZED`. Present only when `outcome`\
+            \ is `ANALYZED`."
         output_directory:
           allOf:
           - $ref: '#/components/schemas/GitRepositoryOutputDirectoryDetection'
@@ -56030,6 +56045,24 @@ components:
       - ACCESS_DENIED
       - PROVIDER_UNAVAILABLE
       type: string
+    GitRepositoryBuildPresetDetection:
+      properties:
+        status:
+          $ref: '#/components/schemas/BuildSettingDetectionStatusEnum'
+        value:
+          allOf:
+          - $ref: '#/components/schemas/FrontendBuildPresetEnum'
+          description: The build preset detected. Set only when `status` is `DETECTED`.
+        source_path:
+          description: "Path of the file that `status` is about, relative to the root\
+            \ of the repository, with no leading slash. Absent when no file was read,\
+            \ except for `FILE_NOT_FOUND`: it is then the last path looked up, the\
+            \ `package.json` in `root_path` after the fallback."
+          example: apps/web/package.json
+          type: string
+      required:
+      - status
+      type: object
     GitRepositoryFrameworkDetection:
       properties:
         status:
@@ -56037,7 +56070,7 @@ components:
         value:
           allOf:
           - $ref: '#/components/schemas/FrontendFrameworkEnum'
-          description: The framework detected. Set only when `status` is `DETECTED`.
+          description: The UI framework detected. Set only when `status` is `DETECTED`.
         source_path:
           description: "Path of the file that `status` is about, relative to the root\
             \ of the repository, with no leading slash. Absent when no file was read,\
@@ -56083,9 +56116,12 @@ components:
       - NOT_RECOGNIZED
       - READ_FAILED
       type: string
-    FrontendFrameworkEnum:
-      description: Frontend framework of an application. A framework outside this
-        list is reported with the status `NOT_RECOGNIZED` and no value.
+    FrontendBuildPresetEnum:
+      description: "Build preset of a frontend application: the build tool or meta-framework\
+        \ that builds it. `ANGULAR` and `VUE` stand for the standard build of an Angular\
+        \ or a Vue project, not for its UI framework, which `FrontendFrameworkEnum`\
+        \ reports. A build preset outside this list is reported with the status `NOT_RECOGNIZED`\
+        \ and no value."
       enum:
       - VITE
       - CREATE_REACT_APP
@@ -56096,6 +56132,22 @@ components:
       - NUXT
       - SVELTEKIT
       - GATSBY
+      type: string
+    FrontendFrameworkEnum:
+      description: "UI framework a frontend application is written with, found among\
+        \ the keys of `dependencies` and `devDependencies` in `package.json`. When\
+        \ several are found, the first in this order wins: `@angular/core` (`ANGULAR`),\
+        \ `vue` (`VUE`), `svelte` (`SVELTE`), `solid-js` (`SOLID`), `preact` (`PREACT`),\
+        \ `react` (`REACT`). A build tool alone, such as Vite, gives no framework:\
+        \ the status is then `NOT_RECOGNIZED` with no value, as for a framework outside\
+        \ this list."
+      enum:
+      - REACT
+      - VUE
+      - SVELTE
+      - ANGULAR
+      - SOLID
+      - PREACT
       type: string
     GitTokenAssociatedServiceType:
       enum:

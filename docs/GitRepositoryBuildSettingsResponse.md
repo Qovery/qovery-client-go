@@ -5,7 +5,8 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Outcome** | [**GitRepositoryBuildSettingsOutcomeEnum**](GitRepositoryBuildSettingsOutcomeEnum.md) |  | 
-**Framework** | Pointer to [**GitRepositoryFrameworkDetection**](GitRepositoryFrameworkDetection.md) | The frontend framework. Present only when &#x60;outcome&#x60; is &#x60;ANALYZED&#x60;. | [optional] 
+**BuildPreset** | Pointer to [**GitRepositoryBuildPresetDetection**](GitRepositoryBuildPresetDetection.md) | The build tool or meta-framework that builds the application, such as Vite or Next.js. Present only when &#x60;outcome&#x60; is &#x60;ANALYZED&#x60;. | [optional] 
+**Framework** | Pointer to [**GitRepositoryFrameworkDetection**](GitRepositoryFrameworkDetection.md) | The UI framework the application is written with, such as React or Vue. It is read from the same &#x60;package.json&#x60; as &#x60;build_preset&#x60;: both have the same &#x60;source_path&#x60;, and the same &#x60;status&#x60; unless one is &#x60;DETECTED&#x60; and the other &#x60;NOT_RECOGNIZED&#x60;. Present only when &#x60;outcome&#x60; is &#x60;ANALYZED&#x60;. | [optional] 
 **OutputDirectory** | Pointer to [**GitRepositoryOutputDirectoryDetection**](GitRepositoryOutputDirectoryDetection.md) | The folder of the static files. Present only when &#x60;outcome&#x60; is &#x60;ANALYZED&#x60;. | [optional] 
 
 ## Methods
@@ -46,6 +47,31 @@ and a boolean to check if the value has been set.
 
 SetOutcome sets Outcome field to given value.
 
+
+### GetBuildPreset
+
+`func (o *GitRepositoryBuildSettingsResponse) GetBuildPreset() GitRepositoryBuildPresetDetection`
+
+GetBuildPreset returns the BuildPreset field if non-nil, zero value otherwise.
+
+### GetBuildPresetOk
+
+`func (o *GitRepositoryBuildSettingsResponse) GetBuildPresetOk() (*GitRepositoryBuildPresetDetection, bool)`
+
+GetBuildPresetOk returns a tuple with the BuildPreset field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetBuildPreset
+
+`func (o *GitRepositoryBuildSettingsResponse) SetBuildPreset(v GitRepositoryBuildPresetDetection)`
+
+SetBuildPreset sets BuildPreset field to given value.
+
+### HasBuildPreset
+
+`func (o *GitRepositoryBuildSettingsResponse) HasBuildPreset() bool`
+
+HasBuildPreset returns a boolean if a field has been set.
 
 ### GetFramework
 

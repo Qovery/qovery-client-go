@@ -5,7 +5,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Status** | [**BuildSettingDetectionStatusEnum**](BuildSettingDetectionStatusEnum.md) |  | 
-**Value** | Pointer to [**FrontendFrameworkEnum**](FrontendFrameworkEnum.md) | The framework detected. Set only when &#x60;status&#x60; is &#x60;DETECTED&#x60;. | [optional] 
+**Value** | Pointer to [**FrontendFrameworkEnum**](FrontendFrameworkEnum.md) | The UI framework detected. Set only when &#x60;status&#x60; is &#x60;DETECTED&#x60;. | [optional] 
 **SourcePath** | Pointer to **string** | Path of the file that &#x60;status&#x60; is about, relative to the root of the repository, with no leading slash. Absent when no file was read, except for &#x60;FILE_NOT_FOUND&#x60;: it is then the last path looked up, the &#x60;package.json&#x60; in &#x60;root_path&#x60; after the fallback. | [optional] 
 
 ## Methods

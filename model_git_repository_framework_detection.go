@@ -22,7 +22,7 @@ var _ MappedNullable = &GitRepositoryFrameworkDetection{}
 // GitRepositoryFrameworkDetection struct for GitRepositoryFrameworkDetection
 type GitRepositoryFrameworkDetection struct {
 	Status BuildSettingDetectionStatusEnum `json:"status"`
-	// The framework detected. Set only when `status` is `DETECTED`.
+	// The UI framework detected. Set only when `status` is `DETECTED`.
 	Value *FrontendFrameworkEnum `json:"value,omitempty"`
 	// Path of the file that `status` is about, relative to the root of the repository, with no leading slash. Absent when no file was read, except for `FILE_NOT_FOUND`: it is then the last path looked up, the `package.json` in `root_path` after the fallback.
 	SourcePath           *string `json:"source_path,omitempty"`

@@ -16,33 +16,27 @@ import (
 	"fmt"
 )
 
-// FrontendFrameworkEnum Frontend framework of an application. A framework outside this list is reported with the status `NOT_RECOGNIZED` and no value.
+// FrontendFrameworkEnum UI framework a frontend application is written with, found among the keys of `dependencies` and `devDependencies` in `package.json`. When several are found, the first in this order wins: `@angular/core` (`ANGULAR`), `vue` (`VUE`), `svelte` (`SVELTE`), `solid-js` (`SOLID`), `preact` (`PREACT`), `react` (`REACT`). A build tool alone, such as Vite, gives no framework: the status is then `NOT_RECOGNIZED` with no value, as for a framework outside this list.
 type FrontendFrameworkEnum string
 
 // List of FrontendFrameworkEnum
 const (
-	FRONTENDFRAMEWORKENUM_VITE             FrontendFrameworkEnum = "VITE"
-	FRONTENDFRAMEWORKENUM_CREATE_REACT_APP FrontendFrameworkEnum = "CREATE_REACT_APP"
-	FRONTENDFRAMEWORKENUM_NEXTJS           FrontendFrameworkEnum = "NEXTJS"
-	FRONTENDFRAMEWORKENUM_ASTRO            FrontendFrameworkEnum = "ASTRO"
-	FRONTENDFRAMEWORKENUM_ANGULAR          FrontendFrameworkEnum = "ANGULAR"
-	FRONTENDFRAMEWORKENUM_VUE              FrontendFrameworkEnum = "VUE"
-	FRONTENDFRAMEWORKENUM_NUXT             FrontendFrameworkEnum = "NUXT"
-	FRONTENDFRAMEWORKENUM_SVELTEKIT        FrontendFrameworkEnum = "SVELTEKIT"
-	FRONTENDFRAMEWORKENUM_GATSBY           FrontendFrameworkEnum = "GATSBY"
+	FRONTENDFRAMEWORKENUM_REACT   FrontendFrameworkEnum = "REACT"
+	FRONTENDFRAMEWORKENUM_VUE     FrontendFrameworkEnum = "VUE"
+	FRONTENDFRAMEWORKENUM_SVELTE  FrontendFrameworkEnum = "SVELTE"
+	FRONTENDFRAMEWORKENUM_ANGULAR FrontendFrameworkEnum = "ANGULAR"
+	FRONTENDFRAMEWORKENUM_SOLID   FrontendFrameworkEnum = "SOLID"
+	FRONTENDFRAMEWORKENUM_PREACT  FrontendFrameworkEnum = "PREACT"
 )
 
 // All allowed values of FrontendFrameworkEnum enum
 var AllowedFrontendFrameworkEnumEnumValues = []FrontendFrameworkEnum{
-	"VITE",
-	"CREATE_REACT_APP",
-	"NEXTJS",
-	"ASTRO",
-	"ANGULAR",
+	"REACT",
 	"VUE",
-	"NUXT",
-	"SVELTEKIT",
-	"GATSBY",
+	"SVELTE",
+	"ANGULAR",
+	"SOLID",
+	"PREACT",
 }
 
 func (v *FrontendFrameworkEnum) UnmarshalJSON(src []byte) error {

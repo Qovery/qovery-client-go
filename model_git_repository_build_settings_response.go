@@ -22,7 +22,9 @@ var _ MappedNullable = &GitRepositoryBuildSettingsResponse{}
 // GitRepositoryBuildSettingsResponse struct for GitRepositoryBuildSettingsResponse
 type GitRepositoryBuildSettingsResponse struct {
 	Outcome GitRepositoryBuildSettingsOutcomeEnum `json:"outcome"`
-	// The frontend framework. Present only when `outcome` is `ANALYZED`.
+	// The build tool or meta-framework that builds the application, such as Vite or Next.js. Present only when `outcome` is `ANALYZED`.
+	BuildPreset *GitRepositoryBuildPresetDetection `json:"build_preset,omitempty"`
+	// The UI framework the application is written with, such as React or Vue. It is read from the same `package.json` as `build_preset`: both have the same `source_path`, and the same `status` unless one is `DETECTED` and the other `NOT_RECOGNIZED`. Present only when `outcome` is `ANALYZED`.
 	Framework *GitRepositoryFrameworkDetection `json:"framework,omitempty"`
 	// The folder of the static files. Present only when `outcome` is `ANALYZED`.
 	OutputDirectory      *GitRepositoryOutputDirectoryDetection `json:"output_directory,omitempty"`
@@ -71,6 +73,38 @@ func (o *GitRepositoryBuildSettingsResponse) GetOutcomeOk() (*GitRepositoryBuild
 // SetOutcome sets field value
 func (o *GitRepositoryBuildSettingsResponse) SetOutcome(v GitRepositoryBuildSettingsOutcomeEnum) {
 	o.Outcome = v
+}
+
+// GetBuildPreset returns the BuildPreset field value if set, zero value otherwise.
+func (o *GitRepositoryBuildSettingsResponse) GetBuildPreset() GitRepositoryBuildPresetDetection {
+	if o == nil || IsNil(o.BuildPreset) {
+		var ret GitRepositoryBuildPresetDetection
+		return ret
+	}
+	return *o.BuildPreset
+}
+
+// GetBuildPresetOk returns a tuple with the BuildPreset field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GitRepositoryBuildSettingsResponse) GetBuildPresetOk() (*GitRepositoryBuildPresetDetection, bool) {
+	if o == nil || IsNil(o.BuildPreset) {
+		return nil, false
+	}
+	return o.BuildPreset, true
+}
+
+// HasBuildPreset returns a boolean if a field has been set.
+func (o *GitRepositoryBuildSettingsResponse) HasBuildPreset() bool {
+	if o != nil && !IsNil(o.BuildPreset) {
+		return true
+	}
+
+	return false
+}
+
+// SetBuildPreset gets a reference to the given GitRepositoryBuildPresetDetection and assigns it to the BuildPreset field.
+func (o *GitRepositoryBuildSettingsResponse) SetBuildPreset(v GitRepositoryBuildPresetDetection) {
+	o.BuildPreset = &v
 }
 
 // GetFramework returns the Framework field value if set, zero value otherwise.
@@ -148,6 +182,9 @@ func (o GitRepositoryBuildSettingsResponse) MarshalJSON() ([]byte, error) {
 func (o GitRepositoryBuildSettingsResponse) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["outcome"] = o.Outcome
+	if !IsNil(o.BuildPreset) {
+		toSerialize["build_preset"] = o.BuildPreset
+	}
 	if !IsNil(o.Framework) {
 		toSerialize["framework"] = o.Framework
 	}
@@ -198,6 +235,7 @@ func (o *GitRepositoryBuildSettingsResponse) UnmarshalJSON(data []byte) (err err
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "outcome")
+		delete(additionalProperties, "build_preset")
 		delete(additionalProperties, "framework")
 		delete(additionalProperties, "output_directory")
 		o.AdditionalProperties = additionalProperties
