@@ -20,6 +20,8 @@ var _ MappedNullable = &ClusterAdvancedSettings{}
 
 // ClusterAdvancedSettings struct for ClusterAdvancedSettings
 type ClusterAdvancedSettings struct {
+	// The keys of a PUT body that name no setting, which the save ignored. Sent only in the 200 of a PUT that ignored keys: absent everywhere else. The API ignores it in a request body, so an answer can be sent back as it is.
+	Warnings []AdvancedSettingsWarning `json:"warnings,omitempty"`
 	// Set the number of retention days for EKS Cloudwatch logs
 	AwsCloudwatchEksLogsRetentionDays *int32 `json:"aws.cloudwatch.eks_logs_retention_days,omitempty"`
 	// EKS control plane log types exported to CloudWatch. Defaults to all log types. Use an empty array to disable exports. Redeploy the cluster for changes to take effect.
@@ -392,6 +394,38 @@ func NewClusterAdvancedSettingsWithDefaults() *ClusterAdvancedSettings {
 	var networkIsolationDisableAllPolicies bool = false
 	this.NetworkIsolationDisableAllPolicies = &networkIsolationDisableAllPolicies
 	return &this
+}
+
+// GetWarnings returns the Warnings field value if set, zero value otherwise.
+func (o *ClusterAdvancedSettings) GetWarnings() []AdvancedSettingsWarning {
+	if o == nil || IsNil(o.Warnings) {
+		var ret []AdvancedSettingsWarning
+		return ret
+	}
+	return o.Warnings
+}
+
+// GetWarningsOk returns a tuple with the Warnings field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterAdvancedSettings) GetWarningsOk() ([]AdvancedSettingsWarning, bool) {
+	if o == nil || IsNil(o.Warnings) {
+		return nil, false
+	}
+	return o.Warnings, true
+}
+
+// HasWarnings returns a boolean if a field has been set.
+func (o *ClusterAdvancedSettings) HasWarnings() bool {
+	if o != nil && !IsNil(o.Warnings) {
+		return true
+	}
+
+	return false
+}
+
+// SetWarnings gets a reference to the given []AdvancedSettingsWarning and assigns it to the Warnings field.
+func (o *ClusterAdvancedSettings) SetWarnings(v []AdvancedSettingsWarning) {
+	o.Warnings = v
 }
 
 // GetAwsCloudwatchEksLogsRetentionDays returns the AwsCloudwatchEksLogsRetentionDays field value if set, zero value otherwise.
@@ -5239,6 +5273,9 @@ func (o ClusterAdvancedSettings) MarshalJSON() ([]byte, error) {
 
 func (o ClusterAdvancedSettings) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.Warnings) {
+		toSerialize["warnings"] = o.Warnings
+	}
 	if !IsNil(o.AwsCloudwatchEksLogsRetentionDays) {
 		toSerialize["aws.cloudwatch.eks_logs_retention_days"] = o.AwsCloudwatchEksLogsRetentionDays
 	}
@@ -5684,6 +5721,7 @@ func (o *ClusterAdvancedSettings) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "warnings")
 		delete(additionalProperties, "aws.cloudwatch.eks_logs_retention_days")
 		delete(additionalProperties, "aws.cloudwatch.eks_logs_types")
 		delete(additionalProperties, "aws.vpc.enable_s3_flow_logs")

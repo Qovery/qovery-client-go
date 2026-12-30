@@ -4,6 +4,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
+**Warnings** | Pointer to [**[]AdvancedSettingsWarning**](AdvancedSettingsWarning.md) | The keys of a PUT body that name no setting, which the save ignored. Sent only in the 200 of a PUT that ignored keys: absent everywhere else. The API ignores it in a request body, so an answer can be sent back as it is. | [optional] [readonly] 
 **BuildTimeoutMaxSec** | Pointer to **int32** | define the max timeout for the build | [optional] 
 **BuildCpuMaxInMilli** | Pointer to **int32** | define the max cpu resources (in milli) | [optional] 
 **BuildRamMaxInGib** | Pointer to **int32** | define the max ram resources (in gib) | [optional] 
@@ -33,6 +34,31 @@ will change when the set of required properties is changed
 NewTerraformAdvancedSettingsWithDefaults instantiates a new TerraformAdvancedSettings object
 This constructor will only assign default values to properties that have it defined,
 but it doesn't guarantee that properties required by API are set
+
+### GetWarnings
+
+`func (o *TerraformAdvancedSettings) GetWarnings() []AdvancedSettingsWarning`
+
+GetWarnings returns the Warnings field if non-nil, zero value otherwise.
+
+### GetWarningsOk
+
+`func (o *TerraformAdvancedSettings) GetWarningsOk() (*[]AdvancedSettingsWarning, bool)`
+
+GetWarningsOk returns a tuple with the Warnings field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetWarnings
+
+`func (o *TerraformAdvancedSettings) SetWarnings(v []AdvancedSettingsWarning)`
+
+SetWarnings sets Warnings field to given value.
+
+### HasWarnings
+
+`func (o *TerraformAdvancedSettings) HasWarnings() bool`
+
+HasWarnings returns a boolean if a field has been set.
 
 ### GetBuildTimeoutMaxSec
 

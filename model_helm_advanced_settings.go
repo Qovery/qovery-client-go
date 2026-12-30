@@ -20,6 +20,8 @@ var _ MappedNullable = &HelmAdvancedSettings{}
 
 // HelmAdvancedSettings struct for HelmAdvancedSettings
 type HelmAdvancedSettings struct {
+	// The keys of a PUT body that name no setting, which the save ignored. Sent only in the 200 of a PUT that ignored keys: absent everywhere else. The API ignores it in a request body, so an answer can be sent back as it is.
+	Warnings []AdvancedSettingsWarning `json:"warnings,omitempty"`
 	// disable custom domain check when deploying a helm
 	DeploymentCustomDomainCheckEnabled *bool  `json:"deployment.custom_domain_check_enabled,omitempty"`
 	NetworkIngressProxyBodySizeMb      *int32 `json:"network.ingress.proxy_body_size_mb,omitempty"`
@@ -157,6 +159,38 @@ func NewHelmAdvancedSettings() *HelmAdvancedSettings {
 func NewHelmAdvancedSettingsWithDefaults() *HelmAdvancedSettings {
 	this := HelmAdvancedSettings{}
 	return &this
+}
+
+// GetWarnings returns the Warnings field value if set, zero value otherwise.
+func (o *HelmAdvancedSettings) GetWarnings() []AdvancedSettingsWarning {
+	if o == nil || IsNil(o.Warnings) {
+		var ret []AdvancedSettingsWarning
+		return ret
+	}
+	return o.Warnings
+}
+
+// GetWarningsOk returns a tuple with the Warnings field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HelmAdvancedSettings) GetWarningsOk() ([]AdvancedSettingsWarning, bool) {
+	if o == nil || IsNil(o.Warnings) {
+		return nil, false
+	}
+	return o.Warnings, true
+}
+
+// HasWarnings returns a boolean if a field has been set.
+func (o *HelmAdvancedSettings) HasWarnings() bool {
+	if o != nil && !IsNil(o.Warnings) {
+		return true
+	}
+
+	return false
+}
+
+// SetWarnings gets a reference to the given []AdvancedSettingsWarning and assigns it to the Warnings field.
+func (o *HelmAdvancedSettings) SetWarnings(v []AdvancedSettingsWarning) {
+	o.Warnings = v
 }
 
 // GetDeploymentCustomDomainCheckEnabled returns the DeploymentCustomDomainCheckEnabled field value if set, zero value otherwise.
@@ -2363,6 +2397,9 @@ func (o HelmAdvancedSettings) MarshalJSON() ([]byte, error) {
 
 func (o HelmAdvancedSettings) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.Warnings) {
+		toSerialize["warnings"] = o.Warnings
+	}
 	if !IsNil(o.DeploymentCustomDomainCheckEnabled) {
 		toSerialize["deployment.custom_domain_check_enabled"] = o.DeploymentCustomDomainCheckEnabled
 	}
@@ -2568,6 +2605,7 @@ func (o *HelmAdvancedSettings) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "warnings")
 		delete(additionalProperties, "deployment.custom_domain_check_enabled")
 		delete(additionalProperties, "network.ingress.proxy_body_size_mb")
 		delete(additionalProperties, "network.ingress.force_ssl_redirect")

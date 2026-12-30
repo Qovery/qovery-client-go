@@ -1037,6 +1037,26 @@ EditClusterAdvancedSettings Edit advanced settings
 
 Edit advanced settings by returning table of advanced settings.
 
+A key of the body that names no cluster setting is ignored, and the 200 lists it in
+`warnings`. An old name of a setting is read into that setting, with no warning. The
+`warnings` of an answer sent back as a body is ignored.
+
+A 400 saves nothing. Its `detail` is the first problem the checks found, worded as before
+`errors` existed. The codes in its `errors`:
+  - `INVALID_TYPE`: the value doesn't read as the key's type, such as a text for an object or a
+    negative number for a key of 0 or more, or is `null` for a key that can't be null. A number
+    or boolean key reads `null` as 0 or false, refused only when that changes the stored value.
+    `key` is the setting's name, also when the body used an old one.
+  - `INVALID_VALUE`: a check of the settings refused the value.
+
+On a cluster the platform catalog manages (`is_catalog_managed`), only the few keys left to
+edit are saved: the others keep their stored value, with no warning. An error about a
+setting outside the few left to edit has `key` set to `""` and a message that doesn't name
+it, and `related_keys` lists only settings left to edit.
+
+A body that isn't a JSON object, or a refusal outside the settings checks, gets a 400
+without `errors`.
+
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param organizationId Organization ID
 	@param clusterId Cluster ID
@@ -1085,7 +1105,7 @@ func (a *ClustersAPIService) EditClusterAdvancedSettingsExecute(r ApiEditCluster
 	}
 
 	// to determine the Accept header
-	localVarHTTPHeaderAccepts := []string{"application/json"}
+	localVarHTTPHeaderAccepts := []string{"application/json", "application/problem+json"}
 
 	// set Accept header
 	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
@@ -1129,6 +1149,17 @@ func (a *ClustersAPIService) EditClusterAdvancedSettingsExecute(r ApiEditCluster
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v AdvancedSettingsProblemResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v ForbiddenErrorResponse

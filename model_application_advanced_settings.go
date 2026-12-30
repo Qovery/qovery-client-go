@@ -20,6 +20,8 @@ var _ MappedNullable = &ApplicationAdvancedSettings{}
 
 // ApplicationAdvancedSettings struct for ApplicationAdvancedSettings
 type ApplicationAdvancedSettings struct {
+	// The keys of a PUT body that name no setting, which the save ignored. Sent only in the 200 of a PUT that ignored keys: absent everywhere else. The API ignores it in a request body, so an answer can be sent back as it is.
+	Warnings []AdvancedSettingsWarning `json:"warnings,omitempty"`
 	// disable custom domain check when deploying an application
 	DeploymentCustomDomainCheckEnabled *bool `json:"deployment.custom_domain_check_enabled,omitempty"`
 	// define how long in seconds an application is supposed to be stopped gracefully
@@ -208,6 +210,38 @@ func NewApplicationAdvancedSettings() *ApplicationAdvancedSettings {
 func NewApplicationAdvancedSettingsWithDefaults() *ApplicationAdvancedSettings {
 	this := ApplicationAdvancedSettings{}
 	return &this
+}
+
+// GetWarnings returns the Warnings field value if set, zero value otherwise.
+func (o *ApplicationAdvancedSettings) GetWarnings() []AdvancedSettingsWarning {
+	if o == nil || IsNil(o.Warnings) {
+		var ret []AdvancedSettingsWarning
+		return ret
+	}
+	return o.Warnings
+}
+
+// GetWarningsOk returns a tuple with the Warnings field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApplicationAdvancedSettings) GetWarningsOk() ([]AdvancedSettingsWarning, bool) {
+	if o == nil || IsNil(o.Warnings) {
+		return nil, false
+	}
+	return o.Warnings, true
+}
+
+// HasWarnings returns a boolean if a field has been set.
+func (o *ApplicationAdvancedSettings) HasWarnings() bool {
+	if o != nil && !IsNil(o.Warnings) {
+		return true
+	}
+
+	return false
+}
+
+// SetWarnings gets a reference to the given []AdvancedSettingsWarning and assigns it to the Warnings field.
+func (o *ApplicationAdvancedSettings) SetWarnings(v []AdvancedSettingsWarning) {
+	o.Warnings = v
 }
 
 // GetDeploymentCustomDomainCheckEnabled returns the DeploymentCustomDomainCheckEnabled field value if set, zero value otherwise.
@@ -3212,6 +3246,9 @@ func (o ApplicationAdvancedSettings) MarshalJSON() ([]byte, error) {
 
 func (o ApplicationAdvancedSettings) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.Warnings) {
+		toSerialize["warnings"] = o.Warnings
+	}
 	if !IsNil(o.DeploymentCustomDomainCheckEnabled) {
 		toSerialize["deployment.custom_domain_check_enabled"] = o.DeploymentCustomDomainCheckEnabled
 	}
@@ -3486,6 +3523,7 @@ func (o *ApplicationAdvancedSettings) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "warnings")
 		delete(additionalProperties, "deployment.custom_domain_check_enabled")
 		delete(additionalProperties, "deployment.termination_grace_period_seconds")
 		delete(additionalProperties, "deployment.affinity.node.required")

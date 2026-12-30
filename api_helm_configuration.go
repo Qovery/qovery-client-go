@@ -44,6 +44,19 @@ EditHelmAdvancedSettings Edit advanced settings
 
 Edit advanced settings by returning table of advanced settings.
 
+A key of the body that names no Helm service setting is ignored, and the 200 lists it in
+`warnings`. The `warnings` of an answer sent back as a body is ignored.
+
+A 400 saves nothing. Its `detail` is the first problem the checks found, worded as before
+`errors` existed. The codes in its `errors`:
+  - `INVALID_TYPE`: the value doesn't read as the key's type, such as a text for an object or a
+    negative number for a key of 0 or more, or is `null` for a key that can't be null. A number
+    or boolean key reads `null` as 0 or false, refused only when that changes the stored value.
+  - `INVALID_VALUE`: a check of the settings refused the value.
+
+A body that isn't a JSON object, or a refusal outside the settings checks, gets a 400
+without `errors`.
+
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param helmId Helm ID
 	@return ApiEditHelmAdvancedSettingsRequest
@@ -89,7 +102,7 @@ func (a *HelmConfigurationAPIService) EditHelmAdvancedSettingsExecute(r ApiEditH
 	}
 
 	// to determine the Accept header
-	localVarHTTPHeaderAccepts := []string{"application/json"}
+	localVarHTTPHeaderAccepts := []string{"application/json", "application/problem+json"}
 
 	// set Accept header
 	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
@@ -133,6 +146,17 @@ func (a *HelmConfigurationAPIService) EditHelmAdvancedSettingsExecute(r ApiEditH
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v AdvancedSettingsProblemResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v ForbiddenErrorResponse

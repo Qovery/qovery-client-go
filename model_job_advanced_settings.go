@@ -20,6 +20,8 @@ var _ MappedNullable = &JobAdvancedSettings{}
 
 // JobAdvancedSettings struct for JobAdvancedSettings
 type JobAdvancedSettings struct {
+	// The keys of a PUT body that name no setting, which the save ignored. Sent only in the 200 of a PUT that ignored keys: absent everywhere else. The API ignores it in a request body, so an answer can be sent back as it is.
+	Warnings []AdvancedSettingsWarning `json:"warnings,omitempty"`
 	// define the max timeout for the build
 	// Deprecated
 	BuildTimeoutMaxSec *int32 `json:"build.timeout_max_sec,omitempty"`
@@ -78,6 +80,38 @@ func NewJobAdvancedSettings() *JobAdvancedSettings {
 func NewJobAdvancedSettingsWithDefaults() *JobAdvancedSettings {
 	this := JobAdvancedSettings{}
 	return &this
+}
+
+// GetWarnings returns the Warnings field value if set, zero value otherwise.
+func (o *JobAdvancedSettings) GetWarnings() []AdvancedSettingsWarning {
+	if o == nil || IsNil(o.Warnings) {
+		var ret []AdvancedSettingsWarning
+		return ret
+	}
+	return o.Warnings
+}
+
+// GetWarningsOk returns a tuple with the Warnings field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *JobAdvancedSettings) GetWarningsOk() ([]AdvancedSettingsWarning, bool) {
+	if o == nil || IsNil(o.Warnings) {
+		return nil, false
+	}
+	return o.Warnings, true
+}
+
+// HasWarnings returns a boolean if a field has been set.
+func (o *JobAdvancedSettings) HasWarnings() bool {
+	if o != nil && !IsNil(o.Warnings) {
+		return true
+	}
+
+	return false
+}
+
+// SetWarnings gets a reference to the given []AdvancedSettingsWarning and assigns it to the Warnings field.
+func (o *JobAdvancedSettings) SetWarnings(v []AdvancedSettingsWarning) {
+	o.Warnings = v
 }
 
 // GetBuildTimeoutMaxSec returns the BuildTimeoutMaxSec field value if set, zero value otherwise.
@@ -728,6 +762,9 @@ func (o JobAdvancedSettings) MarshalJSON() ([]byte, error) {
 
 func (o JobAdvancedSettings) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.Warnings) {
+		toSerialize["warnings"] = o.Warnings
+	}
 	if !IsNil(o.BuildTimeoutMaxSec) {
 		toSerialize["build.timeout_max_sec"] = o.BuildTimeoutMaxSec
 	}
@@ -804,6 +841,7 @@ func (o *JobAdvancedSettings) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "warnings")
 		delete(additionalProperties, "build.timeout_max_sec")
 		delete(additionalProperties, "build.cpu_max_in_milli")
 		delete(additionalProperties, "build.ram_max_in_gib")

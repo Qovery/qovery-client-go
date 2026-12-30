@@ -748,6 +748,7 @@ Class | Method | HTTP request | Description
  - [AdvancedSettingsHistory](docs/AdvancedSettingsHistory.md)
  - [AdvancedSettingsPatchRequest](docs/AdvancedSettingsPatchRequest.md)
  - [AdvancedSettingsProblemResponse](docs/AdvancedSettingsProblemResponse.md)
+ - [AdvancedSettingsWarning](docs/AdvancedSettingsWarning.md)
  - [AgentActionOutcome](docs/AgentActionOutcome.md)
  - [AgentActionsByType](docs/AgentActionsByType.md)
  - [AgentActivityByMember](docs/AgentActivityByMember.md)

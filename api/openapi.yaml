@@ -3591,7 +3591,28 @@ paths:
       tags:
       - Clusters
     put:
-      description: Edit advanced settings by returning table of advanced settings.
+      description: |
+        Edit advanced settings by returning table of advanced settings.
+
+        A key of the body that names no cluster setting is ignored, and the 200 lists it in
+        `warnings`. An old name of a setting is read into that setting, with no warning. The
+        `warnings` of an answer sent back as a body is ignored.
+
+        A 400 saves nothing. Its `detail` is the first problem the checks found, worded as before
+        `errors` existed. The codes in its `errors`:
+        * `INVALID_TYPE`: the value doesn't read as the key's type, such as a text for an object or a
+          negative number for a key of 0 or more, or is `null` for a key that can't be null. A number
+          or boolean key reads `null` as 0 or false, refused only when that changes the stored value.
+          `key` is the setting's name, also when the body used an old one.
+        * `INVALID_VALUE`: a check of the settings refused the value.
+
+        On a cluster the platform catalog manages (`is_catalog_managed`), only the few keys left to
+        edit are saved: the others keep their stored value, with no warning. An error about a
+        setting outside the few left to edit has `key` set to `""` and a message that doesn't name
+        it, and `related_keys` lists only settings left to edit.
+
+        A body that isn't a JSON object, or a refusal outside the settings checks, gets a 400
+        without `errors`.
       operationId: editClusterAdvancedSettings
       parameters:
       - description: Organization ID
@@ -3632,7 +3653,13 @@ paths:
           description: "Not sent by the API, which answers 200. Kept for backward\
             \ compatibility."
         "400":
-          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/AdvancedSettingsProblemResponse'
+          description: "Bad request: nothing was saved. `errors` lists the refused\
+            \ keys with a code each; the operation's description says which codes\
+            \ it sends."
         "401":
           description: Access token is missing or invalid
         "403":
@@ -17518,7 +17545,22 @@ paths:
       tags:
       - Application Configuration
     put:
-      description: Edit advanced settings by returning table of advanced settings.
+      description: |
+        Edit advanced settings by returning table of advanced settings.
+
+        A key of the body that names no application setting is ignored, and the 200 lists it in
+        `warnings`. The `warnings` of an answer sent back as a body is ignored.
+
+        A 400 saves nothing. Its `detail` is the first problem the checks found, worded as before
+        `errors` existed. The codes in its `errors`:
+        * `INVALID_TYPE`: the value doesn't read as the key's type, such as a text for an object or a
+          negative number for a key of 0 or more, or is `null` for a key that can't be null. A number
+          or boolean key reads `null` as 0 or false, refused only when that changes the stored value.
+        * `INVALID_VALUE`: a check of the settings, those of the `build.*` keys included, refused
+          the value. When saving the build settings fails after the checks, `key` is `""`.
+
+        A body that isn't a JSON object, or a refusal outside the settings checks, gets a 400
+        without `errors`.
       operationId: editAdvancedSettings
       parameters:
       - description: Application ID
@@ -17550,7 +17592,13 @@ paths:
           description: "Not sent by the API, which answers 200. Kept for backward\
             \ compatibility."
         "400":
-          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/AdvancedSettingsProblemResponse'
+          description: "Bad request: nothing was saved. `errors` lists the refused\
+            \ keys with a code each; the operation's description says which codes\
+            \ it sends."
         "401":
           description: Access token is missing or invalid
         "403":
@@ -18060,7 +18108,21 @@ paths:
       tags:
       - Container Configuration
     put:
-      description: Edit advanced settings by returning table of advanced settings.
+      description: |
+        Edit advanced settings by returning table of advanced settings.
+
+        A key of the body that names no container setting is ignored, and the 200 lists it in
+        `warnings`. The `warnings` of an answer sent back as a body is ignored.
+
+        A 400 saves nothing. Its `detail` is the first problem the checks found, worded as before
+        `errors` existed. The codes in its `errors`:
+        * `INVALID_TYPE`: the value doesn't read as the key's type, such as a text for an object or a
+          negative number for a key of 0 or more, or is `null` for a key that can't be null. A number
+          or boolean key reads `null` as 0 or false, refused only when that changes the stored value.
+        * `INVALID_VALUE`: a check of the settings refused the value.
+
+        A body that isn't a JSON object, or a refusal outside the settings checks, gets a 400
+        without `errors`.
       operationId: editContainerAdvancedSettings
       parameters:
       - description: Container ID
@@ -18092,7 +18154,13 @@ paths:
           description: "Not sent by the API, which answers 200. Kept for backward\
             \ compatibility."
         "400":
-          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/AdvancedSettingsProblemResponse'
+          description: "Bad request: nothing was saved. `errors` lists the refused\
+            \ keys with a code each; the operation's description says which codes\
+            \ it sends."
         "401":
           description: Access token is missing or invalid
         "403":
@@ -20824,7 +20892,21 @@ paths:
       tags:
       - Helm Configuration
     put:
-      description: Edit advanced settings by returning table of advanced settings.
+      description: |
+        Edit advanced settings by returning table of advanced settings.
+
+        A key of the body that names no Helm service setting is ignored, and the 200 lists it in
+        `warnings`. The `warnings` of an answer sent back as a body is ignored.
+
+        A 400 saves nothing. Its `detail` is the first problem the checks found, worded as before
+        `errors` existed. The codes in its `errors`:
+        * `INVALID_TYPE`: the value doesn't read as the key's type, such as a text for an object or a
+          negative number for a key of 0 or more, or is `null` for a key that can't be null. A number
+          or boolean key reads `null` as 0 or false, refused only when that changes the stored value.
+        * `INVALID_VALUE`: a check of the settings refused the value.
+
+        A body that isn't a JSON object, or a refusal outside the settings checks, gets a 400
+        without `errors`.
       operationId: editHelmAdvancedSettings
       parameters:
       - description: Helm ID
@@ -20856,7 +20938,13 @@ paths:
           description: "Not sent by the API, which answers 200. Kept for backward\
             \ compatibility."
         "400":
-          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/AdvancedSettingsProblemResponse'
+          description: "Bad request: nothing was saved. `errors` lists the refused\
+            \ keys with a code each; the operation's description says which codes\
+            \ it sends."
         "401":
           description: Access token is missing or invalid
         "403":
@@ -22371,7 +22459,22 @@ paths:
       tags:
       - Job Configuration
     put:
-      description: Edit advanced settings by returning table of advanced settings.
+      description: |
+        Edit advanced settings by returning table of advanced settings.
+
+        A key of the body that names no job setting is ignored, and the 200 lists it in
+        `warnings`. The `warnings` of an answer sent back as a body is ignored.
+
+        A 400 saves nothing. Its `detail` is the first problem the checks found, worded as before
+        `errors` existed. The codes in its `errors`:
+        * `INVALID_TYPE`: the value doesn't read as the key's type, such as a text for an object or a
+          negative number for a key of 0 or more, or is `null` for a key that can't be null. A number
+          or boolean key reads `null` as 0 or false, refused only when that changes the stored value.
+        * `INVALID_VALUE`: a check of the settings, those of the `build.*` keys included, refused
+          the value. When saving the build settings fails after the checks, `key` is `""`.
+
+        A body that isn't a JSON object, or a refusal outside the settings checks, gets a 400
+        without `errors`.
       operationId: editJobAdvancedSettings
       parameters:
       - description: Job ID
@@ -22403,7 +22506,13 @@ paths:
           description: "Not sent by the API, which answers 200. Kept for backward\
             \ compatibility."
         "400":
-          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/AdvancedSettingsProblemResponse'
+          description: "Bad request: nothing was saved. `errors` lists the refused\
+            \ keys with a code each; the operation's description says which codes\
+            \ it sends."
         "401":
           description: Access token is missing or invalid
         "403":
@@ -26896,6 +27005,20 @@ paths:
       tags:
       - Terraform Configuration
     put:
+      description: |
+        A key of the body that names no Terraform service setting is ignored, and the 200 lists it in
+        `warnings`. The `warnings` of an answer sent back as a body is ignored.
+
+        A 400 saves nothing. Its `detail` is the first problem the checks found, worded as before
+        `errors` existed. The codes in its `errors`:
+        * `INVALID_TYPE`: the value doesn't read as the key's type, such as a text for an object or a
+          negative number for a key of 0 or more, or is `null` for a key that can't be null. A number
+          or boolean key reads `null` as 0 or false, refused only when that changes the stored value.
+        * `INVALID_VALUE`: a check of the settings, those of the `build.*` keys included, refused
+          the value. When saving the build settings fails after the checks, `key` is `""`.
+
+        A body that isn't a JSON object, or a refusal outside the settings checks, gets a 400
+        without `errors`.
       operationId: editTerraformAdvancedSettings
       parameters:
       - explode: false
@@ -26926,7 +27049,13 @@ paths:
           description: "Not sent by the API, which answers 200. Kept for backward\
             \ compatibility."
         "400":
-          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/AdvancedSettingsProblemResponse'
+          description: "Bad request: nothing was saved. `errors` lists the refused\
+            \ keys with a code each; the operation's description says which codes\
+            \ it sends."
         "401":
           description: Access token is missing or invalid
         "403":
@@ -34587,6 +34716,13 @@ components:
         deployment.topology_spread.zone: Disabled
         network.ingress.force_ssl_redirect: true
         hpa.cpu.average_utilization_percent: 6
+        warnings:
+        - message: '''network.ingress.proxy_body_size'' is not an advanced setting.
+            It was ignored.'
+          key: network.ingress.proxy_body_size
+        - message: '''network.ingress.proxy_body_size'' is not an advanced setting.
+            It was ignored.'
+          key: network.ingress.proxy_body_size
         network.gateway_api.cors_allow_headers: network.gateway_api.cors_allow_headers
         network.gateway_api.http_max_stream_duration_seconds: 6
         network.ingress.proxy_buffering: network.ingress.proxy_buffering
@@ -34601,6 +34737,15 @@ components:
           :\"nosniff\"}"
         network.ingress.cors_allow_methods: network.ingress.cors_allow_methods
       properties:
+        warnings:
+          description: "The keys of a PUT body that name no setting, which the save\
+            \ ignored. Sent only in the 200 of a PUT that ignored keys: absent everywhere\
+            \ else. The API ignores it in a request body, so an answer can be sent\
+            \ back as it is."
+          items:
+            $ref: '#/components/schemas/AdvancedSettingsWarning'
+          readOnly: true
+          type: array
         deployment.custom_domain_check_enabled:
           description: disable custom domain check when deploying an application
           type: boolean
@@ -42086,6 +42231,13 @@ components:
         database.mongodb.deny_any_access: true
         envoy.memory.request_in_mib: 6
         nginx.controller.compute_full_forwarded_for: true
+        warnings:
+        - message: '''network.ingress.proxy_body_size'' is not an advanced setting.
+            It was ignored.'
+          key: network.ingress.proxy_body_size
+        - message: '''network.ingress.proxy_body_size'' is not an advanced setting.
+            It was ignored.'
+          key: network.ingress.proxy_body_size
         aws.iam.admin_group: aws.iam.admin_group
         aws.cloudwatch.eks_logs_types:
         - api
@@ -42112,6 +42264,15 @@ components:
         loki.write.memory_request_mib: 2
         aws.eks.alb_controller.vpa.vcpu.min_in_milli_cpu: 9
       properties:
+        warnings:
+          description: "The keys of a PUT body that name no setting, which the save\
+            \ ignored. Sent only in the 200 of a PUT that ignored keys: absent everywhere\
+            \ else. The API ignores it in a request body, so an answer can be sent\
+            \ back as it is."
+          items:
+            $ref: '#/components/schemas/AdvancedSettingsWarning'
+          readOnly: true
+          type: array
         aws.cloudwatch.eks_logs_retention_days:
           description: Set the number of retention days for EKS Cloudwatch logs
           type: integer
@@ -43214,6 +43375,13 @@ components:
         deployment.topology_spread.zone: Disabled
         network.ingress.force_ssl_redirect: true
         hpa.cpu.average_utilization_percent: 2
+        warnings:
+        - message: '''network.ingress.proxy_body_size'' is not an advanced setting.
+            It was ignored.'
+          key: network.ingress.proxy_body_size
+        - message: '''network.ingress.proxy_body_size'' is not an advanced setting.
+            It was ignored.'
+          key: network.ingress.proxy_body_size
         network.gateway_api.cors_allow_headers: network.gateway_api.cors_allow_headers
         network.gateway_api.http_max_stream_duration_seconds: 3
         network.ingress.proxy_buffering: network.ingress.proxy_buffering
@@ -43227,6 +43395,15 @@ components:
           :\"nosniff\"}"
         network.ingress.cors_allow_methods: network.ingress.cors_allow_methods
       properties:
+        warnings:
+          description: "The keys of a PUT body that name no setting, which the save\
+            \ ignored. Sent only in the 200 of a PUT that ignored keys: absent everywhere\
+            \ else. The API ignores it in a request body, so an answer can be sent\
+            \ back as it is."
+          items:
+            $ref: '#/components/schemas/AdvancedSettingsWarning'
+          readOnly: true
+          type: array
         deployment.custom_domain_check_enabled:
           description: disable custom domain check when deploying an application
           type: boolean
@@ -57386,6 +57563,13 @@ components:
         deployment.affinity.node.required:
           key: deployment.affinity.node.required
         job.delete_ttl_seconds_after_finished: 2
+        warnings:
+        - message: '''network.ingress.proxy_body_size'' is not an advanced setting.
+            It was ignored.'
+          key: network.ingress.proxy_body_size
+        - message: '''network.ingress.proxy_body_size'' is not an advanced setting.
+            It was ignored.'
+          key: network.ingress.proxy_body_size
         cronjob.success_jobs_history_limit: 9
         build.disable_buildkit_cache: true
         deployment.termination_grace_period_seconds: 5
@@ -57403,6 +57587,15 @@ components:
         build.ephemeral_storage_in_gib: 5
         build.ram_max_in_gib: 1
       properties:
+        warnings:
+          description: "The keys of a PUT body that name no setting, which the save\
+            \ ignored. Sent only in the 200 of a PUT that ignored keys: absent everywhere\
+            \ else. The API ignores it in a request body, so an answer can be sent\
+            \ back as it is."
+          items:
+            $ref: '#/components/schemas/AdvancedSettingsWarning'
+          readOnly: true
+          type: array
         build.timeout_max_sec:
           deprecated: true
           description: define the max timeout for the build
@@ -58242,6 +58435,13 @@ components:
         network.gateway_api.http_connection_idle_timeout_seconds: 0
         network.gateway_api.whitelist_source_range: network.gateway_api.whitelist_source_range
         network.ingress.force_ssl_redirect: true
+        warnings:
+        - message: '''network.ingress.proxy_body_size'' is not an advanced setting.
+            It was ignored.'
+          key: network.ingress.proxy_body_size
+        - message: '''network.ingress.proxy_body_size'' is not an advanced setting.
+            It was ignored.'
+          key: network.ingress.proxy_body_size
         network.gateway_api.cors_allow_headers: network.gateway_api.cors_allow_headers
         network.gateway_api.http_max_stream_duration_seconds: 8
         network.ingress.proxy_buffering: network.ingress.proxy_buffering
@@ -58254,6 +58454,15 @@ components:
           :\"nosniff\"}"
         network.ingress.cors_allow_methods: network.ingress.cors_allow_methods
       properties:
+        warnings:
+          description: "The keys of a PUT body that name no setting, which the save\
+            \ ignored. Sent only in the 200 of a PUT that ignored keys: absent everywhere\
+            \ else. The API ignores it in a request body, so an answer can be sent\
+            \ back as it is."
+          items:
+            $ref: '#/components/schemas/AdvancedSettingsWarning'
+          readOnly: true
+          type: array
         deployment.custom_domain_check_enabled:
           description: disable custom domain check when deploying a helm
           type: boolean
@@ -59668,6 +59877,28 @@ components:
             \ the stored settings already fail the same check, so leaving the key\
             \ out of the request doesn't fix it. More values can appear."
           example: request
+          type: string
+      required:
+      - key
+      type: object
+    AdvancedSettingsWarning:
+      description: "A key of an advanced settings PUT body that the save ignored,\
+        \ and why."
+      example:
+        message: '''network.ingress.proxy_body_size'' is not an advanced setting.
+          It was ignored.'
+        key: network.ingress.proxy_body_size
+      properties:
+        key:
+          description: "The key as the body sent it. It names no setting of the resource:\
+            \ the save ignored its value."
+          example: network.ingress.proxy_body_size
+          type: string
+        message:
+          description: "What happened to the key, in English, to show to the user\
+            \ who sent the request."
+          example: '''network.ingress.proxy_body_size'' is not an advanced setting.
+            It was ignored.'
           type: string
       required:
       - key
@@ -67790,12 +68021,28 @@ components:
           key: deployment.affinity.node.required
         security.read_only_root_filesystem: true
         security.service_account_name: security.service_account_name
+        warnings:
+        - message: '''network.ingress.proxy_body_size'' is not an advanced setting.
+            It was ignored.'
+          key: network.ingress.proxy_body_size
+        - message: '''network.ingress.proxy_body_size'' is not an advanced setting.
+            It was ignored.'
+          key: network.ingress.proxy_body_size
         build.disable_buildkit_cache: true
         build.skip_git_submodules: true
         build.ephemeral_storage_in_gib: 5
         build.ram_max_in_gib: 1
         deployment.termination_grace_period_seconds: 5
       properties:
+        warnings:
+          description: "The keys of a PUT body that name no setting, which the save\
+            \ ignored. Sent only in the 200 of a PUT that ignored keys: absent everywhere\
+            \ else. The API ignores it in a request body, so an answer can be sent\
+            \ back as it is."
+          items:
+            $ref: '#/components/schemas/AdvancedSettingsWarning'
+          readOnly: true
+          type: array
         build.timeout_max_sec:
           deprecated: true
           description: define the max timeout for the build
