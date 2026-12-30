@@ -1029,6 +1029,70 @@ paths:
       summary: List directories from a git repository
       tags:
       - Git repositories
+  /organization/{organizationId}/detectBuildSettingsFromGitRepository:
+    post:
+      description: |
+        Read the repository's `package.json` and Dockerfile with the organization's Git connection
+        and return the settings derived from them: the frontend framework, and the folder of the
+        final image that holds the static files. A setting that isn't detected has a `status` that
+        says why.
+        `package.json` is read next to the Dockerfile, else in `root_path`.
+        The response holds only derived settings, never file contents. Nothing is saved.
+
+        A 400 means that the input is invalid, or that the host of `url` isn't the Git connection's.
+        A 404 means that the organization or the Git token doesn't exist.
+      operationId: detectBuildSettingsFromGitRepository
+      parameters:
+      - description: Organization ID
+        explode: false
+        in: path
+        name: organizationId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GitRepositoryBuildSettingsRequest'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                outcome: ANALYZED
+                framework:
+                  status: DETECTED
+                  value: VITE
+                  source_path: apps/web/package.json
+                output_directory:
+                  status: DETECTED
+                  value: /usr/share/nginx/html
+                  source_path: apps/web/Dockerfile
+              schema:
+                $ref: '#/components/schemas/GitRepositoryBuildSettingsResponse'
+          description: "The build settings detected in the repository, or the reason\
+            \ why there are none"
+        "400":
+          description: Bad request
+        "401":
+          description: Access token is missing or invalid
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenErrorResponse'
+          description: Access forbidden. The body is optional. A request made with
+            an API or policy token from an address outside the token's `allowed_cidrs`
+            gets a JSON body with `error` set to `IP_NOT_ALLOWED`.
+        "404":
+          description: Resource not found
+      summary: Detect build settings from a Git repository
+      tags:
+      - Git repositories
   /organization/{organizationId}/member:
     delete:
       operationId: deleteMember
@@ -55890,6 +55954,149 @@ components:
             $ref: '#/components/schemas/GitRepository'
           type: array
       type: object
+    GitRepositoryBuildSettingsRequest:
+      example:
+        root_path: /apps/web
+        provider: BITBUCKET
+        git_token_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        dockerfile_path: Dockerfile
+        branch: main
+        url: https://github.com/Qovery/simple-node-app
+      properties:
+        provider:
+          $ref: '#/components/schemas/GitProviderEnum'
+        url:
+          description: The repository's https URL.
+          example: https://github.com/Qovery/simple-node-app
+          type: string
+        git_token_id:
+          description: "Id of the organization's Git token that reads the repository.\
+            \ Null or omitted: the repository is read with the caller's own Git account,\
+            \ or as a public repository on github.com, gitlab.com or bitbucket.org."
+          format: uuid
+          nullable: true
+          type: string
+        branch:
+          description: Name of the branch to read.
+          example: main
+          maxLength: 255
+          minLength: 1
+          type: string
+        root_path:
+          default: /
+          description: The application's folder in the repository. The default is
+            the root of the repository.
+          example: /apps/web
+          maxLength: 512
+          type: string
+        dockerfile_path:
+          default: Dockerfile
+          description: "Path of the Dockerfile, relative to `root_path`."
+          maxLength: 512
+          type: string
+      required:
+      - branch
+      - provider
+      - url
+      type: object
+    GitRepositoryBuildSettingsResponse:
+      example:
+        framework: ""
+        output_directory: ""
+        outcome: ANALYZED
+      properties:
+        outcome:
+          $ref: '#/components/schemas/GitRepositoryBuildSettingsOutcomeEnum'
+        framework:
+          allOf:
+          - $ref: '#/components/schemas/GitRepositoryFrameworkDetection'
+          description: The frontend framework. Present only when `outcome` is `ANALYZED`.
+        output_directory:
+          allOf:
+          - $ref: '#/components/schemas/GitRepositoryOutputDirectoryDetection'
+          description: The folder of the static files. Present only when `outcome`
+            is `ANALYZED`.
+      required:
+      - outcome
+      type: object
+    GitRepositoryBuildSettingsOutcomeEnum:
+      description: |
+        Whether the repository could be analyzed.
+        * `ANALYZED`: the repository was reached. The `status` of each setting says whether it was detected.
+        * `ACCESS_DENIED`: the Git connection can't read the repository.
+        * `PROVIDER_UNAVAILABLE`: the Git provider errored or rate-limited the request on the repository or the branch's commit.
+      enum:
+      - ANALYZED
+      - ACCESS_DENIED
+      - PROVIDER_UNAVAILABLE
+      type: string
+    GitRepositoryFrameworkDetection:
+      properties:
+        status:
+          $ref: '#/components/schemas/BuildSettingDetectionStatusEnum'
+        value:
+          allOf:
+          - $ref: '#/components/schemas/FrontendFrameworkEnum'
+          description: The framework detected. Set only when `status` is `DETECTED`.
+        source_path:
+          description: "Path of the file that `status` is about, relative to the root\
+            \ of the repository, with no leading slash. Absent when no file was read,\
+            \ except for `FILE_NOT_FOUND`: it is then the last path looked up, the\
+            \ `package.json` in `root_path` after the fallback."
+          example: apps/web/package.json
+          type: string
+      required:
+      - status
+      type: object
+    GitRepositoryOutputDirectoryDetection:
+      properties:
+        status:
+          $ref: '#/components/schemas/BuildSettingDetectionStatusEnum'
+        value:
+          description: "Absolute path in the final image that holds the static files,\
+            \ taken from the Dockerfile. Set only when `status` is `DETECTED`."
+          example: /usr/share/nginx/html
+          pattern: "^/[A-Za-z0-9._/-]{1,255}$"
+          type: string
+        source_path:
+          description: "Path of the file that `status` is about, relative to the root\
+            \ of the repository, with no leading slash. Absent when no file was read,\
+            \ except for `FILE_NOT_FOUND`: it is then the last path looked up for\
+            \ the Dockerfile."
+          example: apps/web/Dockerfile
+          type: string
+      required:
+      - status
+      type: object
+    BuildSettingDetectionStatusEnum:
+      description: |
+        Result of the detection of one build setting.
+        * `DETECTED`: the file was read and `value` holds the setting.
+        * `FILE_NOT_FOUND`: the Git provider answered that the file doesn't exist.
+        * `FILE_UNREADABLE`: the file is too large or can't be parsed.
+        * `NOT_RECOGNIZED`: the file was read, and nothing was identified in it.
+        * `READ_FAILED`: the Git provider answered with an error or rate-limited the read.
+      enum:
+      - DETECTED
+      - FILE_NOT_FOUND
+      - FILE_UNREADABLE
+      - NOT_RECOGNIZED
+      - READ_FAILED
+      type: string
+    FrontendFrameworkEnum:
+      description: Frontend framework of an application. A framework outside this
+        list is reported with the status `NOT_RECOGNIZED` and no value.
+      enum:
+      - VITE
+      - CREATE_REACT_APP
+      - NEXTJS
+      - ASTRO
+      - ANGULAR
+      - VUE
+      - NUXT
+      - SVELTEKIT
+      - GATSBY
+      type: string
     GitTokenAssociatedServiceType:
       enum:
       - APPLICATION

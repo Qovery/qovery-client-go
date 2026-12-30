@@ -383,6 +383,7 @@ docs/BuildEditRequest.md
 docs/BuildModeEnum.md
 docs/BuildRequest.md
 docs/BuildResponse.md
+docs/BuildSettingDetectionStatusEnum.md
 docs/BuildSettings.md
 docs/BuildSource.md
 docs/BuilderUsage.md
@@ -758,6 +759,7 @@ docs/FieldSchemaConstraintsResponse.md
 docs/FieldSchemaResponse.md
 docs/FieldTemplateResponse.md
 docs/ForbiddenErrorResponse.md
+docs/FrontendFrameworkEnum.md
 docs/GatewayConditionEntryResponse.md
 docs/GatewayStatusResponse.md
 docs/GcpCredentialsRequest.md
@@ -785,6 +787,11 @@ docs/GitRepositoriesAPI.md
 docs/GitRepository.md
 docs/GitRepositoryBranch.md
 docs/GitRepositoryBranchResponseList.md
+docs/GitRepositoryBuildSettingsOutcomeEnum.md
+docs/GitRepositoryBuildSettingsRequest.md
+docs/GitRepositoryBuildSettingsResponse.md
+docs/GitRepositoryFrameworkDetection.md
+docs/GitRepositoryOutputDirectoryDetection.md
 docs/GitRepositoryResponseList.md
 docs/GitTokenAssociatedServiceResponse.md
 docs/GitTokenAssociatedServiceType.md
@@ -1638,6 +1645,7 @@ model_build_edit_request.go
 model_build_mode_enum.go
 model_build_request.go
 model_build_response.go
+model_build_setting_detection_status_enum.go
 model_build_settings.go
 model_build_source.go
 model_builder_usage.go
@@ -1980,6 +1988,7 @@ model_field_schema_constraints_response.go
 model_field_schema_response.go
 model_field_template_response.go
 model_forbidden_error_response.go
+model_frontend_framework_enum.go
 model_gateway_condition_entry_response.go
 model_gateway_status_response.go
 model_gcp_credentials_request.go
@@ -2006,6 +2015,11 @@ model_git_provider_enum.go
 model_git_repository.go
 model_git_repository_branch.go
 model_git_repository_branch_response_list.go
+model_git_repository_build_settings_outcome_enum.go
+model_git_repository_build_settings_request.go
+model_git_repository_build_settings_response.go
+model_git_repository_framework_detection.go
+model_git_repository_output_directory_detection.go
 model_git_repository_response_list.go
 model_git_token_associated_service_response.go
 model_git_token_associated_service_type.go

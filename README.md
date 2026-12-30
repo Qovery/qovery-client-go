@@ -443,6 +443,7 @@ Class | Method | HTTP request | Description
 *EnvironmentsAPI* | [**GetProjectEnvironmentsOverview**](docs/EnvironmentsAPI.md#getprojectenvironmentsoverview) | **Get** /project/{projectId}/environment/overview | List environments overview
 *EnvironmentsAPI* | [**GetProjectEnvironmentsStatus**](docs/EnvironmentsAPI.md#getprojectenvironmentsstatus) | **Get** /project/{projectId}/environment/status | List environments statuses
 *EnvironmentsAPI* | [**ListEnvironment**](docs/EnvironmentsAPI.md#listenvironment) | **Get** /project/{projectId}/environment | List environments
+*GitRepositoriesAPI* | [**DetectBuildSettingsFromGitRepository**](docs/GitRepositoriesAPI.md#detectbuildsettingsfromgitrepository) | **Post** /organization/{organizationId}/detectBuildSettingsFromGitRepository | Detect build settings from a Git repository
 *GitRepositoriesAPI* | [**ListDirectoriesFromGitRepository**](docs/GitRepositoriesAPI.md#listdirectoriesfromgitrepository) | **Post** /organization/{organizationId}/listDirectoriesFromGitRepository | List directories from a git repository
 *GithubAppAPI* | [**OrganizationGithubAppConnect**](docs/GithubAppAPI.md#organizationgithubappconnect) | **Post** /organization/{organizationId}/github/connect | Connect a github account to an organization
 *GithubAppAPI* | [**OrganizationGithubAppDisconnect**](docs/GithubAppAPI.md#organizationgithubappdisconnect) | **Delete** /organization/{organizationId}/github/disconnect | Disconnect a github account from an organization
@@ -967,6 +968,7 @@ Class | Method | HTTP request | Description
  - [BuildModeEnum](docs/BuildModeEnum.md)
  - [BuildRequest](docs/BuildRequest.md)
  - [BuildResponse](docs/BuildResponse.md)
+ - [BuildSettingDetectionStatusEnum](docs/BuildSettingDetectionStatusEnum.md)
  - [BuildSettings](docs/BuildSettings.md)
  - [BuildSource](docs/BuildSource.md)
  - [BuilderUsage](docs/BuilderUsage.md)
@@ -1309,6 +1311,7 @@ Class | Method | HTTP request | Description
  - [FieldSchemaResponse](docs/FieldSchemaResponse.md)
  - [FieldTemplateResponse](docs/FieldTemplateResponse.md)
  - [ForbiddenErrorResponse](docs/ForbiddenErrorResponse.md)
+ - [FrontendFrameworkEnum](docs/FrontendFrameworkEnum.md)
  - [GatewayConditionEntryResponse](docs/GatewayConditionEntryResponse.md)
  - [GatewayStatusResponse](docs/GatewayStatusResponse.md)
  - [GcpCredentialsRequest](docs/GcpCredentialsRequest.md)
@@ -1335,6 +1338,11 @@ Class | Method | HTTP request | Description
  - [GitRepository](docs/GitRepository.md)
  - [GitRepositoryBranch](docs/GitRepositoryBranch.md)
  - [GitRepositoryBranchResponseList](docs/GitRepositoryBranchResponseList.md)
+ - [GitRepositoryBuildSettingsOutcomeEnum](docs/GitRepositoryBuildSettingsOutcomeEnum.md)
+ - [GitRepositoryBuildSettingsRequest](docs/GitRepositoryBuildSettingsRequest.md)
+ - [GitRepositoryBuildSettingsResponse](docs/GitRepositoryBuildSettingsResponse.md)
+ - [GitRepositoryFrameworkDetection](docs/GitRepositoryFrameworkDetection.md)
+ - [GitRepositoryOutputDirectoryDetection](docs/GitRepositoryOutputDirectoryDetection.md)
  - [GitRepositoryResponseList](docs/GitRepositoryResponseList.md)
  - [GitTokenAssociatedServiceResponse](docs/GitTokenAssociatedServiceResponse.md)
  - [GitTokenAssociatedServiceType](docs/GitTokenAssociatedServiceType.md)

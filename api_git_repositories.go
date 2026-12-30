@@ -23,6 +23,154 @@ import (
 // GitRepositoriesAPIService GitRepositoriesAPI service
 type GitRepositoriesAPIService service
 
+type ApiDetectBuildSettingsFromGitRepositoryRequest struct {
+	ctx                               context.Context
+	ApiService                        *GitRepositoriesAPIService
+	organizationId                    string
+	gitRepositoryBuildSettingsRequest *GitRepositoryBuildSettingsRequest
+}
+
+func (r ApiDetectBuildSettingsFromGitRepositoryRequest) GitRepositoryBuildSettingsRequest(gitRepositoryBuildSettingsRequest GitRepositoryBuildSettingsRequest) ApiDetectBuildSettingsFromGitRepositoryRequest {
+	r.gitRepositoryBuildSettingsRequest = &gitRepositoryBuildSettingsRequest
+	return r
+}
+
+func (r ApiDetectBuildSettingsFromGitRepositoryRequest) Execute() (*GitRepositoryBuildSettingsResponse, *http.Response, error) {
+	return r.ApiService.DetectBuildSettingsFromGitRepositoryExecute(r)
+}
+
+/*
+DetectBuildSettingsFromGitRepository Detect build settings from a Git repository
+
+Read the repository's `package.json` and Dockerfile with the organization's Git connection
+and return the settings derived from them: the frontend framework, and the folder of the
+final image that holds the static files. A setting that isn't detected has a `status` that
+says why.
+`package.json` is read next to the Dockerfile, else in `root_path`.
+The response holds only derived settings, never file contents. Nothing is saved.
+
+A 400 means that the input is invalid, or that the host of `url` isn't the Git connection's.
+A 404 means that the organization or the Git token doesn't exist.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param organizationId Organization ID
+	@return ApiDetectBuildSettingsFromGitRepositoryRequest
+*/
+func (a *GitRepositoriesAPIService) DetectBuildSettingsFromGitRepository(ctx context.Context, organizationId string) ApiDetectBuildSettingsFromGitRepositoryRequest {
+	return ApiDetectBuildSettingsFromGitRepositoryRequest{
+		ApiService:     a,
+		ctx:            ctx,
+		organizationId: organizationId,
+	}
+}
+
+// Execute executes the request
+//
+//	@return GitRepositoryBuildSettingsResponse
+func (a *GitRepositoriesAPIService) DetectBuildSettingsFromGitRepositoryExecute(r ApiDetectBuildSettingsFromGitRepositoryRequest) (*GitRepositoryBuildSettingsResponse, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodPost
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *GitRepositoryBuildSettingsResponse
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "GitRepositoriesAPIService.DetectBuildSettingsFromGitRepository")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/organization/{organizationId}/detectBuildSettingsFromGitRepository"
+	localVarPath = strings.Replace(localVarPath, "{"+"organizationId"+"}", url.PathEscape(parameterValueToString(r.organizationId, "organizationId")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.gitRepositoryBuildSettingsRequest == nil {
+		return localVarReturnValue, nil, reportError("gitRepositoryBuildSettingsRequest is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.gitRepositoryBuildSettingsRequest
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["ApiKeyAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Authorization"] = key
+			}
+		}
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v ForbiddenErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 type ApiListDirectoriesFromGitRepositoryRequest struct {
 	ctx                             context.Context
 	ApiService                      *GitRepositoriesAPIService
