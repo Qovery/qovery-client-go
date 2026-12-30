@@ -6583,9 +6583,11 @@ above. On a cluster the new behaviour covers:
     when it can't prove the snapshot is there. Qovery never holds the bucket's credentials.
   - It upgrades one node at a time, control plane nodes first, then workers, and stops when a
     node doesn't come back, leaving that node cordoned.
-  - A paused upgrade, whose run ran out of time, continues by itself.
+  - A paused upgrade, whose run ran out of time, continues by itself, unless it is closed (see
+    `can_resume` in `GET /cluster/{clusterId}/kubernetesUpgradeStatus`).
   - The same call resumes a stopped or paused upgrade, or one whose run Qovery lost contact with,
-    to that upgrade's own target version.
+    to that upgrade's own target version, unless it is closed (see `can_resume`): the call then
+    starts a new upgrade, to `next_version`.
   - Qovery never restores a snapshot or downgrades a node: a restore from the snapshot is done by
     hand.
   - The cluster needs at least 3 etcd members, and every control plane node must also run etcd:

@@ -8842,9 +8842,11 @@ paths:
           when it can't prove the snapshot is there. Qovery never holds the bucket's credentials.
         * It upgrades one node at a time, control plane nodes first, then workers, and stops when a
           node doesn't come back, leaving that node cordoned.
-        * A paused upgrade, whose run ran out of time, continues by itself.
+        * A paused upgrade, whose run ran out of time, continues by itself, unless it is closed (see
+          `can_resume` in `GET /cluster/{clusterId}/kubernetesUpgradeStatus`).
         * The same call resumes a stopped or paused upgrade, or one whose run Qovery lost contact with,
-          to that upgrade's own target version.
+          to that upgrade's own target version, unless it is closed (see `can_resume`): the call then
+          starts a new upgrade, to `next_version`.
         * Qovery never restores a snapshot or downgrades a node: a restore from the snapshot is done by
           hand.
         * The cluster needs at least 3 etcd members, and every control plane node must also run etcd:
@@ -41718,21 +41720,29 @@ components:
           allOf:
           - $ref: '#/components/schemas/KubernetesUpgradeStopReasonEnum'
           description: "Why the upgrade stopped, or why Qovery no longer continues\
-            \ it by itself. Null otherwise."
+            \ it by itself. Null otherwise. An upgrade finished outside Qovery and\
+            \ closed (see `can_resume`) keeps its last run's reason, which may be\
+            \ null."
           nullable: true
         stop_message:
           description: "A message for people, Qovery's own text: what stopped the\
             \ upgrade and what to do. Never a pod or Job log, or an error text from\
-            \ RKE2. Null when `stop_reason` is null."
+            \ RKE2. Null when `stop_reason` is null, except for an upgrade finished\
+            \ outside Qovery and closed (see `can_resume`). For such an upgrade, the\
+            \ message replaces the last run's: it says why Qovery closed the upgrade,\
+            \ whatever `stop_reason` is, and that the nodes Qovery cordoned stay cordoned\
+            \ until a person uncordons them. Qovery lifts no cordon when it closes\
+            \ an upgrade."
           example: Qovery lost contact with the upgrade run. Some nodes may have changed.
             Resume to check every node and go on.
           nullable: true
           type: string
         stopped_node:
           description: "Name of the node the last run stopped at. It stays cordoned\
-            \ when the run had cordoned it; when a check refused to release it, or\
-            \ when the add-ons didn't settle after it came back, Qovery left it as\
-            \ it was. Null unless `state` is `STOPPED_AT_NODE`."
+            \ when the run cordoned it or when it was already cordoned: Qovery uncordons\
+            \ only a node it cordoned itself. When a check refused to release it,\
+            \ or when the add-ons didn't settle after it came back, Qovery left it\
+            \ as it was. Null unless `state` is `STOPPED_AT_NODE`."
           example: control-plane-2
           nullable: true
           type: string
@@ -41750,26 +41760,37 @@ components:
           description: "True when the upgrade can be resumed: it is stopped or paused,\
             \ or Qovery lost contact with its run. `POST /cluster/{clusterId}/upgrade`\
             \ then resumes it to its own `target_version`, when `available` is true.\
-            \ False once the upgrade is closed: it succeeded, or it is `STOPPED_BEFORE_NODES`\
-            \ with every node still on `source_version` (`ENGINE_TOO_OLD` included).\
-            \ The same call then starts a new upgrade."
+            \ False once the upgrade is closed: it succeeded, it is `STOPPED_BEFORE_NODES`\
+            \ with every node still on `source_version` (`ENGINE_TOO_OLD` included),\
+            \ or it was finished outside Qovery. A `PAUSED`, `STOPPED_AT_NODE`, `STOPPED_BEFORE_NODES`\
+            \ or `DRIVER_LOST` upgrade was finished outside Qovery when the cluster's\
+            \ latest report of its nodes, received after the upgrade's last run ended\
+            \ (`reported_at` later than `finished_at`), shows every node on the minor\
+            \ version of `target_version` and at least one on another release of it:\
+            \ a person finished it by hand, for example on another patch. Qovery judges\
+            \ on that report, not on the upgrade's own `nodes`. When every node runs\
+            \ exactly `target_version`, the upgrade isn't closed: a resume does the\
+            \ final checks and cleanup. Once the upgrade is closed, `reason` and `next_version`\
+            \ follow the normal rules again: the same call starts a new upgrade, to\
+            \ the next minor version, unless `reason` says why not, such as `LATEST`."
           type: boolean
         auto_continues:
           description: "How many times Qovery resumed this upgrade by itself after\
             \ a paused run, at most 10. Qovery doesn't continue an upgrade by itself\
-            \ after a stop, after it lost contact with a run, or after a paused run\
-            \ that made no progress (`NO_PROGRESS`)."
+            \ after a stop, after it lost contact with a run, after a paused run that\
+            \ made no progress (`NO_PROGRESS`), or once the upgrade is closed (see\
+            \ `can_resume`)."
           minimum: 0
           type: integer
       type: object
     KubernetesUpgradeStateEnum:
       description: |
-        State of a Kubernetes upgrade.
+        State of a Kubernetes upgrade. An upgrade finished outside Qovery and closed (see `can_resume`) keeps the state of its last run, and Qovery neither resumes nor continues it.
         * `RUNNING`: a run of the upgrade is in progress.
         * `PAUSED`: the last run ended before the upgrade was done, because its next step didn't fit in the time the run had left. No node is in flight. Qovery continues the upgrade by itself, up to 10 times (`auto_continues`), unless `stop_reason` is `NO_PROGRESS`; it can also be resumed.
         * `SUCCEEDED`: every node is back on `target_version`, and Qovery removed what it created on the cluster.
         * `STOPPED_BEFORE_NODES`: the last run stopped before it upgraded any node, for `stop_reason`. That run changed no node; nodes that earlier runs upgraded keep their version.
-        * `STOPPED_AT_NODE`: the last run stopped at `stopped_node`, for `stop_reason`, and no node after it was upgraded. That node stays cordoned only when the run had cordoned it (see `stopped_node`). Fix what `stop_message` names, then resume.
+        * `STOPPED_AT_NODE`: the last run stopped at `stopped_node`, for `stop_reason`, and no node after it was upgraded. That node stays cordoned when the run cordoned it or when it was already cordoned: Qovery uncordons only a node it cordoned itself (see `stopped_node`). Fix what `stop_message` names, then resume.
         * `DRIVER_LOST`: Qovery lost contact with the run before it reported its end. Some nodes may have changed. Resume to check every node and go on.
       enum:
       - RUNNING
@@ -41871,7 +41892,7 @@ components:
         * `UPGRADING`: the node is cordoned, drained first for a worker, and its upgrade job runs.
         * `CHECKING_HEARTBEAT`: the node's upgrade job ended. Qovery checks the node is back (fresh heartbeats, Ready and, on a control plane node, etcd and kube-apiserver restarted) before it upgrades the next node.
         * `UPGRADED`: the node is back on `target_version`, and schedulable again when Qovery cordoned it.
-        * `STOPPED`: the upgrade stopped at this node. It stays cordoned when the run had cordoned it; when a check refused to release it, or when the add-ons didn't settle after it came back, Qovery left it as it was.
+        * `STOPPED`: the upgrade stopped at this node. It stays cordoned when the run cordoned it or when it was already cordoned: Qovery uncordons only a node it cordoned itself. When a check refused to release it, or when the add-ons didn't settle after it came back, Qovery left it as it was.
       enum:
       - WAITING
       - UPGRADING

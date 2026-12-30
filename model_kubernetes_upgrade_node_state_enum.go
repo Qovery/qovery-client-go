@@ -16,7 +16,7 @@ import (
 	"fmt"
 )
 
-// KubernetesUpgradeNodeStateEnum State of one node in a Kubernetes upgrade. * `WAITING`: the upgrade hasn't reached the node yet. * `UPGRADING`: the node is cordoned, drained first for a worker, and its upgrade job runs. * `CHECKING_HEARTBEAT`: the node's upgrade job ended. Qovery checks the node is back (fresh heartbeats, Ready and, on a control plane node, etcd and kube-apiserver restarted) before it upgrades the next node. * `UPGRADED`: the node is back on `target_version`, and schedulable again when Qovery cordoned it. * `STOPPED`: the upgrade stopped at this node. It stays cordoned when the run had cordoned it; when a check refused to release it, or when the add-ons didn't settle after it came back, Qovery left it as it was.
+// KubernetesUpgradeNodeStateEnum State of one node in a Kubernetes upgrade. * `WAITING`: the upgrade hasn't reached the node yet. * `UPGRADING`: the node is cordoned, drained first for a worker, and its upgrade job runs. * `CHECKING_HEARTBEAT`: the node's upgrade job ended. Qovery checks the node is back (fresh heartbeats, Ready and, on a control plane node, etcd and kube-apiserver restarted) before it upgrades the next node. * `UPGRADED`: the node is back on `target_version`, and schedulable again when Qovery cordoned it. * `STOPPED`: the upgrade stopped at this node. It stays cordoned when the run cordoned it or when it was already cordoned: Qovery uncordons only a node it cordoned itself. When a check refused to release it, or when the add-ons didn't settle after it came back, Qovery left it as it was.
 type KubernetesUpgradeNodeStateEnum string
 
 // List of KubernetesUpgradeNodeStateEnum
