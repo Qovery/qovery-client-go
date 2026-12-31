@@ -133,6 +133,8 @@
 
 * `IP_ALLOWLIST_WOULD_REFUSE` (value: `"IP_ALLOWLIST_WOULD_REFUSE"`)
 
+* `INVESTIGATION` (value: `"INVESTIGATION"`)
+
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

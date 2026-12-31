@@ -16,7 +16,7 @@ import (
 	"fmt"
 )
 
-// OrganizationEventType Type of the organization event. - `IP_ALLOWLIST_REFUSED`: requests refused because their API or policy token was used from an address outside its `allowed_cidrs`. - `IP_ALLOWLIST_WOULD_REFUSE`: requests from outside the token's `allowed_cidrs` that Qovery let through, while it runs the check in report-only mode.  Both are recorded at most once an hour for the same token, client address and type, with the number of requests.
+// OrganizationEventType Type of the organization event. - `IP_ALLOWLIST_REFUSED`: requests refused because their API or policy token was used from an address outside its `allowed_cidrs`. - `IP_ALLOWLIST_WOULD_REFUSE`: requests from outside the token's `allowed_cidrs` that Qovery let through, while it runs the check in report-only mode.  Both are recorded at most once an hour for the same token, client address and type, with the number of requests.  - `INVESTIGATION`: Qovery staff accessed the organization. Written at most once an hour per staff member, organization and endpoint for any staff request into an organization the staff member is not a member of, reads included, and once per staff kubeconfig download. The target is the organization (or the cluster for a kubeconfig download). Its `change` is a JSON object with `action` (`Viewed` or `Changed`), `resource` (what kind of data, in plain words), `method`, `route` (the route template, never a raw path), `hour` (start of the hour, UTC) and `via` (`staff session` or `staff-minted token`).
 type OrganizationEventType string
 
 // List of OrganizationEventType
@@ -86,6 +86,7 @@ const (
 	ORGANIZATIONEVENTTYPE_SKILL_VIEW                        OrganizationEventType = "SKILL_VIEW"
 	ORGANIZATIONEVENTTYPE_IP_ALLOWLIST_REFUSED              OrganizationEventType = "IP_ALLOWLIST_REFUSED"
 	ORGANIZATIONEVENTTYPE_IP_ALLOWLIST_WOULD_REFUSE         OrganizationEventType = "IP_ALLOWLIST_WOULD_REFUSE"
+	ORGANIZATIONEVENTTYPE_INVESTIGATION                     OrganizationEventType = "INVESTIGATION"
 )
 
 // All allowed values of OrganizationEventType enum
@@ -155,6 +156,7 @@ var AllowedOrganizationEventTypeEnumValues = []OrganizationEventType{
 	"SKILL_VIEW",
 	"IP_ALLOWLIST_REFUSED",
 	"IP_ALLOWLIST_WOULD_REFUSE",
+	"INVESTIGATION",
 }
 
 func (v *OrganizationEventType) UnmarshalJSON(src []byte) error {
