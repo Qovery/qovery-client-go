@@ -140,6 +140,7 @@ tags:
 - name: Organization Custom Role
 - name: Organization Custom Domain
 - name: Organization Event
+- name: Organization Anomaly
 - name: Organization Api Token
 - name: Organization Policy Api Token
 - name: Organization Webhook
@@ -7214,6 +7215,163 @@ paths:
       summary: Get available event targets to filter events
       tags:
       - Organization Event
+  /organization/{organizationId}/anomaly:
+    get:
+      description: |
+        List the anomalies of the organization, newest first. An anomaly is a pattern in the organization's audit activity that Qovery recorded, with a sentence that says what was observed and the `getOrganizationEvents` query that shows the activity behind it.
+        Requires the MANAGE_OTHER_ORGANIZATION_SETUP permission, which also manages API tokens (organization owner, admin, DevOps, or a custom role that has it). Any other caller gets 403.
+        An anomaly is listed only once it is published for the organization; until then it is not in the list.
+      operationId: listOrganizationAnomalies
+      parameters:
+      - description: Organization ID
+        explode: false
+        in: path
+        name: organizationId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: Only list the anomalies of this kind. An unknown kind returns
+          400.
+        explode: true
+        in: query
+        name: kind
+        required: false
+        schema:
+          $ref: '#/components/schemas/OrganizationAnomalyKind'
+        style: form
+      - description: Only list the anomalies that name this resource in their `targets`.
+        explode: true
+        in: query
+        name: targetId
+        required: false
+        schema:
+          format: uuid
+          type: string
+        style: form
+      - description: "Only list the anomalies about this API or policy token, the\
+          \ `credential.id` of the anomaly."
+        explode: true
+        in: query
+        name: credentialId
+        required: false
+        schema:
+          format: uuid
+          type: string
+        style: form
+      - description: Only list the anomalies whose `created_at` is at or after this
+          time.
+        explode: true
+        in: query
+        name: fromTimestamp
+        required: false
+        schema:
+          format: date-time
+          type: string
+        style: form
+      - description: Only list the anomalies whose `created_at` is before this time.
+        explode: true
+        in: query
+        name: toTimestamp
+        required: false
+        schema:
+          format: date-time
+          type: string
+        style: form
+      - description: "The page to return, starting at 1. A page after the last one\
+          \ has no results."
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          default: 1
+          minimum: 1
+          type: integer
+        style: form
+      - description: The number of anomalies per page.
+        explode: true
+        in: query
+        name: pageSize
+        required: false
+        schema:
+          default: 20
+          maximum: 100
+          minimum: 1
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationAnomalyPaginatedResponseList'
+          description: List organization anomalies
+        "400":
+          description: Bad request
+        "401":
+          description: Access token is missing or invalid
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenErrorResponse'
+          description: Access forbidden. The body is optional. A request made with
+            an API or policy token from an address outside the token's `allowed_cidrs`
+            gets a JSON body with `error` set to `IP_NOT_ALLOWED`.
+        "404":
+          description: Resource not found
+      summary: List organization anomalies
+      tags:
+      - Organization Anomaly
+  /organization/{organizationId}/anomaly/{anomalyId}:
+    get:
+      description: |
+        Get one anomaly of the organization. Requires the MANAGE_OTHER_ORGANIZATION_SETUP permission, as `listOrganizationAnomalies` does.
+        Returns 404 when the organization has no anomaly with this id, or when the anomaly is not published for the organization.
+      operationId: getOrganizationAnomaly
+      parameters:
+      - description: Organization ID
+        explode: false
+        in: path
+        name: organizationId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: Id of the anomaly.
+        explode: false
+        in: path
+        name: anomalyId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationAnomalyResponse'
+          description: Get organization anomaly
+        "401":
+          description: Access token is missing or invalid
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenErrorResponse'
+          description: Access forbidden. The body is optional. A request made with
+            an API or policy token from an address outside the token's `allowed_cidrs`
+            gets a JSON body with `error` set to `IP_NOT_ALLOWED`.
+        "404":
+          description: Resource not found
+      summary: Get an organization anomaly
+      tags:
+      - Organization Anomaly
   /organization/{organizationId}/annotationsGroups:
     get:
       description: List organization annotations group
@@ -61892,6 +62050,204 @@ components:
       - INVESTIGATION
       example: CREATE
       type: string
+    OrganizationAnomalyKind:
+      description: |
+        What an anomaly reports.
+
+        - `REFUSED_REQUESTS`: an API or policy token of the organization had requests refused.
+        - `TOKEN_REUSED_AFTER_INACTIVITY`: a token was used again after a period without use.
+        - `OUTSIDE_ALLOWED_RANGES`: a token was used from an address outside its `allowed_cidrs` while the check runs in report-only mode, so the requests were let through.
+        - `STAFF_ACCESS`: Qovery staff access to the organization was recorded, as `INVESTIGATION` events.
+        - `NEW_NETWORK`: a token was used from a network it had not been used from before.
+      enum:
+      - REFUSED_REQUESTS
+      - TOKEN_REUSED_AFTER_INACTIVITY
+      - OUTSIDE_ALLOWED_RANGES
+      - STAFF_ACCESS
+      - NEW_NETWORK
+      example: REFUSED_REQUESTS
+      type: string
+    OrganizationAnomalyTone:
+      description: |
+        How an anomaly should be read.
+
+        - `ATTENTION`: worth a look by someone who manages the organization's tokens.
+        - `INFORMATION`: kept for the record; nothing is expected to be wrong.
+      enum:
+      - ATTENTION
+      - INFORMATION
+      example: ATTENTION
+      type: string
+    OrganizationAnomalyCredentialKind:
+      description: |
+        The kind of token an anomaly is about.
+
+        - `API_TOKEN`: an API token of the organization, managed with the `apiToken` routes.
+        - `POLICY_API_TOKEN`: a policy API token of the organization, managed with the `policyApiToken` routes.
+      enum:
+      - API_TOKEN
+      - POLICY_API_TOKEN
+      example: API_TOKEN
+      type: string
+    OrganizationAnomalyResponse:
+      description: "A pattern in the organization's audit activity that Qovery recorded,\
+        \ with what was observed and the events query that shows the activity behind\
+        \ it."
+      example:
+        summary: summary
+        review_filter:
+          targetId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          fromTimestamp: fromTimestamp
+          targetType: APPLICATION
+          eventType: CREATE
+          toTimestamp: toTimestamp
+          triggeredBy: triggeredBy
+        partial_coverage: true
+        tone: ATTENTION
+        credential:
+          kind: API_TOKEN
+          name: name
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          revocable: true
+        kind: REFUSED_REQUESTS
+        created_at: 2000-01-23T04:56:07.000+00:00
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        window:
+          start: 2000-01-23T04:56:07.000+00:00
+          end: 2000-01-23T04:56:07.000+00:00
+        facts:
+          previous_use_at: 2000-01-23T04:56:07.000+00:00
+          request_count: 0
+          network: network
+        targets:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          type: APPLICATION
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          type: APPLICATION
+      properties:
+        id:
+          description: Id of the anomaly.
+          format: uuid
+          type: string
+        kind:
+          $ref: '#/components/schemas/OrganizationAnomalyKind'
+        tone:
+          $ref: '#/components/schemas/OrganizationAnomalyTone'
+        created_at:
+          description: When Qovery recorded the anomaly. The `fromTimestamp` and `toTimestamp`
+            filters of `listOrganizationAnomalies` apply to it.
+          format: date-time
+          type: string
+        summary:
+          description: "One sentence in English that says what was observed, written\
+            \ by Qovery from the observed values. Display it as plain text; it holds\
+            \ no markup."
+          type: string
+        credential:
+          $ref: '#/components/schemas/OrganizationAnomalyResponse_credential'
+        window:
+          $ref: '#/components/schemas/OrganizationAnomalyResponse_window'
+        facts:
+          $ref: '#/components/schemas/OrganizationAnomalyResponse_facts'
+        targets:
+          description: "The resources the anomaly names, by type and id only; read\
+            \ their names with their own routes. Can be empty."
+          items:
+            $ref: '#/components/schemas/OrganizationAnomalyResponse_targets_inner'
+          type: array
+        review_filter:
+          $ref: '#/components/schemas/OrganizationAnomalyResponse_review_filter'
+        partial_coverage:
+          description: "`true` when part of the activity in `window` may not have\
+            \ been recorded, so the counts can be lower than what happened."
+          type: boolean
+      required:
+      - created_at
+      - id
+      - kind
+      - partial_coverage
+      - review_filter
+      - summary
+      - targets
+      - tone
+      - window
+      type: object
+    OrganizationAnomalyPaginatedResponseList:
+      allOf:
+      - $ref: '#/components/schemas/PaginationData'
+      - properties:
+          results:
+            description: "The anomalies of the page, newest first."
+            items:
+              $ref: '#/components/schemas/OrganizationAnomalyResponse'
+            type: array
+        required:
+        - results
+        type: object
+      example:
+        page: 1
+        results:
+        - summary: summary
+          review_filter:
+            targetId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            fromTimestamp: fromTimestamp
+            targetType: APPLICATION
+            eventType: CREATE
+            toTimestamp: toTimestamp
+            triggeredBy: triggeredBy
+          partial_coverage: true
+          tone: ATTENTION
+          credential:
+            kind: API_TOKEN
+            name: name
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            revocable: true
+          kind: REFUSED_REQUESTS
+          created_at: 2000-01-23T04:56:07.000+00:00
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          window:
+            start: 2000-01-23T04:56:07.000+00:00
+            end: 2000-01-23T04:56:07.000+00:00
+          facts:
+            previous_use_at: 2000-01-23T04:56:07.000+00:00
+            request_count: 0
+            network: network
+          targets:
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            type: APPLICATION
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            type: APPLICATION
+        - summary: summary
+          review_filter:
+            targetId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            fromTimestamp: fromTimestamp
+            targetType: APPLICATION
+            eventType: CREATE
+            toTimestamp: toTimestamp
+            triggeredBy: triggeredBy
+          partial_coverage: true
+          tone: ATTENTION
+          credential:
+            kind: API_TOKEN
+            name: name
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            revocable: true
+          kind: REFUSED_REQUESTS
+          created_at: 2000-01-23T04:56:07.000+00:00
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          window:
+            start: 2000-01-23T04:56:07.000+00:00
+            end: 2000-01-23T04:56:07.000+00:00
+          facts:
+            previous_use_at: 2000-01-23T04:56:07.000+00:00
+            request_count: 0
+            network: network
+          targets:
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            type: APPLICATION
+          - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            type: APPLICATION
+        page_size: 20
     SecretOverride:
       example:
         mount_path: mount_path
@@ -75954,6 +76310,129 @@ components:
           format: uri
           type: string
       type: object
+    OrganizationAnomalyResponse_credential:
+      description: "The API or policy token the anomaly is about. `null` when no token\
+        \ is involved, as for `STAFF_ACCESS`."
+      example:
+        kind: API_TOKEN
+        name: name
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        revocable: true
+      nullable: true
+      properties:
+        kind:
+          $ref: '#/components/schemas/OrganizationAnomalyCredentialKind'
+        id:
+          description: Id of the token. The `credentialId` filter of `listOrganizationAnomalies`
+            matches it.
+          format: uuid
+          type: string
+        name:
+          description: The token's name when the anomaly was recorded. It is kept
+            after the token is deleted.
+          type: string
+        revocable:
+          description: '`true` only when the token still exists and the organization
+            can revoke it with `deleteOrganizationApiToken` or `deleteOrganizationPolicyApiToken`.
+            `false` once the token is deleted.'
+          type: boolean
+      required:
+      - id
+      - kind
+      - name
+      - revocable
+      type: object
+    OrganizationAnomalyResponse_window:
+      description: The period the observed activity falls in.
+      example:
+        start: 2000-01-23T04:56:07.000+00:00
+        end: 2000-01-23T04:56:07.000+00:00
+      properties:
+        start:
+          description: Start of the period.
+          format: date-time
+          type: string
+        end:
+          description: End of the period.
+          format: date-time
+          type: string
+      required:
+      - end
+      - start
+      type: object
+    OrganizationAnomalyResponse_facts:
+      description: "The values observed. Each field is present only for the kinds\
+        \ that observe it. An anomaly whose kind observes none of them has no `facts`,\
+        \ never an empty object."
+      example:
+        previous_use_at: 2000-01-23T04:56:07.000+00:00
+        request_count: 0
+        network: network
+      properties:
+        request_count:
+          description: The number of requests observed in `window`.
+          format: int64
+          type: integer
+        network:
+          description: "The network the requests came from, as a CIDR block. Never\
+            \ a single address."
+          type: string
+        previous_use_at:
+          description: When the token was used before this use. Absent when no earlier
+            use was recorded.
+          format: date-time
+          type: string
+      type: object
+    OrganizationAnomalyResponse_targets_inner:
+      description: One resource the anomaly names.
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        type: APPLICATION
+      properties:
+        type:
+          $ref: '#/components/schemas/OrganizationEventTargetType'
+        id:
+          description: Id of the resource. The `targetId` filter of `listOrganizationAnomalies`
+            matches it.
+          format: uuid
+          type: string
+      required:
+      - id
+      - type
+      type: object
+    OrganizationAnomalyResponse_review_filter:
+      description: |
+        The query of `getOrganizationEvents` that shows the activity behind the anomaly.
+        Each property has the name and the format of that route's query parameter of the same name; an absent property is not part of the query.
+      example:
+        targetId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        fromTimestamp: fromTimestamp
+        targetType: APPLICATION
+        eventType: CREATE
+        toTimestamp: toTimestamp
+        triggeredBy: triggeredBy
+      properties:
+        fromTimestamp:
+          description: "Start of the activity, in Unix time in nanoseconds, as a decimal\
+            \ string."
+          type: string
+        toTimestamp:
+          description: "End of the activity, in Unix time in nanoseconds, as a decimal\
+            \ string."
+          type: string
+        eventType:
+          $ref: '#/components/schemas/OrganizationEventType'
+        targetType:
+          $ref: '#/components/schemas/OrganizationEventTargetType'
+        targetId:
+          description: Id of the resource the activity is about. Set with `targetType`.
+          format: uuid
+          type: string
+        triggeredBy:
+          description: "Who triggered the activity, as the events show it (user name\
+            \ or API token)."
+          type: string
+      type: object
     OrganizationAnnotationsGroupAssociatedItemsResponseList_results_inner:
       example:
         cluster_name: cluster_name
@@ -76816,6 +77295,7 @@ x-tagGroups:
   - Organization Custom Role
   - Organization Custom Domain
   - Organization Event
+  - Organization Anomaly
   - Organization Annotations Group
   - Organization Labels Group
   - Organization Enterprise Connection
