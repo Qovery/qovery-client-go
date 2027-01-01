@@ -82,6 +82,7 @@ api_llm_providers.go
 api_mcp_servers.go
 api_members.go
 api_organization.go
+api_organization_access_history.go
 api_organization_account_git_repositories.go
 api_organization_annotations_group.go
 api_organization_anomaly.go
@@ -119,6 +120,10 @@ client.go
 configuration.go
 docs/APIVariableScopeEnum.md
 docs/APIVariableTypeEnum.md
+docs/AccessHistoryClientFamily.md
+docs/AccessHistoryCredential.md
+docs/AccessHistoryCredentialKind.md
+docs/AccessHistoryIpStatus.md
 docs/AccountInfo.md
 docs/AccountInfoAPI.md
 docs/AccountInfoEditRequest.md
@@ -1015,6 +1020,13 @@ docs/ObservabilityResourceProfile.md
 docs/OnPremiseCredentialsRequest.md
 docs/Organization.md
 docs/OrganizationAPI.md
+docs/OrganizationAccessHistoryAPI.md
+docs/OrganizationAccessHistoryCredentialResponseList.md
+docs/OrganizationAccessHistoryEntry.md
+docs/OrganizationAccessHistoryEntryCredential.md
+docs/OrganizationAccessHistoryIpAddress.md
+docs/OrganizationAccessHistoryIpAddressResponseList.md
+docs/OrganizationAccessHistoryResponseList.md
 docs/OrganizationAccountGitRepositoriesAPI.md
 docs/OrganizationAiFeaturesRequest.md
 docs/OrganizationAllOfOrganizationPlan.md
@@ -1413,6 +1425,10 @@ docs/WidePermissionsResponseDto.md
 git_push.sh
 go.mod
 go.sum
+model_access_history_client_family.go
+model_access_history_credential.go
+model_access_history_credential_kind.go
+model_access_history_ip_status.go
 model_account_info.go
 model_account_info_edit_request.go
 model_advanced_setting_boolean_texts.go
@@ -2232,6 +2248,12 @@ model_object_field_schema_response.go
 model_observability_resource_profile.go
 model_on_premise_credentials_request.go
 model_organization.go
+model_organization_access_history_credential_response_list.go
+model_organization_access_history_entry.go
+model_organization_access_history_entry_credential.go
+model_organization_access_history_ip_address.go
+model_organization_access_history_ip_address_response_list.go
+model_organization_access_history_response_list.go
 model_organization_ai_features_request.go
 model_organization_all_of_organization_plan.go
 model_organization_annotations_group_associated_items_response_list.go
@@ -2673,6 +2695,7 @@ test/api_lifecycle_template_main_calls_test.go
 test/api_llm_providers_test.go
 test/api_mcp_servers_test.go
 test/api_members_test.go
+test/api_organization_access_history_test.go
 test/api_organization_account_git_repositories_test.go
 test/api_organization_annotations_group_test.go
 test/api_organization_anomaly_test.go

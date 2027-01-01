@@ -207,6 +207,8 @@ type APIClient struct {
 
 	OrganizationAPI *OrganizationAPIService
 
+	OrganizationAccessHistoryAPI *OrganizationAccessHistoryAPIService
+
 	OrganizationAccountGitRepositoriesAPI *OrganizationAccountGitRepositoriesAPIService
 
 	OrganizationAnnotationsGroupAPI *OrganizationAnnotationsGroupAPIService
@@ -369,6 +371,7 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 	c.MCPServersAPI = (*MCPServersAPIService)(&c.common)
 	c.MembersAPI = (*MembersAPIService)(&c.common)
 	c.OrganizationAPI = (*OrganizationAPIService)(&c.common)
+	c.OrganizationAccessHistoryAPI = (*OrganizationAccessHistoryAPIService)(&c.common)
 	c.OrganizationAccountGitRepositoriesAPI = (*OrganizationAccountGitRepositoriesAPIService)(&c.common)
 	c.OrganizationAnnotationsGroupAPI = (*OrganizationAnnotationsGroupAPIService)(&c.common)
 	c.OrganizationAnomalyAPI = (*OrganizationAnomalyAPIService)(&c.common)
