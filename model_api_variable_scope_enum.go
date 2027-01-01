@@ -16,7 +16,7 @@ import (
 	"fmt"
 )
 
-// APIVariableScopeEnum Where a variable is attached.  `BUILD`: the variables of a Build, with the Build's id as `variable_parent_id`. They are build arguments only: they go to the Build's image build, are never inherited by another service, and are never listed with another scope. A Build's build arguments are its own variables plus its project's and its organization's, never an environment's, and `GET /variable` with scope `BUILD` lists exactly those.  A Build variable is a plain value or a secret: a file (`mount_path`) or an external secret (`secret_manager_access_id`) returns 400. Creating, editing or deleting one requires DEPLOYER role on every environment type of the project.  A build argument that a `RUN` instruction uses stays in the image history: anyone who can pull the image can read it, a secret value included. Read a secret with `RUN --mount=type=secret,id=<NAME>` instead, where `<NAME>` is the variable's key: the image does not keep it.
+// APIVariableScopeEnum Where a variable is attached.  `BUILD`: the variables of a Build, with the Build's id as `variable_parent_id`. They are build arguments only: they go to the Build's image build, are never inherited by another service, and are never listed with another scope. A Build's build arguments are its own variables plus its project's and its organization's, never an environment's, and `GET /variable` with scope `BUILD` lists exactly those.  A Build variable is a plain value or a secret: a file (`mount_path`) or an external secret (`secret_manager_access_id`) returns 400. Creating, editing or deleting one requires DEPLOYER role on every environment type of the project.  A build argument that a `RUN` instruction uses stays in the image history: anyone who can pull the image can read it, a secret value included. Read a secret with `RUN --mount=type=secret,id=<NAME>` instead, where `<NAME>` is the variable's key: the image does not keep it.  `ORGANIZATION`: a variable of the organization. Its projects, environments, services and Builds inherit it, and their variable listings return it with this scope. `GET /variable`, `POST /variable` and the alias and override routes answer 403 for this scope.
 type APIVariableScopeEnum string
 
 // List of APIVariableScopeEnum
@@ -31,6 +31,7 @@ const (
 	APIVARIABLESCOPEENUM_TERRAFORM        APIVariableScopeEnum = "TERRAFORM"
 	APIVARIABLESCOPEENUM_AGENTIC_WORKFLOW APIVariableScopeEnum = "AGENTIC_WORKFLOW"
 	APIVARIABLESCOPEENUM_BUILD            APIVariableScopeEnum = "BUILD"
+	APIVARIABLESCOPEENUM_ORGANIZATION     APIVariableScopeEnum = "ORGANIZATION"
 )
 
 // All allowed values of APIVariableScopeEnum enum
@@ -45,6 +46,7 @@ var AllowedAPIVariableScopeEnumEnumValues = []APIVariableScopeEnum{
 	"TERRAFORM",
 	"AGENTIC_WORKFLOW",
 	"BUILD",
+	"ORGANIZATION",
 }
 
 func (v *APIVariableScopeEnum) UnmarshalJSON(src []byte) error {

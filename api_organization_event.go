@@ -256,6 +256,7 @@ type ApiGetOrganizationEventsRequest struct {
 	origin               *OrganizationEventOrigin
 	serviceProjectId     *string
 	serviceEnvironmentId *string
+	includeAccessEvents  *bool
 }
 
 // The number of events to display in the current page
@@ -332,6 +333,12 @@ func (r ApiGetOrganizationEventsRequest) ServiceEnvironmentId(serviceEnvironment
 	return r
 }
 
+// When false or absent, rows of type &#x60;READ&#x60; and &#x60;SESSION_ENDED&#x60; are left out, unless &#x60;eventType&#x60; names one of them. When true, they are returned with the other rows. Read rows may have gaps while the audit store is unavailable.
+func (r ApiGetOrganizationEventsRequest) IncludeAccessEvents(includeAccessEvents bool) ApiGetOrganizationEventsRequest {
+	r.includeAccessEvents = &includeAccessEvents
+	return r
+}
+
 func (r ApiGetOrganizationEventsRequest) Execute() (*OrganizationEventResponseList, *http.Response, error) {
 	return r.ApiService.GetOrganizationEventsExecute(r)
 }
@@ -339,7 +346,9 @@ func (r ApiGetOrganizationEventsRequest) Execute() (*OrganizationEventResponseLi
 /*
 GetOrganizationEvents Get all events inside the organization
 
-Get all events inside the organization
+Get all events inside the organization.
+
+Events of type `READ` and `SESSION_ENDED` are returned only when `includeAccessEvents` is true, or when `eventType` names one of them.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param organizationId Organization ID
@@ -417,6 +426,12 @@ func (a *OrganizationEventAPIService) GetOrganizationEventsExecute(r ApiGetOrgan
 	}
 	if r.serviceEnvironmentId != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "serviceEnvironmentId", r.serviceEnvironmentId, "")
+	}
+	if r.includeAccessEvents != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "includeAccessEvents", r.includeAccessEvents, "")
+	} else {
+		var defaultValue bool = false
+		r.includeAccessEvents = &defaultValue
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}

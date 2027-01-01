@@ -135,6 +135,10 @@
 
 * `INVESTIGATION` (value: `"INVESTIGATION"`)
 
+* `READ` (value: `"READ"`)
+
+* `SESSION_ENDED` (value: `"SESSION_ENDED"`)
+
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

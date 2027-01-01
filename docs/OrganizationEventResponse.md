@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 **TargetName** | Pointer to **string** |  | [optional] 
 **TargetType** | Pointer to [**OrganizationEventTargetType**](OrganizationEventTargetType.md) |  | [optional] 
 **SubTargetType** | Pointer to [**NullableOrganizationEventSubTargetType**](OrganizationEventSubTargetType.md) |  | [optional] 
-**Change** | Pointer to **string** |  | [optional] 
+**Change** | Pointer to **string** | JSON-encoded. For &#x60;event_type&#x60; &#x60;READ&#x60;, an &#x60;OrganizationEventReadChange&#x60;. | [optional] 
 **Origin** | Pointer to [**OrganizationEventOrigin**](OrganizationEventOrigin.md) |  | [optional] 
 **TriggeredBy** | Pointer to **string** |  | [optional] 
 **ProjectId** | Pointer to **NullableString** |  | [optional] 

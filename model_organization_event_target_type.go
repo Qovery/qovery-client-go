@@ -37,6 +37,7 @@ const (
 	ORGANIZATIONEVENTTARGETTYPE_PROJECT               OrganizationEventTargetType = "PROJECT"
 	ORGANIZATIONEVENTTARGETTYPE_WEBHOOK               OrganizationEventTargetType = "WEBHOOK"
 	ORGANIZATIONEVENTTARGETTYPE_TERRAFORM             OrganizationEventTargetType = "TERRAFORM"
+	ORGANIZATIONEVENTTARGETTYPE_BUILD                 OrganizationEventTargetType = "BUILD"
 )
 
 // All allowed values of OrganizationEventTargetType enum
@@ -57,6 +58,7 @@ var AllowedOrganizationEventTargetTypeEnumValues = []OrganizationEventTargetType
 	"PROJECT",
 	"WEBHOOK",
 	"TERRAFORM",
+	"BUILD",
 }
 
 func (v *OrganizationEventTargetType) UnmarshalJSON(src []byte) error {

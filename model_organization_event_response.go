@@ -21,22 +21,23 @@ var _ MappedNullable = &OrganizationEventResponse{}
 
 // OrganizationEventResponse
 type OrganizationEventResponse struct {
-	Id                   *string                                `json:"id,omitempty"`
-	Timestamp            *time.Time                             `json:"timestamp,omitempty"`
-	EventType            *OrganizationEventType                 `json:"event_type,omitempty"`
-	TargetId             NullableString                         `json:"target_id,omitempty"`
-	TargetName           *string                                `json:"target_name,omitempty"`
-	TargetType           *OrganizationEventTargetType           `json:"target_type,omitempty"`
-	SubTargetType        NullableOrganizationEventSubTargetType `json:"sub_target_type,omitempty"`
-	Change               *string                                `json:"change,omitempty"`
-	Origin               *OrganizationEventOrigin               `json:"origin,omitempty"`
-	TriggeredBy          *string                                `json:"triggered_by,omitempty"`
-	ProjectId            NullableString                         `json:"project_id,omitempty"`
-	ProjectName          *string                                `json:"project_name,omitempty"`
-	EnvironmentId        NullableString                         `json:"environment_id,omitempty"`
-	EnvironmentName      *string                                `json:"environment_name,omitempty"`
-	UserAgent            NullableString                         `json:"user_agent,omitempty"`
-	OriginalChange       NullableString                         `json:"original_change,omitempty"`
+	Id            *string                                `json:"id,omitempty"`
+	Timestamp     *time.Time                             `json:"timestamp,omitempty"`
+	EventType     *OrganizationEventType                 `json:"event_type,omitempty"`
+	TargetId      NullableString                         `json:"target_id,omitempty"`
+	TargetName    *string                                `json:"target_name,omitempty"`
+	TargetType    *OrganizationEventTargetType           `json:"target_type,omitempty"`
+	SubTargetType NullableOrganizationEventSubTargetType `json:"sub_target_type,omitempty"`
+	// JSON-encoded. For `event_type` `READ`, an `OrganizationEventReadChange`.
+	Change               *string                  `json:"change,omitempty"`
+	Origin               *OrganizationEventOrigin `json:"origin,omitempty"`
+	TriggeredBy          *string                  `json:"triggered_by,omitempty"`
+	ProjectId            NullableString           `json:"project_id,omitempty"`
+	ProjectName          *string                  `json:"project_name,omitempty"`
+	EnvironmentId        NullableString           `json:"environment_id,omitempty"`
+	EnvironmentName      *string                  `json:"environment_name,omitempty"`
+	UserAgent            NullableString           `json:"user_agent,omitempty"`
+	OriginalChange       NullableString           `json:"original_change,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 

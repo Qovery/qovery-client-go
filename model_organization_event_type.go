@@ -16,7 +16,7 @@ import (
 	"fmt"
 )
 
-// OrganizationEventType Type of the organization event. - `IP_ALLOWLIST_REFUSED`: requests refused because their API or policy token was used from an address outside its `allowed_cidrs`. - `IP_ALLOWLIST_WOULD_REFUSE`: requests from outside the token's `allowed_cidrs` that Qovery let through, while it runs the check in report-only mode.  Both are recorded at most once an hour for the same token, client address and type, with the number of requests.  - `INVESTIGATION`: Qovery staff accessed the organization. Written at most once an hour per staff member, organization and endpoint for any staff request into an organization the staff member is not a member of, reads included, and once per staff kubeconfig download. The target is the organization (or the cluster for a kubeconfig download). Its `change` is a JSON object with `action` (`Viewed` or `Changed`), `resource` (what kind of data, in plain words), `method`, `route` (the route template, never a raw path), `hour` (start of the hour, UTC) and `via` (`staff session` or `staff-minted token`).
+// OrganizationEventType Type of the organization event. - `IP_ALLOWLIST_REFUSED`: requests refused because their API or policy token was used from an address outside its `allowed_cidrs`. - `IP_ALLOWLIST_WOULD_REFUSE`: requests from outside the token's `allowed_cidrs` that Qovery let through, while it runs the check in report-only mode.  Both are recorded at most once an hour for the same token, client address and type, with the number of requests.  - `INVESTIGATION`: Qovery staff accessed the organization. Written at most once an hour per staff member, organization and endpoint for any staff request into an organization the staff member is not a member of, reads included, and once per staff kubeconfig download. The target is the organization (or the cluster for a kubeconfig download). Its `change` is a JSON object with `action` (`Viewed` or `Changed`), `resource` (what kind of data, in plain words), `method`, `route` (the route template, never a raw path), `hour` (start of the hour, UTC) and `via` (`staff session` or `staff-minted token`). - `EXPORT`: a download a person asked for (kubeconfig, Terraform export, billing export), one row per call. - `READ`: data returned by a list or a get. One row per credential, target, kind of data and set of returned keys in each window (15 minutes by default, on clock boundaries); repeated reads inside the window add no row. Past a credential's cap, the window's further reads are listed in one summary row written after the window closes. The row never holds a value. Returned only when asked (`includeAccessEvents`, or `eventType=READ`). - `SESSION_ENDED`: the end of a shell, port-forward or remote debug session, with its duration and bytes. Not written yet; same opt-in as `READ`.
 type OrganizationEventType string
 
 // List of OrganizationEventType
@@ -87,6 +87,8 @@ const (
 	ORGANIZATIONEVENTTYPE_IP_ALLOWLIST_REFUSED              OrganizationEventType = "IP_ALLOWLIST_REFUSED"
 	ORGANIZATIONEVENTTYPE_IP_ALLOWLIST_WOULD_REFUSE         OrganizationEventType = "IP_ALLOWLIST_WOULD_REFUSE"
 	ORGANIZATIONEVENTTYPE_INVESTIGATION                     OrganizationEventType = "INVESTIGATION"
+	ORGANIZATIONEVENTTYPE_READ                              OrganizationEventType = "READ"
+	ORGANIZATIONEVENTTYPE_SESSION_ENDED                     OrganizationEventType = "SESSION_ENDED"
 )
 
 // All allowed values of OrganizationEventType enum
@@ -157,6 +159,8 @@ var AllowedOrganizationEventTypeEnumValues = []OrganizationEventType{
 	"IP_ALLOWLIST_REFUSED",
 	"IP_ALLOWLIST_WOULD_REFUSE",
 	"INVESTIGATION",
+	"READ",
+	"SESSION_ENDED",
 }
 
 func (v *OrganizationEventType) UnmarshalJSON(src []byte) error {

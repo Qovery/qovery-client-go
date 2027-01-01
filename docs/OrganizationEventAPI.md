@@ -99,7 +99,7 @@ Name | Type | Description  | Notes
 
 ## GetOrganizationEvents
 
-> OrganizationEventResponseList GetOrganizationEvents(ctx, organizationId).PageSize(pageSize).FromTimestamp(fromTimestamp).ToTimestamp(toTimestamp).ContinueToken(continueToken).StepBackToken(stepBackToken).EventType(eventType).TargetType(targetType).TargetId(targetId).SubTargetType(subTargetType).TriggeredBy(triggeredBy).Origin(origin).ServiceProjectId(serviceProjectId).ServiceEnvironmentId(serviceEnvironmentId).Execute()
+> OrganizationEventResponseList GetOrganizationEvents(ctx, organizationId).PageSize(pageSize).FromTimestamp(fromTimestamp).ToTimestamp(toTimestamp).ContinueToken(continueToken).StepBackToken(stepBackToken).EventType(eventType).TargetType(targetType).TargetId(targetId).SubTargetType(subTargetType).TriggeredBy(triggeredBy).Origin(origin).ServiceProjectId(serviceProjectId).ServiceEnvironmentId(serviceEnvironmentId).IncludeAccessEvents(includeAccessEvents).Execute()
 
 Get all events inside the organization
 
@@ -132,10 +132,11 @@ func main() {
 	origin := openapiclient.OrganizationEventOrigin("API") // OrganizationEventOrigin |  (optional)
 	serviceProjectId := "serviceProjectId_example" // string | The project chosen when filtering on a service type (optional)
 	serviceEnvironmentId := "serviceEnvironmentId_example" // string | The environment chosen when filtering on a service type (optional)
+	includeAccessEvents := true // bool | When false or absent, rows of type `READ` and `SESSION_ENDED` are left out, unless `eventType` names one of them. When true, they are returned with the other rows. Read rows may have gaps while the audit store is unavailable.  (optional) (default to false)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.OrganizationEventAPI.GetOrganizationEvents(context.Background(), organizationId).PageSize(pageSize).FromTimestamp(fromTimestamp).ToTimestamp(toTimestamp).ContinueToken(continueToken).StepBackToken(stepBackToken).EventType(eventType).TargetType(targetType).TargetId(targetId).SubTargetType(subTargetType).TriggeredBy(triggeredBy).Origin(origin).ServiceProjectId(serviceProjectId).ServiceEnvironmentId(serviceEnvironmentId).Execute()
+	resp, r, err := apiClient.OrganizationEventAPI.GetOrganizationEvents(context.Background(), organizationId).PageSize(pageSize).FromTimestamp(fromTimestamp).ToTimestamp(toTimestamp).ContinueToken(continueToken).StepBackToken(stepBackToken).EventType(eventType).TargetType(targetType).TargetId(targetId).SubTargetType(subTargetType).TriggeredBy(triggeredBy).Origin(origin).ServiceProjectId(serviceProjectId).ServiceEnvironmentId(serviceEnvironmentId).IncludeAccessEvents(includeAccessEvents).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `OrganizationEventAPI.GetOrganizationEvents``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -174,6 +175,7 @@ Name | Type | Description  | Notes
  **origin** | [**OrganizationEventOrigin**](OrganizationEventOrigin.md) |  | 
  **serviceProjectId** | **string** | The project chosen when filtering on a service type | 
  **serviceEnvironmentId** | **string** | The environment chosen when filtering on a service type | 
+ **includeAccessEvents** | **bool** | When false or absent, rows of type &#x60;READ&#x60; and &#x60;SESSION_ENDED&#x60; are left out, unless &#x60;eventType&#x60; names one of them. When true, they are returned with the other rows. Read rows may have gaps while the audit store is unavailable.  | [default to false]
 
 ### Return type
 
