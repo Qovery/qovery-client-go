@@ -7560,6 +7560,10 @@ paths:
             gets a JSON body with `error` set to `IP_NOT_ALLOWED`.
         "404":
           description: Resource not found
+        "503":
+          description: "The access history could not be read: the read timed out,\
+            \ so retry over a shorter period, or the access history is temporarily\
+            \ unavailable, so retry later"
       summary: List the organization's access history
       tags:
       - Organization Access History
@@ -7718,6 +7722,10 @@ paths:
             gets a JSON body with `error` set to `IP_NOT_ALLOWED`.
         "404":
           description: Resource not found
+        "503":
+          description: "The access history could not be read: the read timed out,\
+            \ so retry over a shorter period, or the access history is temporarily\
+            \ unavailable, so retry later"
       summary: List the IP addresses of the organization's access history
       tags:
       - Organization Access History
@@ -7817,6 +7825,10 @@ paths:
             gets a JSON body with `error` set to `IP_NOT_ALLOWED`.
         "404":
           description: Resource not found
+        "503":
+          description: "The access history could not be read: the read timed out,\
+            \ so retry over a shorter period, or the access history is temporarily\
+            \ unavailable, so retry later"
       summary: List the members and tokens of the organization's access history
       tags:
       - Organization Access History
